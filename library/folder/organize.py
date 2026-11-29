@@ -83,10 +83,26 @@ def parse_args() -> argparse.Namespace:
         help="Parent directory for the generated category folders (default: each folder's parent)",
     )
     arggroups.mmv_folders(parser)
-    parser.add_argument("--move-sizes", action="append", help=argparse.SUPPRESS)
-    parser.add_argument("--move-limit", type=int, help=argparse.SUPPRESS)
-    parser.add_argument("--move-exclude", nargs="+", action="extend", default=[], help=argparse.SUPPRESS)
-    parser.add_argument("--move-include", nargs="+", action="extend", default=[], help=argparse.SUPPRESS)
+    parser.add_argument("--sizes", "--move-sizes", dest="move_sizes", action="append", help=argparse.SUPPRESS)
+    parser.add_argument("--limit", "--move-limit", dest="move_limit", type=int, help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--exclude",
+        "--move-exclude",
+        dest="move_exclude",
+        nargs="+",
+        action="extend",
+        default=[],
+        help=argparse.SUPPRESS,
+    )
+    parser.add_argument(
+        "--include",
+        "--move-include",
+        dest="move_include",
+        nargs="+",
+        action="extend",
+        default=[],
+        help=argparse.SUPPRESS,
+    )
     arggroups.clobber(parser)
     arggroups.debug(parser)
 

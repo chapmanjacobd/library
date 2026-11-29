@@ -27,10 +27,11 @@ def parse_args():
 
     arggroups.mmv_folders(parser)
     parser.add_argument(
-        "--move-sizes",
         "--sizes",
+        "--move-sizes",
         "--size",
         "-S",
+        dest="move_sizes",
         action="append",
         help="""Constrain files copied by file size (uses the same syntax as fd-find)
 -S 6           # 6 MB exactly (not likely)
@@ -39,11 +40,21 @@ def parse_args():
 -S 6%%10       # 6 MB ±10 percent (between 5 and 7 MB)
 -S+5GB -S-7GB  # between 5 and 7 GB""",
     )
-    parser.add_argument("--move-limit", "--limit", "-n", "-l", "-L", type=int, help="Limit number of files transferred")
     parser.add_argument(
-        "--move-exclude",
+        "--limit",
+        "--move-limit",
+        "-n",
+        "-l",
+        "-L",
+        dest="move_limit",
+        type=int,
+        help="Limit number of files transferred",
+    )
+    parser.add_argument(
         "--exclude",
+        "--move-exclude",
         "-E",
+        dest="move_exclude",
         nargs="+",
         action="extend",
         default=[],
@@ -51,8 +62,10 @@ def parse_args():
 -E '*/.tmp/*' -E '*sad*'  # path must not match neither /.tmp/ nor sad """,
     )
     parser.add_argument(
+        "--include",
         "--move-include",
         "-I",
+        dest="move_include",
         nargs="+",
         action="extend",
         default=[],

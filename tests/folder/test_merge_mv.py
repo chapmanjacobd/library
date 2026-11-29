@@ -891,7 +891,7 @@ def test_filter_time_modified(temp_file_tree):
     dest = temp_file_tree({})
 
     # Only move files modified within the last 5 days (should only move new.txt)
-    lb(["merge-mv", "--move-modified-within", "5 days", src1 + os.sep, dest])
+    lb(["merge-mv", "--modified-within", "5 days", src1 + os.sep, dest])
 
     # old.txt should still be in src, new.txt should be moved
     assert (Path(src1) / "old.txt").exists()
@@ -953,10 +953,50 @@ def test_filter_time_combined(temp_file_tree):
     dest = temp_file_tree({})
 
     # Move files modified between 10 days ago and 2 days ago (should only move just_right.txt)
-    lb(["merge-mv", "--move-modified-before", "2 days", "--move-modified-within", "10 days", src1 + os.sep, dest])
+    lb(["merge-mv", "--modified-before", "2 days", "--move-modified-within", "10 days", src1 + os.sep, dest])
 
     # Only just_right.txt should be moved
     assert (Path(src1) / "too_old.txt").exists()
     assert not (Path(src1) / "just_right.txt").exists()
     assert (Path(src1) / "too_new.txt").exists()
     assert (Path(dest) / "just_right.txt").exists()
+
+
+def _simulated_source_names(output: str) -> set[str]:
+    return {
+        Path(line).name
+        for line in output.splitlines()
+        if line.startswith(os.sep) and "--> " not in line
+    }
+
+
+@pytest.mark.parametrize("subcommand", ["merge-mv", "merge-cp"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        ("--sizes", "+0", {"keep.txt", "skip.txt"}),
+        ("--sizes", "+1", set()),
+        ("--exclude", "*skip*", {"keep.txt"}),
+        ("--include", "*keep*", {"keep.txt"}),
+    ],
+)
+def test_unprefixed_transfer_filters(subcommand, case, temp_file_tree, capsys):
+    option, value, expected = case
+    src = temp_file_tree({"keep.txt": "keep", "skip.txt": "skip"})
+    dest = temp_file_tree({})
+
+    lb([subcommand, "--simulate", src + os.sep, dest, option, value])
+
+    assert _simulated_source_names(capsys.readouterr().out) == expected
+
+
+@pytest.mark.parametrize("subcommand", ["merge-mv", "merge-cp"])
+def test_unprefixed_transfer_limit(subcommand, temp_file_tree, capsys):
+    src = temp_file_tree({"keep.txt": "keep", "skip.txt": "skip"})
+    dest = temp_file_tree({})
+
+    with pytest.raises(SystemExit) as exc_info:
+        lb([subcommand, "--simulate", "-v", src + os.sep, dest, "--limit", "1"])
+
+    assert exc_info.value.code == 124
+    assert len(_simulated_source_names(capsys.readouterr().out)) == 1

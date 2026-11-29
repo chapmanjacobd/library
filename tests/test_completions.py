@@ -55,6 +55,52 @@ def test_completion_commands_include_positional_choices():
     assert command.positional_choices == completions.available_shells()
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        ("folder", "merge", "move"),
+        ("folder", "merge", "copy"),
+        ("folder", "merge", "relative-move"),
+        ("folder", "merge", "relative-copy"),
+    ],
+)
+def test_completion_commands_include_unprefixed_transfer_filters(path):
+    options = completions.completion_commands()[path].options
+
+    for option in (
+        "--sizes",
+        "--limit",
+        "--exclude",
+        "--include",
+        "--time-created",
+        "--created-within",
+        "--created-before",
+        "--time-modified",
+        "--modified-within",
+        "--modified-before",
+    ):
+        assert option in options
+
+    for option in (
+        "--move-sizes",
+        "--move-limit",
+        "--move-exclude",
+        "--move-include",
+        "--move-modified-before",
+    ):
+        assert option in options
+
+
+def test_completion_commands_include_unprefixed_mergerfs_copy_filters():
+    options = completions.completion_commands()["folder", "copy", "mergerfs"].options
+
+    for option in ("--sizes", "--limit", "--exclude", "--include"):
+        assert option in options
+
+    for option in ("--move-sizes", "--move-limit", "--move-exclude", "--move-include"):
+        assert option in options
+
+
 def test_completions_command_lists_supported_shells(capsys):
     lb(["completions", "--list"])
 

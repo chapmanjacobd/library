@@ -21,19 +21,31 @@ def _get_move_stats(args):
     return stats
 
 
-def add_time_filters(parser, prefix="move"):
+def add_time_filters(parser, prefix="move", *, unprefixed=True):
     """Add time-based filtering arguments (ctime/mtime) to a parser.
 
     Args:
         parser: The argument parser or argument group
-        prefix: Prefix for argument names (e.g., 'move' for --move-sizes)
+        prefix: Prefix for internal argument names (e.g., "move" for
+            ``args.move_time_created``)
+        unprefixed: Accept unprefixed option names as the canonical spelling,
+            with the prefixed names kept as aliases. Set to False to register
+            only the prefixed options.
 
     """
-    prefix_dash = f"--{prefix}-" if prefix else "--"
+    prefix_underscore = f"{prefix}_" if prefix else ""
+
+    def options(name: str, *aliases: str) -> list[str]:
+        names = (name, *aliases)
+        option_strings = [f"--{n}" for n in names] if unprefixed else []
+        if prefix:
+            option_strings.extend(f"--{prefix}-{n}" for n in names)
+        return list(dict.fromkeys(option_strings))
 
     time_group = parser.add_argument_group("Time Filters")
     time_group.add_argument(
-        f"{prefix_dash}time-created",
+        *options("time-created"),
+        dest=f"{prefix_underscore}time_created",
         action="append",
         default=[],
         help="""Constrain files by time_created (ctime)
@@ -41,21 +53,24 @@ def add_time_filters(parser, prefix="move"):
 --time-created='+3 days' (older than)""",
     )
     time_group.add_argument(
-        f"{prefix_dash}created-within",
+        *options("created-within"),
+        dest=f"{prefix_underscore}created_within",
         action="append",
         default=[],
-        help=f"""Constrain files by time_created (newer than)
-{prefix_dash}created-within '3 days'""",
+        help="""Constrain files by time_created (newer than)
+--created-within '3 days'""",
     )
     time_group.add_argument(
-        f"{prefix_dash}created-before",
+        *options("created-before"),
+        dest=f"{prefix_underscore}created_before",
         action="append",
         default=[],
-        help=f"""Constrain files by time_created (older than)
-{prefix_dash}created-before '3 years'""",
+        help="""Constrain files by time_created (older than)
+--created-before '3 years'""",
     )
     time_group.add_argument(
-        f"{prefix_dash}time-modified",
+        *options("time-modified"),
+        dest=f"{prefix_underscore}time_modified",
         action="append",
         default=[],
         help="""Constrain files by time_modified (mtime)
@@ -63,20 +78,20 @@ def add_time_filters(parser, prefix="move"):
 --time-modified='+3 days' (older than)""",
     )
     time_group.add_argument(
-        f"{prefix_dash}modified-within",
-        f"{prefix_dash}changed-within",
+        *options("modified-within", "changed-within"),
+        dest=f"{prefix_underscore}modified_within",
         action="append",
         default=[],
-        help=f"""Constrain files by time_modified (newer than)
-{prefix_dash}modified-within '3 days'""",
+        help="""Constrain files by time_modified (newer than)
+--modified-within '3 days'""",
     )
     time_group.add_argument(
-        f"{prefix_dash}modified-before",
-        f"{prefix_dash}changed-before",
+        *options("modified-before", "changed-before"),
+        dest=f"{prefix_underscore}modified_before",
         action="append",
         default=[],
-        help=f"""Constrain files by time_modified (older than)
-{prefix_dash}modified-before '3 years'""",
+        help="""Constrain files by time_modified (older than)
+--modified-before '3 years'""",
     )
 
 
