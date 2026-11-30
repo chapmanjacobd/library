@@ -119,6 +119,19 @@ def test_links_download_defaults_to_auto(monkeypatch):
     assert args.profile == DBType.auto
 
 
+def test_links_download_reports_no_paths_instead_of_crashing(caplog):
+    """A PATH written after `--path-include PATTERN...` becomes another pattern.
+
+    The positional is then empty, so report missing paths instead of raising a
+    TypeError while normalizing `None`.
+    """
+    with pytest.raises(SystemExit) as exc_info:
+        lb(["links", "download", "--path-include", "/download/", "https://example.com/"])
+
+    assert exc_info.value.code == 1
+    assert "No paths passed in" in caplog.text
+
+
 def test_database_download_positional_is_the_database(monkeypatch):
     monkeypatch.setattr("sys.argv", ["database-download", v_db, "--print"])
 

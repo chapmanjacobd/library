@@ -1213,7 +1213,7 @@ def extractor(parent_parser, *, no_extract=True):
 def extractor_post(args):
     from library.utils.path_utils import sanitize_url
 
-    if hasattr(args, "paths"):
+    if getattr(args, "paths", None) is not None:
         args.paths = list({s.strip() for s in args.paths})
         if not args.no_sanitize:
             args.paths = [sanitize_url(args, p) for p in args.paths]
