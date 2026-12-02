@@ -35,11 +35,13 @@ READ_ONLY_ACTIONS = {
     "search",
     "search-db",
     "sizes",
-    "stats",
     "stats-schema",
     "stats-words",
 }
-"""Commands which never write. DuckDB allows several read-only processes."""
+"""Commands which never write. DuckDB allows several read-only processes.
+
+``stats`` is absent because it creates the ``history`` table.
+"""
 
 _AUTOINCREMENT_RE = re.compile(
     r"(?P<column>[A-Za-z_][A-Za-z0-9_]*)\s+INTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT",
@@ -50,6 +52,11 @@ _CREATE_TABLE_RE = re.compile(
     re.IGNORECASE,
 )
 _NAMED_PARAM_RE = re.compile(r"(?<!:):([A-Za-z_][A-Za-z0-9_]*)")
+_STRFTIME_EPOCH_RE = re.compile(r"STRFTIME\s*\(\s*'%s'\s*,", re.IGNORECASE)
+_DATETIME_UNIXEPOCH_RE = re.compile(
+    r"datetime\s*\(\s*(?P<value>.+?)\s*,\s*'unixepoch'(?P<mods>(?:\s*,\s*'[^']+')*)\s*\)",
+    re.IGNORECASE | re.DOTALL,
+)
 _TABLE_INFO_RE = re.compile(r"PRAGMA\s+table_info\s*\(\s*\[([^\]]+)\]\s*\)", re.IGNORECASE)
 _INDEX_LIST_RE = re.compile(r"PRAGMA\s+index_list\s*\([^)]*\)", re.IGNORECASE)
 _INDEX_INFO_RE = re.compile(r"PRAGMA\s+index_info\s*\([^)]*\)", re.IGNORECASE)
@@ -91,20 +98,72 @@ def _translate_autoincrement(sql: str) -> str:
     return sql
 
 
+def _replace_epoch_calls(sql: str) -> str:
+    """Rewrite ``strftime('%s', X)`` to ``CAST(epoch(X) AS BIGINT)``.
+
+    DuckDB has no ``%s`` format. Balanced parentheses are tracked because X is
+    often ``datetime(...)`` or another function call.
+
+    Returns
+    -------
+    str
+        The SQL with every epoch call replaced.
+
+    """
+    pieces = []
+    position = 0
+    for match in _STRFTIME_EPOCH_RE.finditer(sql):
+        index = match.end()
+        depth = 1
+        in_quote = False
+        while index < len(sql):
+            char = sql[index]
+            if char == "'":
+                if in_quote and index + 1 < len(sql) and sql[index + 1] == "'":
+                    index += 2
+                    continue
+                in_quote = not in_quote
+            elif not in_quote:
+                if char == "(":
+                    depth += 1
+                elif char == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+            index += 1
+        pieces.extend((sql[position : match.start()], f"CAST(epoch({sql[match.end() : index]}) AS BIGINT)"))
+        position = index + 1
+    pieces.append(sql[position:])
+    return "".join(pieces)
+
+
+def _replace_unixepoch(match: re.Match) -> str:
+    expression = f"to_timestamp({match.group('value')})"
+    for modifier in re.findall(r"'([^']+)'", match.group("mods")):
+        expression = f"({expression} + INTERVAL '{modifier}')"
+    return expression
+
+
 def translate_sql(sql: str) -> str:
     sql = _translate_autoincrement(sql)
+    # DuckDB is strongly typed, and has no STRICT table modifier.
+    sql = re.sub(r"\)\s*STRICT\b", ")", sql, flags=re.IGNORECASE)
     sql = re.sub(
-        r"CAST\s*\(\s*STRFTIME\s*\(\s*'%s'\s*,\s*'now'\s*\)\s+AS\s+INT\s*\)",
-        "CAST(epoch(current_timestamp) AS BIGINT)",
+        r"datetime\s*\(\s*'now'\s*,\s*'([^']+)'\s*\)",
+        r"(current_timestamp - INTERVAL '\1')",
         sql,
         flags=re.IGNORECASE,
     )
+    sql = re.sub(r"datetime\s*\(\s*'now'\s*\)", "current_timestamp", sql, flags=re.IGNORECASE)
+    sql = re.sub(r"datetime\s*\(\s*\)", "current_timestamp", sql, flags=re.IGNORECASE)
+    sql = _DATETIME_UNIXEPOCH_RE.sub(_replace_unixepoch, sql)
     sql = re.sub(
         r"STRFTIME\s*\(\s*'%s'\s*,\s*'now'\s*\)",
         "CAST(epoch(current_timestamp) AS BIGINT)",
         sql,
         flags=re.IGNORECASE,
     )
+    sql = _replace_epoch_calls(sql)
     sql = _TABLE_INFO_RE.sub(r"PRAGMA table_info('\1')", sql)
     # SQLite exposes these pragmas; DuckDB has no equivalent. Returning an empty
     # result keeps index-maintenance code a no-op.

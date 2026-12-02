@@ -2490,7 +2490,14 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
         library filesystem list --db ~/disks/d1.fs.duckdb -pf
         library filesystem usage --db ~/disks/d1.fs.duckdb --parents
 
-    DuckDB support is optional and lives in the deluxe dependency group.
+    Analytics commands read the converted file too:
+
+        library database stats --db ~/disks/d1.fs.duckdb time_modified -f year
+        library database stats words ~/disks/d1.fs.duckdb
+
+    A converted database is a snapshot; rerun convert after writing to the
+    SQLite source. DuckDB support is optional and lives in the deluxe
+    dependency group.
 
 
 </details>

@@ -1,17 +1,18 @@
 import argparse
+import operator
 import re
-import sqlite3
 from collections import defaultdict
+from types import SimpleNamespace
 
 from library import usage
-from library.utils import argparse_utils, nums, printing, strings
+from library.utils import argparse_utils, db_utils, nums, printing, strings
 
 VALID_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse_utils.ArgumentParser(usage=usage.stats_words)
-    parser.add_argument("database", help="SQLite database to query")
+    parser.add_argument("database", help="SQLite or DuckDB database to query")
     parser.add_argument("table", nargs="?", default="media", help="Table containing path and size columns")
     args = parser.parse_args()
     if not VALID_IDENTIFIER.fullmatch(args.table):
@@ -19,10 +20,13 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def word_stats(database: str, table: str = "media") -> list[dict]:
-    conn = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+def word_stats(database: str | None = None, table: str = "media", *, db=None) -> list[dict]:
+    owns_db = db is None
+    if owns_db:
+        db = db_utils.connect(SimpleNamespace(database=str(database), verbose=0, _duckdb_read_only=True))
+
     try:
-        columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        columns = set(db[table].columns_dict)
         missing = {"path", "size"} - columns
         if missing:
             missing_columns = ", ".join(sorted(missing))
@@ -33,15 +37,16 @@ def word_stats(database: str, table: str = "media") -> list[dict]:
         groups = defaultdict(list)
         # A path can belong to several playlists; size/word stats are for unique media.
         query = f"SELECT path, MAX(size) AS size FROM {table}{where} GROUP BY path"  # ruff: ignore[hardcoded-sql-expression] - table is validated above
-        for path, size in conn.execute(query):
+        for path, size in db.execute(query):
             if path and size is not None:
                 sentence = strings.path_to_sentence(path)
                 for word in set(sentence.split()):
                     groups[word].append(size)
     finally:
-        conn.close()
+        if owns_db:
+            db.conn.close()
 
-    results = []
+    results: list[dict] = []
     for word, sizes in groups.items():
         total = sum(sizes)
         median = nums.safe_median(sizes) or 0
@@ -55,7 +60,7 @@ def word_stats(database: str, table: str = "media") -> list[dict]:
             }
         )
 
-    results.sort(key=lambda row: row["_total"])
+    results.sort(key=operator.itemgetter("_total"))
     for row in results:
         row.pop("_total")
     return results
@@ -63,4 +68,8 @@ def word_stats(database: str, table: str = "media") -> list[dict]:
 
 def stats_words() -> None:
     args = parse_args()
-    printing.table(word_stats(args.database, args.table))
+    db = db_utils.connect(SimpleNamespace(database=args.database, verbose=0, _duckdb_read_only=True))
+    try:
+        printing.table(word_stats(table=args.table, db=db))
+    finally:
+        db.conn.close()
