@@ -2284,7 +2284,7 @@ requires-dist = [
     { name = "certifi", specifier = ">=2026.10.19" },
     { name = "charset-normalizer" },
     { name = "curl-cffi", marker = "extra == 'deluxe'" },
-    { name = "duckdb", marker = "extra == 'deluxe'", specifier = ">=2.0.1" },
+    { name = "duckdb", marker = "extra == 'deluxe'", specifier = ">=2" },
     { name = "ffmpeg-python" },
     { name = "freezegun", marker = "extra == 'test'" },
     { name = "ftfy" },
