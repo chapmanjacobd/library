@@ -3,6 +3,8 @@ import tempfile
 from types import SimpleNamespace
 from unittest import mock
 
+import pytest
+
 from library.__main__ import library as lb
 from library.database.add import fs_add, fs_add_metadata
 from library.utils import db_utils
@@ -224,3 +226,32 @@ def test_extract_metadata_skips_text_without_textract(monkeypatch, tmp_path):
     assert m is not None
     assert m["path"] == str(book)
     assert "tags" not in m
+
+
+def test_fsadd_duckdb_round_trip(tmp_path):
+    duckdb = pytest.importorskip("duckdb")
+
+    media = tmp_path / "media"
+    media.mkdir()
+    first = media / "first.txt"
+    second = media / "second.txt"
+    first.write_text("first")
+    second.write_text("second")
+
+    database = tmp_path / "library.duckdb"
+    lb(["fsadd", "--fs", str(database), str(media)])
+
+    with duckdb.connect(str(database), read_only=True) as connection:
+        assert connection.execute("SELECT path FROM media ORDER BY path").fetchall() == [
+            (str(first),),
+            (str(second),),
+        ]
+
+    first.unlink()
+    lb(["fsadd", "--fs", str(database), str(media)])
+
+    with duckdb.connect(str(database), read_only=True) as connection:
+        rows = dict(connection.execute("SELECT path, time_deleted FROM media").fetchall())
+
+    assert rows[str(first)] > 0
+    assert rows[str(second)] == 0

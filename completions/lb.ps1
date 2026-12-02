@@ -508,6 +508,18 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'database add' { 'database add'; break }
         'db add' { 'database add'; break }
         'databases add' { 'database add'; break }
+        'database convert' { 'database convert'; break }
+        'db convert' { 'database convert'; break }
+        'databases convert' { 'database convert'; break }
+        'convert-db' { 'database convert'; break }
+        'convert_db' { 'database convert'; break }
+        'convertdb' { 'database convert'; break }
+        'db-convert' { 'database convert'; break }
+        'db_convert' { 'database convert'; break }
+        'dbconvert' { 'database convert'; break }
+        'to-duckdb' { 'database convert'; break }
+        'to_duckdb' { 'database convert'; break }
+        'toduckdb' { 'database convert'; break }
         'database copy' { 'database copy'; break }
         'db copy' { 'database copy'; break }
         'databases copy' { 'database copy'; break }
@@ -1487,6 +1499,10 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'database add' {
             New-Completion @('filesystem', 'fs', 'video', 'gallery', 'open-directory', 'web', 'reddit', 'hackernews', 'getty', 'substack', 'tildes', 'links', 'tabs', 'site', 'tables', 'row', 'torrents', 'computers')
         }
+        'database convert' {
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--output', '-o', '--overwrite', '-f'); return }
+            New-FileCompletion
+        }
         'database copy' {
             New-Completion @('play-counts')
         }
@@ -2001,7 +2017,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-Completion @('bash', 'zsh', 'fish', 'powershell')
         }
         'database' {
-            New-Completion @('add', 'download', 'redownload', 'search', 'merge', 'dedupe', 'playlists', 'history', 'stats', 'tail', 'copy', 'enrich', 'export', 'optimize', 'import', 'update')
+            New-Completion @('add', 'download', 'redownload', 'search', 'merge', 'dedupe', 'playlists', 'history', 'stats', 'tail', 'copy', 'enrich', 'export', 'optimize', 'convert', 'import', 'update')
         }
         'document' {
             New-Completion @('convert', 'adjust', 'pdf')

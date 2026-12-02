@@ -1080,6 +1080,15 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'filesystem fs video gallery open-directory web reddit hackernews getty substack tildes links tabs site tables row torrents computers' -- "$cur"))
             return 0
             ;;
+        'database convert'|'db convert'|'databases convert'|convert-db|convert_db|convertdb|db-convert|db_convert|dbconvert|to-duckdb|to_duckdb|toduckdb)
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=($(compgen -W '-h --help --output -o --overwrite -f' -- "$cur"))
+                return 0
+            fi
+            compopt -o default 2>/dev/null || true
+            COMPREPLY=()
+            return 0
+            ;;
         'database copy'|'db copy'|'databases copy')
             COMPREPLY=($(compgen -W play-counts -- "$cur"))
             return 0
@@ -2282,7 +2291,7 @@ _lb_complete() {
             return 0
             ;;
         database|db|databases)
-            COMPREPLY=($(compgen -W 'add download redownload search merge dedupe playlists history stats tail copy enrich export optimize import update' -- "$cur"))
+            COMPREPLY=($(compgen -W 'add download redownload search merge dedupe playlists history stats tail copy enrich export optimize convert import update' -- "$cur"))
             return 0
             ;;
         document|doc|docs|documents)

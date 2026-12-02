@@ -1032,6 +1032,14 @@ _lb() {
             _describe -t commands 'command' commands
             return
             ;;
+        'database convert'|'db convert'|'databases convert'|'convert-db'|'convert_db'|'convertdb'|'db-convert'|'db_convert'|'dbconvert'|'to-duckdb'|'to_duckdb'|'toduckdb')
+            if [[ $cur == -* ]]; then
+                compadd -- '-h' '--help' '--output' '-o' '--overwrite' '-f'
+                return
+            fi
+            _files
+            return
+            ;;
         'database copy'|'db copy'|'databases copy')
             local -a commands=(
                 'play-counts:Copy play history'
@@ -2308,6 +2316,7 @@ _lb() {
                 'enrich:enrich command'
                 'export:export command'
                 'optimize:Re-optimize database'
+                'convert:Convert SQLite databases to DuckDB'
                 'import:import command'
                 'update:update command'
             )

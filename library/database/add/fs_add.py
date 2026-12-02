@@ -395,10 +395,14 @@ def fs_add(args=None) -> None:
 
     args = parse_args(SC.fs_add, usage.fs_add)
 
-    db_playlists.create(args)
-    db_media.create(args)
+    try:
+        db_playlists.create(args)
+        db_media.create(args)
 
-    extractor(args, args.paths)
+        extractor(args, args.paths)
+    finally:
+        if getattr(args, "db", None):
+            args.db.close()
 
 
 def fs_update(args=None) -> None:
@@ -407,21 +411,25 @@ def fs_update(args=None) -> None:
 
     args = parse_args(SC.fs_update, usage.fs_update)
 
-    fs_playlists = list(
-        args.db.query(
-            f"""
-            SELECT *
-            FROM playlists
-            WHERE extractor_key = 'Local'
-            ORDER BY
-                length(path)-length(REPLACE(path, '{os.sep}', '')) desc
-                , path
-            """,
-        ),
-    )
+    try:
+        fs_playlists = list(
+            args.db.query(
+                f"""
+                SELECT *
+                FROM playlists
+                WHERE extractor_key = 'Local'
+                ORDER BY
+                    length(path)-length(REPLACE(path, '{os.sep}', '')) desc
+                    , path
+                """,
+            ),
+        )
 
-    for playlist in fs_playlists:
-        extractor_config = json.loads(playlist.get("extractor_config") or "{}")
-        args_env = arg_utils.override_config(args, extractor_config)
+        for playlist in fs_playlists:
+            extractor_config = json.loads(playlist.get("extractor_config") or "{}")
+            args_env = arg_utils.override_config(args, extractor_config)
 
-        extractor(args_env, [playlist["path"]])
+            extractor(args_env, [playlist["path"]])
+    finally:
+        if getattr(args, "db", None):
+            args.db.close()

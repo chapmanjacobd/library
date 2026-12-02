@@ -43,6 +43,7 @@ def create(args):
         except sqlite3.IntegrityError:
             dedupe_rows(args, "media", ["rowid"], ["path"])
             args.db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_media_path ON media (path);")
+    db_utils.tune_table_indexes(args.db, "media")
     folder_stats.ensure(args.db)
 
 

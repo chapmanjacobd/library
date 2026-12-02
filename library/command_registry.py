@@ -62,6 +62,7 @@ COMMANDS = (
     CommandSpec('database enrich imdb', 'enrich-imdb', ('imdb-enrich',), 'library.database.manage.enrich_imdb.enrich_imdb'),
     CommandSpec('database export html', 'export-text', (), 'library.database.manage.export_text.export_text'),
     CommandSpec('database optimize', 'optimize-db', ('optimize',), 'library.database.manage.optimize_db.optimize_db'),
+    CommandSpec('database convert', 'convert-db', ('db-convert', 'to-duckdb'), 'library.database.manage.convert_db.convert_db'),
     CommandSpec('folder merge move', 'merge-mv', ('mv',), 'library.folder.merge_mv.merge_mv'),
     CommandSpec('folder merge copy', 'merge-cp', ('cp',), 'library.folder.merge_mv.merge_cp'),
     CommandSpec('folder merge relative-move', 'relmv', ('relmv',), 'library.folder.merge_mv.rel_mv'),

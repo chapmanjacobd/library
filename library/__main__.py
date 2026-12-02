@@ -75,6 +75,7 @@ progs = {
         "database enrich imdb": "Enrich media metadata from cached IMDb datasets",
         "database export html": "Export HTML files from SQLite databases",
         "database optimize": "Re-optimize database",
+        "database convert": "Convert SQLite databases to DuckDB",
     },
     "File and folder subcommands": {
         "folder merge move": "Move files and merge folders in BSD/rsync style, rename if possible",

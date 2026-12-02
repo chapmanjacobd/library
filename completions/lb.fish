@@ -325,6 +325,8 @@ complete -c lb -n 'contains -- (__lb_path) \'database add\' \'db add\' \'databas
 complete -c lb -n 'contains -- (__lb_path) \'database add\' \'db add\' \'databases add\'' -a 'row' -d 'Add arbitrary data to SQLite'
 complete -c lb -n 'contains -- (__lb_path) \'database add\' \'db add\' \'databases add\'' -a 'torrents' -d 'Add torrent info to SQLite'
 complete -c lb -n 'contains -- (__lb_path) \'database add\' \'db add\' \'databases add\'' -a 'computers' -d 'Add computer info to SQLite'
+complete -c lb -n 'contains -- (__lb_path) \'database convert\' \'db convert\' \'databases convert\' \'convert-db\' \'convert_db\' \'convertdb\' \'db-convert\' \'db_convert\' \'dbconvert\' \'to-duckdb\' \'to_duckdb\' \'toduckdb\'; and string match -q -- \'-*\' (commandline -ct)' -a '-h --help --output -o --overwrite -f'
+complete -c lb -n 'contains -- (__lb_path) \'database convert\' \'db convert\' \'databases convert\' \'convert-db\' \'convert_db\' \'convertdb\' \'db-convert\' \'db_convert\' \'dbconvert\' \'to-duckdb\' \'to_duckdb\' \'toduckdb\'; and not string match -q -- \'-*\' (commandline -ct)' -F
 complete -c lb -n 'contains -- (__lb_path) \'database copy\' \'db copy\' \'databases copy\'' -a 'play-counts' -d 'Copy play history'
 complete -c lb -n 'contains -- (__lb_path) \'database dedupe\' \'db dedupe\' \'databases dedupe\' \'dedupe-db\' \'dedupe-dbs\' \'dedupe_db\' \'dedupe_dbs\' \'dedupedb\' \'dedupedbs\'' -a 'media' -d 'Dedupe similar media'
 complete -c lb -n 'contains -- (__lb_path) \'database dedupe\' \'db dedupe\' \'databases dedupe\' \'dedupe-db\' \'dedupe-dbs\' \'dedupe_db\' \'dedupe_dbs\' \'dedupedb\' \'dedupedbs\'' -a 'dedupe-db' -d 'Dedupe SQLite tables'
@@ -662,6 +664,7 @@ complete -c lb -n 'contains -- (__lb_path) \'database\' \'db\' \'databases\'' -a
 complete -c lb -n 'contains -- (__lb_path) \'database\' \'db\' \'databases\'' -a 'enrich' -d 'enrich command'
 complete -c lb -n 'contains -- (__lb_path) \'database\' \'db\' \'databases\'' -a 'export' -d 'export command'
 complete -c lb -n 'contains -- (__lb_path) \'database\' \'db\' \'databases\'' -a 'optimize' -d 'Re-optimize database'
+complete -c lb -n 'contains -- (__lb_path) \'database\' \'db\' \'databases\'' -a 'convert' -d 'Convert SQLite databases to DuckDB'
 complete -c lb -n 'contains -- (__lb_path) \'database\' \'db\' \'databases\'' -a 'import' -d 'import command'
 complete -c lb -n 'contains -- (__lb_path) \'database\' \'db\' \'databases\'' -a 'update' -d 'update command'
 complete -c lb -n 'contains -- (__lb_path) \'document\' \'doc\' \'docs\' \'documents\'' -a 'convert' -d 'Convert images, PDFs, and text-like documents to PDF'

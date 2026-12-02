@@ -4,7 +4,7 @@ from pathlib import Path
 from textwrap import dedent
 from typing import Any, NoReturn
 
-from library.utils import consts, iterables, nums, strings
+from library.utils import consts, duck_utils, iterables, nums, strings
 from library.utils.log_utils import log
 
 from sqlite_utils import Database
@@ -113,17 +113,26 @@ def connect(args, conn=None, **kwargs):
                 raise
             return d
 
-    if kwargs.get("memory"):
-        db = DB(tracer=tracer, **kwargs)  # type: ignore
-        return db
-
     db_override = getattr(args, "db", None)
     if db_override and isinstance(db_override, str):
         args.database = db_override
 
-    if conn is None and args.database is None:
+    database = getattr(args, "database", None)
+    if duck_utils.is_duckdb_path(database):
+        return duck_utils.connect(
+            database,
+            memory=bool(kwargs.get("memory")),
+            read_only=bool(getattr(args, "_duckdb_read_only", False)) and not kwargs.get("memory"),
+            tracer=tracer,
+        )
+
+    if kwargs.get("memory"):
+        db = DB(tracer=tracer, **kwargs)  # type: ignore
+        return db
+
+    if conn is None and database is None:
         return None
-    elif conn is None and not Path(args.database).exists() and ":memory:" not in args.database:
+    elif conn is None and not Path(database).exists() and ":memory:" not in database:
         log.error(
             f"Database file '{args.database}' does not exist. Create one with "
             "library database add filesystem, library database add video, or library database add tabs."
@@ -156,6 +165,10 @@ def columns(args, table_name):
     return {row[1] for row in rows}
 
 
+# `id` is an INTEGER PRIMARY KEY in every table, so it already aliases the
+# rowid and a separate index only duplicates the table.
+DEFAULT_INDEX_IGNORE_COLUMNS = {"id"}
+
 config = {
     "playlists": {
         "search_columns": ["path", "title", "tracker", "author", "comment"],
@@ -180,6 +193,7 @@ config = {
         ],
         "column_order": ["id", "path", "webpath", "extractor_id"],
         "ignore_columns": ["extractor_id"],
+        "index_ignore_columns": ["type", "orientation"],
     },
     "history": {"column_order": ["id"]},
     "captions": {"search_columns": ["text"]},
@@ -226,7 +240,84 @@ def _reset_fts(db, table):
         db.execute(f"DROP TABLE IF EXISTS {fts_name};")
 
 
+def _quote_identifier(identifier: str) -> str:
+    return '"' + str(identifier).replace('"', '""') + '"'
+
+
+def _is_duckdb(db) -> bool:
+    return getattr(db, "is_duckdb", False)
+
+
+def _ignored_index_columns(table: str) -> set[str]:
+    table_config = config.get(table) or {}
+    return set(DEFAULT_INDEX_IGNORE_COLUMNS) | set(table_config.get("index_ignore_columns") or [])
+
+
+def _drop_ignored_indexes(db, table: str, ignored_columns: set[str]) -> None:
+    """Drop single-column indexes which duplicate the rowid or add little value.
+
+    Unique indexes are left alone because they enforce a constraint.
+    """
+    if _is_duckdb(db) or not ignored_columns:
+        return
+
+    try:
+        indexes = db.execute(f"PRAGMA index_list([{table}])").fetchall()
+    except sqlite3.OperationalError:
+        return
+
+    for index in indexes:
+        index_name = index[1]
+        is_unique = index[2]
+        if is_unique:
+            continue
+        try:
+            index_columns = [row[2] for row in db.execute(f"PRAGMA index_info({_quote_identifier(index_name)})")]
+        except sqlite3.OperationalError:
+            continue
+        if len(index_columns) == 1 and index_columns[0] in ignored_columns:
+            log.info("Dropping low-value index: %s", index_name)
+            db.execute(f"DROP INDEX IF EXISTS {_quote_identifier(index_name)}")
+
+
+def tune_table_indexes(db, table: str) -> None:
+    """Apply the index shape the filesystem queries expect.
+
+    Safe to call on every scan: existing indexes are left alone and only cheap
+    metadata checks run.
+    """
+    if _is_duckdb(db):
+        return
+    try:
+        if not db[table].exists():  # type: ignore
+            return
+        columns = db[table].columns_dict  # type: ignore
+    except (KeyError, ValueError, sqlite3.OperationalError):
+        return
+
+    _drop_ignored_indexes(db, table, _ignored_index_columns(table))
+
+    if table != "media" or not {"size", "path", "time_deleted"}.issubset(columns):
+        return
+
+    # The common filesystem queries filter on coalesce(time_deleted, 0) = 0 and
+    # either order by size or read path/size/duration. A partial covering index
+    # keeps deleted rows out of the scan and avoids a sort.
+    cover_columns = ["size", "path"]
+    if "duration" in columns:
+        cover_columns.append("duration")
+    quoted_columns = ", ".join(_quote_identifier(column) for column in cover_columns)
+    log.info("Creating partial index: idx_media_active_size")
+    db.execute(
+        f"CREATE INDEX IF NOT EXISTS idx_media_active_size "
+        f"ON media ({quoted_columns}) WHERE COALESCE(time_deleted, 0) = 0"
+    )
+
+
 def _rebuild_table_indexes(args, db, table, int_columns, str_columns, unique_columns):
+    if _is_duckdb(db):
+        return
+
     if getattr(args, "force", False):
         for index in db[table].indexes:  # type: ignore
             if index.unique == 1:
@@ -234,7 +325,10 @@ def _rebuild_table_indexes(args, db, table, int_columns, str_columns, unique_col
             else:
                 db.execute(f"DROP index {index.name}")
 
+    ignored_columns = _ignored_index_columns(table)
     for column in int_columns + str_columns:
+        if column in ignored_columns:
+            continue
         log.info("Creating index: %s", column)
         try:
             db[table].create_index([column], unique=column in unique_columns, if_not_exists=True, analyze=True)  # type: ignore
@@ -244,6 +338,8 @@ def _rebuild_table_indexes(args, db, table, int_columns, str_columns, unique_col
 
 
 def _optimize_table_fts(args, db, table, fts_columns, was_transformed):
+    if _is_duckdb(db):
+        return
     if not getattr(args, "fts", True) or not any(fts_columns):
         return
     if db[table].detect_fts() is None or was_transformed:  # type: ignore
@@ -261,7 +357,7 @@ def _optimize_table_fts(args, db, table, fts_columns, was_transformed):
 
 
 def _optimize_table(args, db, table):
-    if getattr(args, "force", False):
+    if getattr(args, "force", False) and not _is_duckdb(db):
         _reset_fts(db, table)
 
     log.info("Processing table: %s", table)
@@ -282,12 +378,13 @@ def _optimize_table(args, db, table):
     optimized_column_order = list(iterables.ordered_set([*int_columns, *(table_config.get("column_order") or [])]))
     compare_order = zip(table_columns, optimized_column_order, strict=False)
     was_transformed = False
-    if not all(first == second for first, second in compare_order):
+    if not _is_duckdb(db) and not all(first == second for first, second in compare_order):
         log.info("Transforming column order: %s", optimized_column_order)
         db[table].transform(column_order=optimized_column_order)  # type: ignore
         was_transformed = True
 
     _rebuild_table_indexes(args, db, table, int_columns, str_columns, unique_columns)
+    tune_table_indexes(db, table)
     _optimize_table_fts(args, db, table, fts_columns, was_transformed)
 
 

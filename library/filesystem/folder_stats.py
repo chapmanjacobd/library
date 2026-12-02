@@ -21,6 +21,10 @@ def _columns(db, table_name):
 
 
 def ensure(db) -> bool:
+    if getattr(db, "is_duckdb", False):
+        # DuckDB has no triggers, so the folder_stats cache cannot be invalidated
+        # automatically. Fall back to computing the subset from `media`.
+        return False
     if "media" not in db.table_names():
         return False
     if not _REQUIRED_MEDIA_COLUMNS.issubset(_columns(db, "media")):

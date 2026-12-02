@@ -38,9 +38,20 @@ def parse_ambiguous_sort(sort):
 
 def override_config(args, extractor_config):
     defaults = getattr(args, "defaults", None) or {}
-    overridden_args = {k: v for k, v in args.__dict__.items() if defaults.get(k) != v}
+    # `extractor_config` is a dict built from the current command's arguments.
+    # The stored config is the base for an update; letting the generated dict
+    # win would replace the saved scan settings with just the current flags.
+    overridden_args = {
+        k: v for k, v in args.__dict__.items() if k != "extractor_config" and defaults.get(k) != v
+    }
     args_env = argparse.Namespace(
-        **{**defaults, **(extractor_config.get("extractor_config") or {}), **extractor_config, **overridden_args}
+        **{
+            **defaults,
+            **(extractor_config.get("extractor_config") or {}),
+            **extractor_config,
+            **overridden_args,
+            "extractor_config": extractor_config,
+        }
     )
     return args_env
 

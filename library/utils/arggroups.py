@@ -7,6 +7,7 @@ from library.utils import (
     argparse_utils,
     consts,
     db_utils,
+    duck_utils,
     iterables,
     nums,
     objects,
@@ -91,6 +92,7 @@ def args_post(args, parser, create_db=False):
         )
 
     args.action = (get_caller_name() or "").replace("_", "-")
+    args._duckdb_read_only = args.action in duck_utils.READ_ONLY_ACTIONS
 
     if getattr(args, "db", None):
         args.database = args.db
@@ -101,13 +103,16 @@ def args_post(args, parser, create_db=False):
         if getattr(args, "simulate", False):
             args.db = db_utils.connect(args, memory=True)
         else:
-            Path(args.database).touch()
+            is_duckdb = duck_utils.is_duckdb_path(args.database)
+            if not is_duckdb:
+                Path(args.database).touch()
             args.db = db_utils.connect(args)
-            try:
-                with args.db.conn:  # type: ignore
-                    args.db.conn.execute("PRAGMA application_id = 0x" + bytes("XKLB", "ASCII").hex())  # type: ignore
-            except sqlite3.OperationalError:
-                pass
+            if not is_duckdb:
+                try:
+                    with args.db.conn:  # type: ignore
+                        args.db.conn.execute("PRAGMA application_id = 0x" + bytes("XKLB", "ASCII").hex())  # type: ignore
+                except sqlite3.OperationalError:
+                    pass
     elif getattr(args, "database", False):
         args.db = db_utils.connect(args)
 
@@ -684,7 +689,7 @@ def parse_args_sort(args, columns, table_prefix="m.") -> tuple[str, list[str]]:
         "rank" if sort_list and "rank" in sort_list else None,
         "video_count > 0 desc" if "video_count" in columns and args.action == SC.watch else None,
         "audio_count > 0 desc" if "audio_count" in columns else None,
-        table_prefix + 'path like "http%"',
+        table_prefix + "path like 'http%'",
         "width < height desc" if "width" in columns and getattr(args, "portrait", False) else None,
         (
             f"subtitle_count {subtitle_count} desc"
@@ -760,12 +765,12 @@ def _prepare_sql_filters(args, m_columns):
         args.filter_sql.append(f" AND ({' OR '.join(or_conditions)})")
 
     if args.local_media_only:
-        args.filter_sql.append('AND m.path not LIKE "http%"')
+        args.filter_sql.append("AND m.path not LIKE 'http%'")
         if args.db and "time_downloaded" in m_columns:
             args.filter_sql.append("AND COALESCE(time_downloaded,1) != 0")
 
     if args.online_media_only:
-        args.filter_sql.append('AND m.path LIKE "http%"')
+        args.filter_sql.append("AND m.path LIKE 'http%'")
         if args.db and "time_downloaded" in m_columns:
             args.filter_sql.append("AND COALESCE(time_downloaded,0) = 0")
 

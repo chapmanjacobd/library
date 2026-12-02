@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from sqlite_utils import Database
 
 from library.utils import consts, db_utils, sql_utils
 
@@ -143,3 +144,55 @@ class TestMostSimilarSchema(unittest.TestCase):
         keys = []
         result = db_utils.most_similar_schema(keys, existing_tables)
         assert result is None
+
+
+def _media_db(path):
+    with sqlite3.connect(path) as connection:
+        connection.execute(
+            """
+            CREATE TABLE media (
+                id INTEGER PRIMARY KEY,
+                path TEXT,
+                size INTEGER,
+                duration INTEGER,
+                time_deleted INTEGER,
+                type TEXT,
+                orientation TEXT
+            )
+            """
+        )
+        connection.executemany(
+            "INSERT INTO media (id, path, size, duration, time_deleted, type, orientation) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [
+                (i, f"/media/{i}.txt", i, i, 123 if i % 3 == 0 else 0, "text/plain", "landscape")
+                for i in range(1000)
+            ],
+        )
+        connection.execute(
+            "INSERT INTO media (id, path, size, duration, time_deleted, type, orientation) "
+            "VALUES (9999, '/media/deleted.txt', 99999, 1, 123, 'text/plain', 'landscape')"
+        )
+        connection.execute("CREATE INDEX idx_media_id ON media(id)")
+        connection.execute("CREATE INDEX idx_media_type ON media(type)")
+        connection.execute("CREATE INDEX idx_media_orientation ON media(orientation)")
+    return Database(path)
+
+
+def test_optimize_adds_active_cover_index_and_drops_weak_media_indexes(tmp_path):
+    db = _media_db(tmp_path / "media.db")
+    args = SimpleNamespace(db=db, database=str(tmp_path / "media.db"), force=True, fts=False)
+
+    db_utils.optimize(args)
+
+    indexes = {row[1] for row in db.execute("PRAGMA index_list(media)")}
+    assert "idx_media_active_size" in indexes
+    assert {"idx_media_id", "idx_media_type", "idx_media_orientation"}.isdisjoint(indexes)
+
+    query = (
+        "SELECT path FROM media WHERE COALESCE(time_deleted, 0) = 0 "
+        "ORDER BY size DESC LIMIT 10"
+    )
+    paths = [row[0] for row in db.execute(query)]
+    assert len(paths) == 10
+    assert "/media/deleted.txt" not in paths
+    assert paths[0] == "/media/998.txt"

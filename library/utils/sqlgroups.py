@@ -30,8 +30,7 @@ def fs_sql(args, limit) -> tuple[str, dict]:
         WHERE 1=1
             AND (1=1 {" ".join(args.filter_sql)})
             {" ".join(args.aggregate_filter_sql)}
-        ORDER BY 1=1
-            {', ' + args.sort if args.sort else ''}
+        ORDER BY {args.sort if args.sort else '1=1'}
         {sql_utils.limit_sql(limit, args.offset)}
     """
 
@@ -49,8 +48,7 @@ def playlists_fs_sql(args, limit) -> tuple[str, dict]:
         WHERE 1=1
             AND (1=1 {" ".join(args.filter_sql)})
             {" ".join(args.aggregate_filter_sql)}
-        ORDER BY 1=1
-            {', ' + args.sort if args.sort else ''}
+        ORDER BY {args.sort if args.sort else '1=1'}
         {sql_utils.limit_sql(limit, args.offset)}
     """
 
@@ -89,8 +87,7 @@ def media_sql(args) -> tuple[str, dict]:
         FROM m
         WHERE 1=1
             {" ".join(args.aggregate_filter_sql)}
-        ORDER BY 1=1
-            {', ' + args.sort if args.sort else ''}
+        ORDER BY {args.sort if args.sort else '1=1'}
         {sql_utils.limit_sql(args.limit, args.offset)}
     """
 
@@ -167,8 +164,7 @@ def construct_links_query(args, limit) -> tuple[str, dict]:
     FROM m
     WHERE 1=1
         {" ".join(args.aggregate_filter_sql)}
-    ORDER BY 1=1
-        {', ' + args.sort if args.sort else ''}
+    ORDER BY {args.sort if args.sort else '1=1'}
         , play_count
         {", ROW_NUMBER() OVER ( PARTITION BY hostname )" if "hostname" in m_columns else ", ROW_NUMBER() OVER ( PARTITION BY domain_from_url(path) )"}
         {', ROW_NUMBER() OVER ( PARTITION BY category )' if 'category' in m_columns else ''}
@@ -425,7 +421,7 @@ def construct_download_query(args, dl_status=False) -> tuple[str, dict]:
             {'and COALESCE(m.time_downloaded,0) = 0' if 'time_downloaded' in m_columns and not dl_status else ''}
             {f'and COALESCE(m.download_attempts,0) < {args.download_retries}' if 'download_attempts' in m_columns and not dl_status else ''}
             {'and COALESCE(p.time_deleted, 0) = 0' if is_media_playlist and 'time_deleted' in pl_columns and args.hide_deleted else ''}
-            {'and m.path like "http%"' if not dl_status else ''}
+            {"and m.path like 'http%'" if not dl_status else ''}
             {same_subdomain if getattr(args, 'same_domain', False) else ''}
             {'AND (score IS NULL OR score > 7)' if 'score' in m_columns else ''}
             {'AND (upvote_ratio IS NULL OR upvote_ratio > 0.73)' if 'upvote_ratio' in m_columns else ''}

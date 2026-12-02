@@ -1017,6 +1017,24 @@ optimize = """library database optimize DATABASE [--force]
     The force flag is usually unnecessary and it can take much longer
 """
 
+convert_db = """library database convert DATABASE ... [--output DUCKDB] [--overwrite]
+
+    Convert SQLite databases to DuckDB for read-only analytics
+
+    The sources are left untouched. By default each database is written next
+    to its source with a .duckdb suffix:
+
+        library database convert ~/disks/d1.fs.db
+        # writes ~/disks/d1.fs.duckdb
+
+    DuckDB commands are selected automatically by the DATABASE extension:
+
+        library filesystem list --db ~/disks/d1.fs.duckdb -pf
+        library filesystem usage --db ~/disks/d1.fs.duckdb --parents
+
+    DuckDB support is optional and lives in the deluxe dependency group.
+"""
+
 redownload = """library database redownload DATABASE
 
     If you have previously downloaded YouTube or other online media, but your

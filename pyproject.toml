@@ -83,6 +83,7 @@ deluxe = [
   "wordllama>=0.2.7.post0",
   "xmltodict",
   'xattr; platform_system != "Windows"',
+  "duckdb>=2",
 ]
 fat = [
   "camelot-py>=0.11.0",

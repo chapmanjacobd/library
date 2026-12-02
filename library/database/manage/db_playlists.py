@@ -56,6 +56,7 @@ def create(args):
         args.db.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS playlists_uniq_path_idx ON playlists (path, extractor_config);"
         )
+    db_utils.tune_table_indexes(args.db, "playlists")
 
 
 def consolidate(args, v: dict) -> dict:

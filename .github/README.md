@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.1.0; 144 subcommands)
+    library (v4.1.0; 145 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -269,6 +269,8 @@ flat commands are now only reachable through a group (for example
     │ database export html            │ Export HTML files from SQLite databases                     │
     ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
     │ database optimize               │ Re-optimize database                                        │
+    ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
+    │ database convert                │ Convert SQLite databases to DuckDB                          │
     ╰─────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
     File and folder subcommands:
@@ -2464,6 +2466,31 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
     Optimize library databases
 
     The force flag is usually unnecessary and it can take much longer
+
+
+</details>
+
+###### database convert
+
+<details><summary>Convert SQLite databases to DuckDB</summary>
+
+    $ library database convert -h
+    usage: library database convert DATABASE ... [--output DUCKDB] [--overwrite]
+
+    Convert SQLite databases to DuckDB for read-only analytics
+
+    The sources are left untouched. By default each database is written next
+    to its source with a .duckdb suffix:
+
+        library database convert ~/disks/d1.fs.db
+        # writes ~/disks/d1.fs.duckdb
+
+    DuckDB commands are selected automatically by the DATABASE extension:
+
+        library filesystem list --db ~/disks/d1.fs.duckdb -pf
+        library filesystem usage --db ~/disks/d1.fs.duckdb --parents
+
+    DuckDB support is optional and lives in the deluxe dependency group.
 
 
 </details>
