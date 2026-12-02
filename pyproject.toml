@@ -108,6 +108,10 @@ library = "library.__main__:library"
 requires = ["uv_build>=0.12.19,<0.14"]
 build-backend = "uv_build"
 
+[tool.uv]
+# CI and local installs share this cooldown so the lockfile stays consistent.
+exclude-newer = "18 hours"
+
 [tool.uv.build-backend]
 module-root = ""
 module-name = "library"
