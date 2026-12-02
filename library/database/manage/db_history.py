@@ -1,6 +1,6 @@
 import sqlite3
 
-from library.utils import consts, iterables
+from library.utils import consts, db_utils, iterables
 from library.utils.log_utils import log
 
 
@@ -41,6 +41,8 @@ def add(args, paths=None, media_ids=None, time_played=None, playhead=None, mark_
     if paths:
         for path in paths:
             media_ids.extend([d["id"] for d in args.db.query("select id from media where path = ?", [path])])
+    if not media_ids:
+        return 0
 
     rows = [
         {
@@ -52,7 +54,11 @@ def add(args, paths=None, media_ids=None, time_played=None, playhead=None, mark_
         for media_id in media_ids
         if media_id
     ]
-    args.db["history"].insert_all(iterables.list_dict_filter_bool(rows), alter=True)
+    if not rows:
+        return 0
+
+    with db_utils.write_transaction(args.db):
+        args.db["history"].insert_all(iterables.list_dict_filter_bool(rows), alter=True)
     return len(media_ids)
 
 

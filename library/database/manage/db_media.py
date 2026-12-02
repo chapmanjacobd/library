@@ -277,7 +277,7 @@ def _prepare_entry(entry):
 
 
 def _upsert_entry(args, entry):
-    with args.db.conn:
+    with db_utils.write_transaction(args.db):
         existing_record = args.db.pop_dict("select * from media where path = ?", [entry["path"]])
         if not existing_record and "webpath" in entry and not entry.get("error"):
             existing_record = args.db.pop_dict("select * from media where path = ?", [entry["webpath"]])
@@ -297,8 +297,8 @@ def _upsert_entry(args, entry):
         except sqlite3.IntegrityError:
             log.error("media_id %s: %s", media_id, entry)
             raise
-    if media_id is None:
-        media_id = args.db.pop("select id from media where path = ?", [entry["path"]])
+        if media_id is None:
+            media_id = args.db.pop("select id from media where path = ?", [entry["path"]])
     return media_id
 
 

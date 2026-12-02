@@ -1,6 +1,7 @@
 import json
 import sqlite3
 import struct
+import threading
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -196,3 +197,78 @@ def test_optimize_adds_active_cover_index_and_drops_weak_media_indexes(tmp_path)
     assert len(paths) == 10
     assert "/media/deleted.txt" not in paths
     assert paths[0] == "/media/998.txt"
+
+
+def test_connect_sets_write_concurrency_pragmas(tmp_path):
+    db_path = _create_db(tmp_path / "pragmas.db")
+
+    db = db_utils.connect(_connect_args(db_path))
+    try:
+        assert db.conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+        assert db.conn.execute("PRAGMA busy_timeout").fetchone()[0] == 30_000
+        assert db.conn.execute("PRAGMA synchronous").fetchone()[0] == 1  # NORMAL
+    finally:
+        db.conn.close()
+
+
+def test_write_transaction_begins_immediately(tmp_path):
+    db_path = _create_db(tmp_path / "immediate.db")
+    db = db_utils.connect(_connect_args(db_path))
+    statements = []
+    db.conn.set_trace_callback(statements.append)
+    try:
+        with db_utils.write_transaction(db):
+            db.conn.execute("UPDATE media SET value = 'updated' WHERE id = 1")
+    finally:
+        db.conn.close()
+
+    assert any(statement.strip().upper().startswith("BEGIN IMMEDIATE") for statement in statements)
+
+
+def test_write_transaction_waits_instead_of_failing_on_concurrent_write(tmp_path):
+    db_path = _create_db(tmp_path / "concurrent.db")
+    first_ready = threading.Event()
+    second_selected = threading.Event()
+    errors = []
+
+    def first_writer():
+        db = db_utils.connect(_connect_args(db_path))
+        try:
+            with db_utils.write_transaction(db):
+                first_ready.set()
+                # A deferred transaction lets the second writer read this row
+                # before the commit below and then fails its own update.
+                second_selected.wait(0.5)
+                db.conn.execute("UPDATE media SET value = 'first' WHERE id = 1")
+        except Exception as exc:  # surfaced by the assertion below
+            errors.append(exc)
+        finally:
+            db.conn.close()
+
+    def second_writer():
+        db = db_utils.connect(_connect_args(db_path))
+        try:
+            first_ready.wait(5)
+            with db_utils.write_transaction(db):
+                db.conn.execute("SELECT value FROM media WHERE id = 1").fetchone()
+                second_selected.set()
+                db.conn.execute("UPDATE media SET value = 'second' WHERE id = 2")
+        except Exception as exc:  # surfaced by the assertion below
+            errors.append(exc)
+        finally:
+            db.conn.close()
+
+    threads = [threading.Thread(target=first_writer), threading.Thread(target=second_writer)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(10)
+
+    db = db_utils.connect(_connect_args(db_path))
+    try:
+        assert errors == []
+        assert not any(thread.is_alive() for thread in threads)
+        values = dict(db.conn.execute("SELECT id, value FROM media WHERE id IN (1, 2)"))
+        assert values == {1: "first", 2: "second"}
+    finally:
+        db.conn.close()

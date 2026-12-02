@@ -1,4 +1,4 @@
-import itertools, shlex, sqlite3, struct
+import contextlib, itertools, shlex, sqlite3, struct
 from collections.abc import Iterable
 from pathlib import Path
 from textwrap import dedent
@@ -16,6 +16,13 @@ def trace(sql, params) -> None:
 
 
 SQLITE_HEADER_SIZE = 100
+
+# Concurrent lb commands share one database file. The default 5s wait expires
+# during a busy scan, and the default FULL synchronous mode pays an fsync for
+# every small write. NORMAL in WAL mode keeps the file consistent after a
+# crash; only the last commits can be lost if the OS itself crashes.
+SQLITE_BUSY_TIMEOUT_MS = 30_000
+SQLITE_SYNCHRONOUS = "NORMAL"
 
 
 def _is_corruption_error(excinfo: sqlite3.DatabaseError) -> bool:
@@ -73,6 +80,14 @@ def _exit_on_corrupt_database(args) -> NoReturn:
         quoted_database,
     )
     raise SystemExit(1)
+
+
+def _configure_connection(db) -> None:
+    with db.conn:
+        db.conn.execute("PRAGMA threads = 4")
+        db.conn.execute("PRAGMA main.cache_size = -8000")
+        db.conn.execute(f"PRAGMA busy_timeout = {SQLITE_BUSY_TIMEOUT_MS}")
+        db.conn.execute(f"PRAGMA synchronous = {SQLITE_SYNCHRONOUS}")
 
 
 def connect(args, conn=None, **kwargs):
@@ -141,17 +156,51 @@ def connect(args, conn=None, **kwargs):
 
     try:
         db = DB(conn or args.database, tracer=tracer, **kwargs)  # type: ignore
-        with db.conn:  # type: ignore
-            db.conn.execute("PRAGMA threads = 4")  # type: ignore
-            db.conn.execute("PRAGMA main.cache_size = -8000")  # type: ignore
-
+        # Wait for the writer before switching journal modes.
+        db.conn.execute(f"PRAGMA busy_timeout = {SQLITE_BUSY_TIMEOUT_MS}")  # type: ignore
         db.enable_wal()
+        _configure_connection(db)
     except sqlite3.DatabaseError as excinfo:
         if not _is_corruption_error(excinfo):
             raise
         _exit_on_corrupt_database(args)
 
     return db
+
+
+@contextlib.contextmanager
+def write_transaction(db):
+    """Run a block in a transaction that takes the write lock up front.
+
+    A deferred transaction that reads and then writes fails immediately with
+    "database is locked" when another connection commits in between
+    (SQLITE_BUSY_SNAPSHOT); the busy timeout cannot help because retrying would
+    break the read snapshot. BEGIN IMMEDIATE waits for the other writer instead.
+
+    Yields
+    ------
+    sqlite3.Connection
+        The connection, inside the transaction.
+
+    """
+    if getattr(db, "is_duckdb", False):
+        with db.conn:
+            yield db.conn
+        return
+
+    conn = getattr(db, "conn", db)
+    if conn.in_transaction:
+        yield conn
+        return
+
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        yield conn
+    except BaseException:
+        conn.rollback()
+        raise
+    else:
+        conn.commit()
 
 
 def columns(args, table_name):
