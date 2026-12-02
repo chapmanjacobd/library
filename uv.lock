@@ -18,7 +18,7 @@ resolution-markers = [
 
 [options]
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
-exclude-newer-span = "PT18H"
+exclude-newer-span = "PT60H"
 
 [[package]]
 name = "aiohappyeyeballs"
@@ -2186,7 +2186,7 @@ wheels = [
 
 [[package]]
 name = "library"
-version = "4.2.0"
+version = "4.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
