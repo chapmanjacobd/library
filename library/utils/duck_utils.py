@@ -10,6 +10,7 @@ filesystem commands use.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import sqlite3
@@ -66,7 +67,27 @@ def is_duckdb_path(path: Any) -> bool:
     return str(path).lower().endswith(DUCKDB_SUFFIXES)
 
 
+def is_available() -> bool:
+    """Whether the optional DuckDB dependency is installed.
+
+    Returns
+    -------
+    bool
+        True when ``import duckdb`` will succeed.
+
+    """
+    return importlib.util.find_spec("duckdb") is not None
+
+
 def import_duckdb():
+    """Import the optional DuckDB dependency.
+
+    Returns
+    -------
+    module
+        The ``duckdb`` module.
+
+    """
     try:
         import duckdb
     except ModuleNotFoundError as exc:
@@ -75,6 +96,37 @@ def import_duckdb():
             "Install them with: pip install 'library[deluxe]'"
         ) from exc
     return duckdb
+
+
+def attach_query(database: str, sql: str, params=None) -> list[dict]:
+    """Run one read-only query against a SQLite file through DuckDB.
+
+    Returns rows as dictionaries, like ``Database.query``. The caller falls
+    back to SQLite when this raises, so a missing extension is not fatal.
+    """
+    duckdb = import_duckdb()
+    connection = duckdb.connect()
+    try:
+        try:
+            connection.execute("LOAD sqlite")
+        except duckdb.Error:
+            connection.execute("INSTALL sqlite")
+            connection.execute("LOAD sqlite")
+
+        escaped_database = str(database).replace("'", "''")
+        connection.execute(f"ATTACH '{escaped_database}' AS src (TYPE sqlite, READ_ONLY)")
+        connection.execute("SET search_path = 'src.main'")
+
+        translated = translate_sql(sql)
+        if isinstance(params, dict):
+            cursor = connection.execute(_translate_named_params(translated), params)
+        else:
+            cursor = connection.execute(translated, tuple(params) if params else [])
+
+        columns = [description[0] for description in cursor.description]
+        return [dict(zip(columns, row, strict=False)) for row in cursor.fetchall()]
+    finally:
+        connection.close()
 
 
 def _quote_identifier(identifier: str) -> str:

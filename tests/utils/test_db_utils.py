@@ -272,3 +272,35 @@ def test_write_transaction_waits_instead_of_failing_on_concurrent_write(tmp_path
         assert values == {1: "first", 2: "second"}
     finally:
         db.conn.close()
+
+
+def test_use_duckdb_attach_only_for_large_stats_databases(tmp_path, monkeypatch):
+    large = tmp_path / "large.db"
+    with open(large, "wb") as f:
+        f.truncate(600 * 1024 * 1024)
+    small = tmp_path / "small.db"
+    small.write_bytes(b"x")
+    monkeypatch.setattr(db_utils.duck_utils, "is_available", lambda: True)
+    monkeypatch.delenv("LIBRARY_DUCKDB_ATTACH", raising=False)
+
+    assert db_utils.use_duckdb_attach(SimpleNamespace(action="stats", database=str(large)))
+    assert not db_utils.use_duckdb_attach(SimpleNamespace(action="stats", database=str(small)))
+    assert not db_utils.use_duckdb_attach(SimpleNamespace(action="play", database=str(large)))
+    assert not db_utils.use_duckdb_attach(SimpleNamespace(action="stats", database=str(large)), allow=False)
+
+    monkeypatch.setenv("LIBRARY_DUCKDB_ATTACH", "off")
+    assert not db_utils.use_duckdb_attach(SimpleNamespace(action="stats", database=str(large)))
+
+    monkeypatch.setenv("LIBRARY_DUCKDB_ATTACH", "on")
+    assert db_utils.use_duckdb_attach(SimpleNamespace(action="stats", database=str(small)))
+    assert db_utils.use_duckdb_attach(SimpleNamespace(action="stats", database=str(large)), allow=False)
+
+
+def test_use_duckdb_attach_requires_duckdb(tmp_path, monkeypatch):
+    database = tmp_path / "large.db"
+    with open(database, "wb") as f:
+        f.truncate(600 * 1024 * 1024)
+    monkeypatch.setattr(db_utils.duck_utils, "is_available", lambda: False)
+    monkeypatch.delenv("LIBRARY_DUCKDB_ATTACH", raising=False)
+
+    assert not db_utils.use_duckdb_attach(SimpleNamespace(action="stats", database=str(database)))

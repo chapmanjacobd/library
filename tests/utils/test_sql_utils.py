@@ -1,6 +1,9 @@
+import sqlite3
 import unittest
 
-from library.utils import sql_utils
+import pytest
+
+from library.utils import duck_utils, sql_utils
 
 
 class TestStringComparison(unittest.TestCase):
@@ -84,3 +87,37 @@ class TestAllowlist(unittest.TestCase):
         filtered_media = sql_utils.allow_dicts_like_sql(self.media, self.allowlist)
         assert len(filtered_media) == 2
         assert {"title": "Movie 5", "genre": "Action Comedy"} not in filtered_media
+
+
+def test_duckdb_attach_query_matches_sqlite(tmp_path):
+    pytest.importorskip("duckdb")
+    database = tmp_path / "media.db"
+    connection = sqlite3.connect(database)
+    connection.execute(
+        "CREATE TABLE media (path TEXT, size INTEGER, time_deleted INTEGER, time_modified INTEGER)"
+    )
+    connection.executemany(
+        "INSERT INTO media VALUES (?, ?, ?, ?)",
+        [
+            ("/a.mkv", 10, 0, 1609459200),  # 2021
+            ("/b.mkv", 20, 0, 1609459200),  # 2021
+            ("/c.mkv", 30, 0, 1640995200),  # 2022
+            ("/deleted.mkv", 99, 123, 1609459200),
+        ],
+    )
+    connection.commit()
+    connection.close()
+
+    query = """
+        SELECT strftime('%Y', datetime(time_modified, 'unixepoch')) AS year
+            , SUM(size) AS total_size
+            , COUNT(*) AS count
+        FROM media m
+        WHERE time_modified > 0 AND COALESCE(time_deleted, 0) = 0
+        GROUP BY 1
+        ORDER BY 1 desc
+    """
+    assert duck_utils.attach_query(str(database), query) == [
+        {"year": "2022", "total_size": 30, "count": 1},
+        {"year": "2021", "total_size": 30, "count": 2},
+    ]

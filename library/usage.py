@@ -1037,6 +1037,11 @@ convert_db = """library database convert DATABASE ... [--output DUCKDB] [--overw
         library database stats --db ~/disks/d1.fs.duckdb time_modified -f year
         library database stats words ~/disks/d1.fs.duckdb
 
+    When DuckDB is installed, database stats reads media-time aggregates from
+    large SQLite databases in place, without a conversion. Smaller databases
+    stay on SQLite. Set LIBRARY_DUCKDB_ATTACH=off to disable the attach, or
+    =on to force it.
+
     A converted database is a snapshot; rerun convert after writing to the
     SQLite source. DuckDB support is optional and lives in the deluxe
     dependency group.

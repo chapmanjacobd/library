@@ -1,4 +1,4 @@
-import contextlib, itertools, shlex, sqlite3, struct
+import contextlib, itertools, os, shlex, sqlite3, struct
 from collections.abc import Iterable
 from pathlib import Path
 from textwrap import dedent
@@ -23,6 +23,14 @@ SQLITE_HEADER_SIZE = 100
 # crash; only the last commits can be lost if the OS itself crashes.
 SQLITE_BUSY_TIMEOUT_MS = 30_000
 SQLITE_SYNCHRONOUS = "NORMAL"
+
+# DuckDB can read a SQLite file in place, but importing it costs about 0.2s.
+# Only route commands where a full scan dominates that fixed cost, and only for
+# databases large enough that the scan does. LIBRARY_DUCKDB_ATTACH=on forces it,
+# =off disables it.
+DUCKDB_ATTACH_ACTIONS = {"stats"}
+DUCKDB_ATTACH_MIN_BYTES = 512 * 1024 * 1024
+DUCKDB_ATTACH_ENV = "LIBRARY_DUCKDB_ATTACH"
 
 
 def _is_corruption_error(excinfo: sqlite3.DatabaseError) -> bool:
@@ -201,6 +209,33 @@ def write_transaction(db):
         raise
     else:
         conn.commit()
+
+
+def use_duckdb_attach(args, *, allow: bool = True) -> bool:
+    """Whether a read-only analytics query should run through an in-place attach.
+
+    ``allow=False`` marks a query that auto mode should keep on SQLite, even
+    when the database is large; forcing the env var still enables it.
+    """
+    mode = os.getenv(DUCKDB_ATTACH_ENV, "auto").strip().lower()
+    if mode in {"0", "false", "no", "off"}:
+        return False
+    forced = mode in {"1", "true", "yes", "on"}
+    if not allow and not forced:
+        return False
+
+    if getattr(args, "action", None) not in DUCKDB_ATTACH_ACTIONS:
+        return False
+
+    database = getattr(args, "database", None)
+    if not database:
+        return False
+    path = Path(str(database))
+    if duck_utils.is_duckdb_path(path) or not path.is_file():
+        return False
+    if not forced and path.stat().st_size < DUCKDB_ATTACH_MIN_BYTES:
+        return False
+    return duck_utils.is_available()
 
 
 def columns(args, table_name):

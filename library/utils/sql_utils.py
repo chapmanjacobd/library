@@ -1,4 +1,5 @@
-from library.utils import db_utils, filter_engine, nums
+from library.utils import db_utils, duck_utils, filter_engine, nums
+from library.utils.log_utils import log
 
 compare_block_strings = filter_engine.compare_block_strings
 is_blocked_dict_like_sql = filter_engine.is_blocked_dict_like_sql
@@ -10,6 +11,23 @@ human_to_sql_part = filter_engine.human_to_sql_part
 parse_human_to_sql = filter_engine.parse_human_to_sql
 sort_like_sql = filter_engine.sort_like_sql
 frequency_time_to_sql = filter_engine.frequency_time_to_sql
+
+
+def _analytics_query(args, query: str, *, allow_attach: bool = True) -> list[dict]:
+    """Run a full-scan aggregate, through DuckDB when that is worth it.
+
+    Returns
+    -------
+    list[dict]
+        Rows keyed by the query's column names.
+
+    """
+    if db_utils.use_duckdb_attach(args, allow=allow_attach):
+        try:
+            return duck_utils.attach_query(args.database, query)
+        except Exception as exc:
+            log.debug("DuckDB attach failed for %s; using SQLite: %s", args.database, exc)
+    return list(args.db.query(query))
 
 
 def historical_usage_items(
@@ -31,11 +49,11 @@ def historical_usage_items(
             -- coalesce({freq_label}, 0)>0 -- not sure what my intention was here
             {"AND COALESCE(time_deleted, 0)=0" if hide_deleted else ""}
             {"AND COALESCE(time_deleted, 0)>0" if only_deleted else ""}
-        GROUP BY {freq_label}
-        ORDER BY {freq_label} desc
+        GROUP BY 1
+        ORDER BY 1 desc
     """
 
-    return list(args.db.query(query))
+    return _analytics_query(args, query)
 
 
 def filter_time_played(args):
@@ -93,11 +111,13 @@ def historical_usage(args, freq="monthly", time_column="time_played", hide_delet
         FROM m
         WHERE {time_column}>0
             {filter_play_count(args)}
-        GROUP BY {freq_label}
-        ORDER BY {freq_label} desc
+        GROUP BY 1
+        ORDER BY 1 desc
     """
 
-    return list(args.db.query(query))
+    # The join is driven by the (usually small) history table, so SQLite is
+    # already fast here. Attach only when explicitly forced.
+    return _analytics_query(args, query, allow_attach=False)
 
 
 limit_sql = filter_engine.limit_sql
