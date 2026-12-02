@@ -30,7 +30,7 @@ def fs_sql(args, limit) -> tuple[str, dict]:
         WHERE 1=1
             AND (1=1 {" ".join(args.filter_sql)})
             {" ".join(args.aggregate_filter_sql)}
-        ORDER BY {args.sort if args.sort else '1=1'}
+        ORDER BY {args.sort or '1=1'}
         {sql_utils.limit_sql(limit, args.offset)}
     """
 
@@ -48,7 +48,7 @@ def playlists_fs_sql(args, limit) -> tuple[str, dict]:
         WHERE 1=1
             AND (1=1 {" ".join(args.filter_sql)})
             {" ".join(args.aggregate_filter_sql)}
-        ORDER BY {args.sort if args.sort else '1=1'}
+        ORDER BY {args.sort or '1=1'}
         {sql_utils.limit_sql(limit, args.offset)}
     """
 
@@ -87,7 +87,7 @@ def media_sql(args) -> tuple[str, dict]:
         FROM m
         WHERE 1=1
             {" ".join(args.aggregate_filter_sql)}
-        ORDER BY {args.sort if args.sort else '1=1'}
+        ORDER BY {args.sort or '1=1'}
         {sql_utils.limit_sql(args.limit, args.offset)}
     """
 
@@ -164,7 +164,7 @@ def construct_links_query(args, limit) -> tuple[str, dict]:
     FROM m
     WHERE 1=1
         {" ".join(args.aggregate_filter_sql)}
-    ORDER BY {args.sort if args.sort else '1=1'}
+    ORDER BY {args.sort or '1=1'}
         , play_count
         {", ROW_NUMBER() OVER ( PARTITION BY hostname )" if "hostname" in m_columns else ", ROW_NUMBER() OVER ( PARTITION BY domain_from_url(path) )"}
         {', ROW_NUMBER() OVER ( PARTITION BY category )' if 'category' in m_columns else ''}
