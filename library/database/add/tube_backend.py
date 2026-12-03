@@ -23,6 +23,7 @@ from library.utils.processes import FFProbe
 
 MAX_CORRUPTION_SCORE = 7
 YOUTUBE_MUSIC_REDIRECT = re.compile(r"YouTube Music is not directly supported\. Redirecting to (https?://\S+)")
+YOUTUBE_MUSIC_ALBUM_PLAYLIST_PREFIX = "OLAK5uy_"
 
 yt_archive = set()
 
@@ -265,6 +266,121 @@ def _youtube_collection_url(base_url, link):
     return None
 
 
+def _youtube_music_path(url):
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return None
+    if parsed.netloc != "music.youtube.com":
+        return None
+    return parsed.path.rstrip("/")
+
+
+def _is_youtube_music_discography(url) -> bool:
+    path = _youtube_music_path(url)
+    return bool(path and re.fullmatch(r"/browse/MPAD[A-Za-z0-9_-]+", path))
+
+
+def _is_youtube_music_channel(url) -> bool:
+    path = _youtube_music_path(url)
+    return bool(path and re.fullmatch(r"/(?:@[^/]+|channel/[^/]+|c/[^/]+|user/[^/]+)", path))
+
+
+def _iter_json(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _iter_json(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _iter_json(child)
+
+
+def _youtube_music_page_type(endpoint) -> str | None:
+    if not isinstance(endpoint, dict):
+        return None
+    supported_configs = endpoint.get("browseEndpointContextSupportedConfigs", {})
+    music_config = supported_configs.get("browseEndpointContextMusicConfig", {})
+    return music_config.get("pageType")
+
+
+def _youtube_music_page_data(ydl, yt_dlp, url):
+    # yt-dlp can extract albums and playlists, but not artist/discography index pages.
+    # Read the innertube browse data directly to find the collections they list.
+    try:
+        extractor = ydl.get_info_extractor("YoutubeTab")
+        item_id = extractor._match_id(url)  # ruff: ignore[private-member-access]
+        return extractor._extract_tab_endpoint(  # ruff: ignore[private-member-access]
+            url, item_id, default_client="web_music"
+        )
+    except (yt_dlp.utils.ExtractorError, yt_dlp.networking.exceptions.RequestError, OSError, ValueError) as exc:
+        log.warning("Could not discover YouTube Music links from %s: %s", url, exc)
+        return None
+
+
+def _youtube_music_playlist_id(value):
+    for node in _iter_json(value):
+        playlist_id = node.get("playlistId")
+        if isinstance(playlist_id, str) and playlist_id.startswith(YOUTUBE_MUSIC_ALBUM_PLAYLIST_PREFIX):
+            return playlist_id
+    return None
+
+
+def _youtube_music_album_urls(data):
+    urls = []
+    for node in _iter_json(data):
+        renderer = node.get("musicTwoRowItemRenderer") or node.get("musicResponsiveListItemRenderer")
+        if not isinstance(renderer, dict):
+            continue
+
+        album_id = None
+        for child in _iter_json(renderer):
+            endpoint = child.get("browseEndpoint")
+            if _youtube_music_page_type(endpoint) == "MUSIC_PAGE_TYPE_ALBUM":
+                album_id = endpoint.get("browseId")
+                break
+        if not isinstance(album_id, str) or not album_id.startswith("MPREb_"):
+            continue
+
+        playlist_id = _youtube_music_playlist_id(renderer)
+        urls.append(
+            f"https://music.youtube.com/playlist?list={playlist_id}"
+            if playlist_id
+            else f"https://music.youtube.com/browse/{album_id}"
+        )
+    return list(iterables.ordered_set(urls))
+
+
+def _youtube_music_discography_url(data):
+    for node in _iter_json(data):
+        endpoint = node.get("browseEndpoint")
+        browse_id = endpoint.get("browseId") if isinstance(endpoint, dict) else None
+        if (
+            isinstance(browse_id, str)
+            and browse_id.startswith("MPAD")
+            and _youtube_music_page_type(endpoint) == "MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY"
+        ):
+            return f"https://music.youtube.com/browse/{browse_id}"
+    return None
+
+
+def _youtube_music_channel_collections(ydl, yt_dlp, url):
+    if not _is_youtube_music_channel(url):
+        return []
+    data = _youtube_music_page_data(ydl, yt_dlp, url)
+    if not data:
+        return []
+    discography_url = _youtube_music_discography_url(data)
+    if discography_url:
+        return [discography_url]
+    return _youtube_music_album_urls(data)
+
+
+def _youtube_music_discography_albums(ydl, yt_dlp, url):
+    data = _youtube_music_page_data(ydl, yt_dlp, url)
+    return _youtube_music_album_urls(data) if data else []
+
+
 def _youtube_music_links(ydl, yt_dlp, redirect_url):
     from bs4 import BeautifulSoup
 
@@ -272,10 +388,12 @@ def _youtube_music_links(ydl, yt_dlp, redirect_url):
         redirect = urlsplit(redirect_url)
     except ValueError:
         return []
+    current = _youtube_collection_url(redirect_url, redirect_url)
     if (
         redirect.scheme != "https"
-        or redirect.netloc not in ("youtube.com", "www.youtube.com", "m.youtube.com")
-        or not _youtube_collection_url(redirect_url, redirect_url)
+        or redirect.netloc not in {"youtube.com", "www.youtube.com", "m.youtube.com"}
+        or not current
+        or "/channel/" not in current
     ):
         return []
 
@@ -305,7 +423,6 @@ def _youtube_music_links(ydl, yt_dlp, redirect_url):
             elif isinstance(value, str):
                 links.append(value)
 
-    current = _youtube_collection_url(redirect_url, redirect_url)
     return list(
         iterables.ordered_set(
             url for link in links if (url := _youtube_collection_url(redirect_url, link)) and url != current
@@ -331,6 +448,9 @@ def get_playlist_metadata(
     )
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        if args.action == consts.SC.tube_add and _is_youtube_music_discography(playlist_path):
+            return _youtube_music_discography_albums(ydl, yt_dlp, playlist_path)
+
         ydl.add_post_processor(AddToArchivePP(), when="pre_process")
 
         redirects = []
@@ -350,6 +470,12 @@ def get_playlist_metadata(
             ydl, yt_dlp, args, playlist_path, count_before_extract, ExistingPlaylistVideoReached, t, state
         ):
             _update_playlist_frequency(args, playlist_path, count_before_extract, state)
+
+        if args.action == consts.SC.tube_add:
+            channel_collections = _youtube_music_channel_collections(ydl, yt_dlp, playlist_path)
+            if channel_collections:
+                return channel_collections
+
         return [
             link
             for redirect_url in iterables.ordered_set(redirects)

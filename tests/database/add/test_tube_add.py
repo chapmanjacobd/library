@@ -71,6 +71,177 @@ def test_tubeadd_retrieves_each_path_once(play_mocked, tmp_path):
     assert play_mocked.call_count == 1
 
 
+def music_album_item(browse_id, playlist_id=None):
+    renderer = {
+        "navigationEndpoint": {
+            "browseEndpoint": {
+                "browseId": browse_id,
+                "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_ALBUM"}
+                },
+            }
+        }
+    }
+    if playlist_id:
+        renderer["menu"] = {
+            "menuRenderer": {
+                "items": [
+                    {
+                        "menuNavigationItemRenderer": {
+                            "navigationEndpoint": {"watchPlaylistEndpoint": {"playlistId": playlist_id}}
+                        }
+                    }
+                ]
+            }
+        }
+    return {"musicTwoRowItemRenderer": renderer}
+
+
+def music_discography_page(*items):
+    return {"contents": {"gridRenderer": {"items": list(items)}}}
+
+
+def test_tubeadd_expands_youtube_music_discography(monkeypatch, tmp_path):
+    discography = "https://music.youtube.com/browse/MPADUCdiscography0000000"
+    album_playlist = "https://music.youtube.com/playlist?list=OLAK5uy_first"
+    album_browse = "https://music.youtube.com/browse/MPREb_second"
+    pages = {
+        discography: music_discography_page(
+            music_album_item("MPREb_first", "OLAK5uy_first"),
+            music_album_item("MPREb_second"),
+        )
+    }
+    extracted = []
+
+    def fake_extract_info(ydl, path, **_kwargs):
+        if path == discography:
+            pytest.fail("discography pages must be expanded, not extracted")
+        extracted.append(path)
+        video_id = f"{len(extracted):011d}"
+        ydl.run_all_pps(
+            "pre_process",
+            {
+                "id": video_id,
+                "webpage_url": f"https://www.youtube.com/watch?v={video_id}",
+                "playlist_id": f"playlist-{video_id}",
+                "playlist_title": path,
+                "extractor_key": "Youtube",
+                "title": f"Video {video_id}",
+            },
+        )
+        return {"id": video_id}
+
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", fake_extract_info)
+    monkeypatch.setattr(
+        "library.database.add.tube_backend._youtube_music_page_data",
+        lambda _ydl, _yt_dlp, url: pages[url],
+    )
+
+    database = str(tmp_path / "tube.db")
+    lb(["database", "add", "video", database, discography])
+
+    assert extracted == [album_playlist, album_browse]
+    db = sqlite_utils.Database(database)
+    assert {row["path"] for row in db["playlists"].rows} == {album_playlist, album_browse}
+    assert db["media"].count == 2
+
+
+def test_tubeadd_expands_youtube_music_artist_discography(monkeypatch, tmp_path):
+    artist = "https://music.youtube.com/@SomeArtist"
+    discography = "https://music.youtube.com/browse/MPADUCdiscography0000000"
+    album_playlist = "https://music.youtube.com/playlist?list=OLAK5uy_first"
+    album_browse = "https://music.youtube.com/browse/MPREb_second"
+    pages = {
+        artist: {
+            "browseEndpoint": {
+                "browseId": "MPADUCdiscography0000000",
+                "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY"}
+                },
+            }
+        },
+        discography: music_discography_page(
+            music_album_item("MPREb_first", "OLAK5uy_first"),
+            music_album_item("MPREb_second"),
+        ),
+    }
+    extracted = []
+
+    def fake_extract_info(ydl, path, **_kwargs):
+        if path == discography:
+            pytest.fail("discography pages must be expanded, not extracted")
+        extracted.append(path)
+        video_id = f"{len(extracted):011d}"
+        ydl.run_all_pps(
+            "pre_process",
+            {
+                "id": video_id,
+                "webpage_url": f"https://www.youtube.com/watch?v={video_id}",
+                "playlist_id": f"playlist-{video_id}",
+                "playlist_title": path,
+                "extractor_key": "Youtube",
+                "title": f"Video {video_id}",
+            },
+        )
+        return {"id": video_id}
+
+    def unexpected_fetch(_ydl, _url):
+        pytest.fail("artist pages must not scrape redirected pages when a discography exists")
+
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", fake_extract_info)
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "urlopen", unexpected_fetch)
+    monkeypatch.setattr(
+        "library.database.add.tube_backend._youtube_music_page_data",
+        lambda _ydl, _yt_dlp, url: pages[url],
+    )
+
+    database = str(tmp_path / "tube.db")
+    lb(["database", "add", "video", database, artist])
+
+    assert extracted == [artist, album_playlist, album_browse]
+    db = sqlite_utils.Database(database)
+    assert {row["path"] for row in db["playlists"].rows} == {artist, album_playlist, album_browse}
+    assert db["media"].count == 3
+
+
+def test_tubeadd_does_not_follow_playlist_redirects(monkeypatch, tmp_path):
+    album = "https://music.youtube.com/browse/MPREb_first"
+    extracted = []
+
+    def fake_extract_info(ydl, path, **_kwargs):
+        extracted.append(path)
+        ydl.report_warning(
+            "[youtube:tab] YouTube Music is not directly supported. "
+            "Redirecting to https://www.youtube.com/playlist?list=OLAK5uy_first"
+        )
+        ydl.run_all_pps(
+            "pre_process",
+            {
+                "id": "00000000001",
+                "webpage_url": "https://www.youtube.com/watch?v=00000000001",
+                "playlist_id": "OLAK5uy_first",
+                "playlist_title": path,
+                "extractor_key": "Youtube",
+                "title": "First",
+            },
+        )
+        return {"id": "00000000001"}
+
+    def unexpected_fetch(_ydl, _url):
+        pytest.fail("album playlists must not discover their own redirects")
+
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", fake_extract_info)
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "urlopen", unexpected_fetch)
+
+    database = str(tmp_path / "tube.db")
+    lb(["database", "add", "video", database, album])
+
+    assert extracted == [album]
+    db = sqlite_utils.Database(database)
+    assert [row["path"] for row in db["playlists"].rows] == [album]
+    assert db["media"].count == 1
+
+
 def test_tubeadd_discovers_youtube_music_collections(monkeypatch, tmp_path):
     music = "https://music.youtube.com/channel/UCoriginal"
     redirect = "https://www.youtube.com/channel/UCoriginal/videos"
@@ -120,6 +291,10 @@ def test_tubeadd_discovers_youtube_music_collections(monkeypatch, tmp_path):
 
     monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", fake_extract_info)
     monkeypatch.setattr(yt_dlp.YoutubeDL, "urlopen", fake_urlopen)
+    monkeypatch.setattr(
+        "library.database.add.tube_backend._youtube_music_page_data",
+        lambda _ydl, _yt_dlp, _url: {},
+    )
     monkeypatch.setattr("library.database.add.tube_backend.get_extra_metadata", lambda _args, path: extras.append(path))
 
     database = str(tmp_path / "tube.db")
@@ -177,6 +352,10 @@ def test_tubeadd_music_discovery_failure_preserves_original(monkeypatch, tmp_pat
 
     monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", fake_extract_info)
     monkeypatch.setattr(yt_dlp.YoutubeDL, "urlopen", fail_fetch)
+    monkeypatch.setattr(
+        "library.database.add.tube_backend._youtube_music_page_data",
+        lambda _ydl, _yt_dlp, _url: {},
+    )
     database = str(tmp_path / "tube.db")
     lb(["database", "add", "video", database, music])
 
