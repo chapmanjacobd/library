@@ -110,7 +110,7 @@ build-backend = "uv_build"
 
 [tool.uv]
 # CI and local installs share this cooldown so the lockfile stays consistent.
-exclude-newer = "18 hours"
+exclude-newer = "60 hours"
 
 [tool.uv.build-backend]
 module-root = ""
