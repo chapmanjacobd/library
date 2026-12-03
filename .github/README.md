@@ -813,6 +813,8 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
     When YouTube Music redirects to YouTube, also add linked channels and playlists
     found on the redirected page.
 
+    YouTube Music artist pages and discography pages are expanded into their albums.
+
     Add links from a line-delimited file
 
         cat ./my_yt_subscriptions.txt | library database add video reddit.db -

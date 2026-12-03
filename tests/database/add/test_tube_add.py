@@ -88,10 +88,19 @@ def music_album_item(browse_id, playlist_id=None):
                 "items": [
                     {
                         "menuNavigationItemRenderer": {
-                            "navigationEndpoint": {"watchPlaylistEndpoint": {"playlistId": playlist_id}}
+                            "navigationEndpoint": {"watchPlaylistEndpoint": {"playlistId": f"RDAMPL{playlist_id}"}}
                         }
                     }
                 ]
+            }
+        }
+        renderer["thumbnailOverlay"] = {
+            "musicItemThumbnailOverlayRenderer": {
+                "content": {
+                    "musicPlayButtonRenderer": {
+                        "playNavigationEndpoint": {"watchPlaylistEndpoint": {"playlistId": playlist_id}}
+                    }
+                }
             }
         }
     return {"musicTwoRowItemRenderer": renderer}
@@ -103,11 +112,12 @@ def music_discography_page(*items):
 
 def test_tubeadd_expands_youtube_music_discography(monkeypatch, tmp_path):
     discography = "https://music.youtube.com/browse/MPADUCdiscography0000000"
-    album_playlist = "https://music.youtube.com/playlist?list=OLAK5uy_first"
+    album_playlist_id = "OLAK5uy_firstAlbumPlaylist0000"
+    album_playlist = f"https://music.youtube.com/playlist?list={album_playlist_id}"
     album_browse = "https://music.youtube.com/browse/MPREb_second"
     pages = {
         discography: music_discography_page(
-            music_album_item("MPREb_first", "OLAK5uy_first"),
+            music_album_item("MPREb_first", album_playlist_id),
             music_album_item("MPREb_second"),
         )
     }
@@ -149,7 +159,8 @@ def test_tubeadd_expands_youtube_music_discography(monkeypatch, tmp_path):
 def test_tubeadd_expands_youtube_music_artist_discography(monkeypatch, tmp_path):
     artist = "https://music.youtube.com/@SomeArtist"
     discography = "https://music.youtube.com/browse/MPADUCdiscography0000000"
-    album_playlist = "https://music.youtube.com/playlist?list=OLAK5uy_first"
+    album_playlist_id = "OLAK5uy_firstAlbumPlaylist0000"
+    album_playlist = f"https://music.youtube.com/playlist?list={album_playlist_id}"
     album_browse = "https://music.youtube.com/browse/MPREb_second"
     pages = {
         artist: {
@@ -161,7 +172,7 @@ def test_tubeadd_expands_youtube_music_artist_discography(monkeypatch, tmp_path)
             }
         },
         discography: music_discography_page(
-            music_album_item("MPREb_first", "OLAK5uy_first"),
+            music_album_item("MPREb_first", album_playlist_id),
             music_album_item("MPREb_second"),
         ),
     }

@@ -23,7 +23,6 @@ from library.utils.processes import FFProbe
 
 MAX_CORRUPTION_SCORE = 7
 YOUTUBE_MUSIC_REDIRECT = re.compile(r"YouTube Music is not directly supported\. Redirecting to (https?://\S+)")
-YOUTUBE_MUSIC_ALBUM_PLAYLIST_PREFIX = "OLAK5uy_"
 
 yt_archive = set()
 
@@ -318,15 +317,24 @@ def _youtube_music_page_data(ydl, yt_dlp, url):
         return None
 
 
-def _youtube_music_playlist_id(value):
+def _youtube_playlist_id_pattern(ydl):
+    extractor = ydl.get_info_extractor("YoutubeTab")
+    return re.compile(rf"^(?:{extractor._PLAYLIST_ID_RE})$")  # ruff: ignore[private-member-access]
+
+
+def _youtube_music_playlist_id(value, playlist_id_pattern):
     for node in _iter_json(value):
-        playlist_id = node.get("playlistId")
-        if isinstance(playlist_id, str) and playlist_id.startswith(YOUTUBE_MUSIC_ALBUM_PLAYLIST_PREFIX):
+        play_endpoint = node.get("playNavigationEndpoint")
+        if not isinstance(play_endpoint, dict):
+            continue
+        playlist_id = play_endpoint.get("watchPlaylistEndpoint", {}).get("playlistId")
+        if isinstance(playlist_id, str) and playlist_id_pattern.fullmatch(playlist_id):
             return playlist_id
     return None
 
 
-def _youtube_music_album_urls(data):
+def _youtube_music_album_urls(ydl, data):
+    playlist_id_pattern = _youtube_playlist_id_pattern(ydl)
     urls = []
     for node in _iter_json(data):
         renderer = node.get("musicTwoRowItemRenderer") or node.get("musicResponsiveListItemRenderer")
@@ -342,7 +350,7 @@ def _youtube_music_album_urls(data):
         if not isinstance(album_id, str) or not album_id.startswith("MPREb_"):
             continue
 
-        playlist_id = _youtube_music_playlist_id(renderer)
+        playlist_id = _youtube_music_playlist_id(renderer, playlist_id_pattern)
         urls.append(
             f"https://music.youtube.com/playlist?list={playlist_id}"
             if playlist_id
@@ -373,12 +381,12 @@ def _youtube_music_channel_collections(ydl, yt_dlp, url):
     discography_url = _youtube_music_discography_url(data)
     if discography_url:
         return [discography_url]
-    return _youtube_music_album_urls(data)
+    return _youtube_music_album_urls(ydl, data)
 
 
 def _youtube_music_discography_albums(ydl, yt_dlp, url):
     data = _youtube_music_page_data(ydl, yt_dlp, url)
-    return _youtube_music_album_urls(data) if data else []
+    return _youtube_music_album_urls(ydl, data) if data else []
 
 
 def _youtube_music_links(ydl, yt_dlp, redirect_url):

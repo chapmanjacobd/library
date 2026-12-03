@@ -628,6 +628,8 @@ tube_add = r"""library database add video [--safe] [--extra] [--subs] [--auto-su
     When YouTube Music redirects to YouTube, also add linked channels and playlists
     found on the redirected page.
 
+    YouTube Music artist pages and discography pages are expanded into their albums.
+
     Add links from a line-delimited file
 
         cat ./my_yt_subscriptions.txt | library database add video reddit.db -
