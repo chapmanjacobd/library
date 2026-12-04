@@ -129,6 +129,22 @@ stats_words = """library database stats words DATABASE [TABLE]
         library database stats words video.db media
 """
 
+year_review = """library database stats year-in-review DATABASE [YEAR]
+
+    Review a year of listening: top artists, albums, tracks, audiobooks,
+    monthly rhythm, new discoveries, and a comparison with the previous year.
+
+        library database stats year-in-review audio.db
+        library database stats year-in-review audio.db 2025
+        library database stats year-in-review audio.db 2025 --format markdown > review.md
+        library database stats year-in-review audio.db 2025 --format json > review.json
+
+    Music is detected from media paths. Paths containing "audiobook" are
+    reported as audiobooks and paths containing "podcast" as podcasts. Only
+    completed plays (history.done = 1) that still match a media row are counted.
+    History rows whose media row was removed are reported as unmatched.
+"""
+
 download = r"""library download [PATH ...] [--db DATABASE] [--prefix /mnt/d/] [--media-type {auto,video,audio,image,text,filesystem}] [--safe]
 
     Download the given URLs. Files are saved to <prefix>/<extractor>/. The default prefix is

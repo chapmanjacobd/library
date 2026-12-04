@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.2.2; 145 subcommands)
+    library (v4.2.2; 146 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -247,6 +247,8 @@ flat commands are now only reachable through a group (for example
     │ database history add            │ Add history from paths                                      │
     ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
     │ database stats                  │ Show some event statistics (created, deleted, watched, etc) │
+    ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
+    │ database stats year-in-review   │ Review a year of music, audiobook, and podcast listening    │
     ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
     │ database stats words            │ Aggregate media size by words in paths                      │
     ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
@@ -2297,6 +2299,29 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
         2023        24.3 GiB    72.5 MiB      343
         2024        17.3 GiB   104.8 MiB      169
         14 media
+
+
+</details>
+
+###### database stats year-in-review
+
+<details><summary>Review a year of music, audiobook, and podcast listening</summary>
+
+    $ library database stats year-in-review -h
+    usage: library database stats year-in-review DATABASE [YEAR]
+
+    Review a year of listening: top artists, albums, tracks, audiobooks,
+    monthly rhythm, new discoveries, and a comparison with the previous year.
+
+        library database stats year-in-review audio.db
+        library database stats year-in-review audio.db 2025
+        library database stats year-in-review audio.db 2025 --format markdown > review.md
+        library database stats year-in-review audio.db 2025 --format json > review.json
+
+    Music is detected from media paths. Paths containing "audiobook" are
+    reported as audiobooks and paths containing "podcast" as podcasts. Only
+    completed plays (history.done = 1) that still match a media row are counted.
+    History rows whose media row was removed are reported as unmatched.
 
 
 </details>

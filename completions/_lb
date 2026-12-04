@@ -328,6 +328,20 @@ _lb() {
             _files
             return
             ;;
+        'database stats year-in-review'|'db stats year-in-review'|'databases stats year-in-review'|'wrapped'|'year-review'|'year_review'|'yearreview')
+            case $prev in
+                '--format')
+                    compadd -- 'text' 'markdown' 'json'
+                    return
+                    ;;
+            esac
+            if [[ $cur == -* ]]; then
+                compadd -- '-h' '--help' '--db' '--format' '--top' '-n'
+                return
+            fi
+            _files
+            return
+            ;;
         'database update filesystem'|'database update fs'|'db update filesystem'|'db update fs'|'databases update filesystem'|'databases update fs'|'filesystem-update'|'filesystem_update'|'filesystemupdate'|'fs-update'|'fs_update'|'fsupdate'|'xu')
             case $prev in
                 '--destination-file-symlinks')
@@ -1195,6 +1209,7 @@ _lb() {
                 return
             fi
             local -a commands=(
+                'year-in-review:Review a year of music, audiobook, and podcast listening'
                 'words:Aggregate media size by words in paths'
                 'schema:Show SQLite table, column, index, and storage statistics'
                 'stats:Show some event statistics (created, deleted, watched, etc)'

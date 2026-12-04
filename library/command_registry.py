@@ -51,6 +51,12 @@ COMMANDS = (
     CommandSpec('database history', 'history', ('hi', 'log'), 'library.database.manage.history.history'),
     CommandSpec('database history add', 'history-add', ('add-history',), 'library.database.manage.history_add.history_add'),
     CommandSpec('database stats', 'stats', (), 'library.database.manage.stats.stats'),
+    CommandSpec(
+        'database stats year-in-review',
+        'year-review',
+        ('wrapped',),
+        'library.database.manage.year_review.year_review',
+    ),
     CommandSpec('database stats words', 'stats-words', (), 'library.database.manage.stats_words.stats_words'),
     CommandSpec('database stats schema', 'stats-schema', ('schema-stats',), 'library.database.manage.stats_schema.stats_schema'),
     CommandSpec('database tail', 'tail', ('database-tail',), 'library.database.manage.tail.tail'),

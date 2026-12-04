@@ -361,6 +361,21 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
+        'database stats year-in-review'|'db stats year-in-review'|'databases stats year-in-review'|wrapped|year-review|year_review|yearreview)
+            case "$prev" in
+                --format)
+                    COMPREPLY=($(compgen -W 'text markdown json' -- "$cur"))
+                    return 0
+                    ;;
+            esac
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=($(compgen -W '-h --help --db --format --top -n' -- "$cur"))
+                return 0
+            fi
+            compopt -o default 2>/dev/null || true
+            COMPREPLY=()
+            return 0
+            ;;
         'database update filesystem'|'database update fs'|'db update filesystem'|'db update fs'|'databases update filesystem'|'databases update fs'|filesystem-update|filesystem_update|filesystemupdate|fs-update|fs_update|fsupdate|xu)
             case "$prev" in
                 --destination-file-symlinks)
@@ -1200,7 +1215,7 @@ _lb_complete() {
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --frequency --freqency -f --completed --played --watched --listened --in-progress --playing --watching --listening --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
             fi
-            COMPREPLY=($(compgen -W 'words schema stats' -- "$cur"))
+            COMPREPLY=($(compgen -W 'year-in-review words schema stats' -- "$cur"))
             return 0
             ;;
         'database tail'|'db tail'|'databases tail'|database-tail|database_tail|databasetail|tail)

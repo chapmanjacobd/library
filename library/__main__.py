@@ -64,6 +64,7 @@ progs = {
         "database history": "Show and manage playback history",
         "database history add": "Add history from paths",
         "database stats": "Show some event statistics (created, deleted, watched, etc)",
+        "database stats year-in-review": "Review a year of music, audiobook, and podcast listening",
         "database stats words": "Aggregate media size by words in paths",
         "database stats schema": "Show SQLite table, column, index, and storage statistics",
         "database tail": "Watch a SQLite database for newly appended rows",

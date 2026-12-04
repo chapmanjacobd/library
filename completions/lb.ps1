@@ -279,6 +279,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'stats-words' { 'database stats words'; break }
         'stats_words' { 'database stats words'; break }
         'statswords' { 'database stats words'; break }
+        'database stats year-in-review' { 'database stats year-in-review'; break }
+        'db stats year-in-review' { 'database stats year-in-review'; break }
+        'databases stats year-in-review' { 'database stats year-in-review'; break }
+        'wrapped' { 'database stats year-in-review'; break }
+        'year-review' { 'database stats year-in-review'; break }
+        'year_review' { 'database stats year-in-review'; break }
+        'yearreview' { 'database stats year-in-review'; break }
         'database update filesystem' { 'database update filesystem'; break }
         'database update fs' { 'database update filesystem'; break }
         'db update filesystem' { 'database update filesystem'; break }
@@ -1226,6 +1233,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help'); return }
             New-FileCompletion
         }
+        'database stats year-in-review' {
+            switch -Exact ($prev) {
+                '--format' { New-Completion @('text', 'markdown', 'json'); return }
+            }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--db', '--format', '--top', '-n'); return }
+            New-FileCompletion
+        }
         'database update filesystem' {
             switch -Exact ($prev) {
                 '--destination-file-symlinks' { New-Completion @('as-is', 'follow', 'replace'); return }
@@ -1556,7 +1570,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         }
         'database stats' {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--frequency', '--freqency', '-f', '--completed', '--played', '--watched', '--listened', '--in-progress', '--playing', '--watching', '--listening', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
-            New-Completion @('words', 'schema', 'stats')
+            New-Completion @('year-in-review', 'words', 'schema', 'stats')
         }
         'database tail' {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--db', '--table', '--interval', '--limit', '--once', '--iterations'); return }
