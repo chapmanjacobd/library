@@ -1,4 +1,5 @@
 import json
+import logging
 import sqlite3
 import struct
 import threading
@@ -177,6 +178,19 @@ def _media_db(path):
         connection.execute("CREATE INDEX idx_media_type ON media(type)")
         connection.execute("CREATE INDEX idx_media_orientation ON media(orientation)")
     return Database(path)
+
+
+def test_tune_table_indexes_logs_active_index_only_when_missing(tmp_path, caplog):
+    db = _media_db(tmp_path / "media.db")
+    caplog.set_level(logging.INFO, logger="library")
+    message = "Creating partial index: idx_media_active_size"
+
+    db_utils.tune_table_indexes(db, "media")
+    assert message in caplog.text
+
+    caplog.clear()
+    db_utils.tune_table_indexes(db, "media")
+    assert message not in caplog.text
 
 
 def test_optimize_adds_active_cover_index_and_drops_weak_media_indexes(tmp_path):

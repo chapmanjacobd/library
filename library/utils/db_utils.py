@@ -337,6 +337,19 @@ def _ignored_index_columns(table: str) -> set[str]:
     return set(DEFAULT_INDEX_IGNORE_COLUMNS) | set(table_config.get("index_ignore_columns") or [])
 
 
+def _index_exists(db, table: str, index_name: str) -> bool:
+    try:
+        return (
+            db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ? AND tbl_name = ?",
+                [index_name, table],
+            ).fetchone()
+            is not None
+        )
+    except sqlite3.OperationalError:
+        return False
+
+
 def _drop_ignored_indexes(db, table: str, ignored_columns: set[str]) -> None:
     """Drop single-column indexes which duplicate the rowid or add little value.
 
@@ -391,6 +404,8 @@ def tune_table_indexes(db, table: str) -> None:
     if "duration" in columns:
         cover_columns.append("duration")
     quoted_columns = ", ".join(_quote_identifier(column) for column in cover_columns)
+    if _index_exists(db, "media", "idx_media_active_size"):
+        return
     log.info("Creating partial index: idx_media_active_size")
     db.execute(
         f"CREATE INDEX IF NOT EXISTS idx_media_active_size "
