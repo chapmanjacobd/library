@@ -1,3 +1,4 @@
+import json
 import os
 import pathlib
 import sys
@@ -952,6 +953,54 @@ def test_load_selenium_reuses_existing_driver(monkeypatch):
     web.load_selenium(args)
 
     start_display.assert_not_called()
+
+
+def test_chrome_headless_screen_emulation():
+    calls = []
+
+    def execute_cdp_cmd(command, params):
+        calls.append((command, params))
+        return {"windowId": 7}
+
+    driver = Mock()
+    driver.execute_cdp_cmd.side_effect = execute_cdp_cmd
+
+    web._emulate_chrome_headless_screen(driver)  # ruff: ignore[private-member-access]
+
+    metrics = next(params for command, params in calls if command == "Emulation.setDeviceMetricsOverride")
+    bounds = next(params for command, params in calls if command == "Browser.setWindowBounds")
+    assert (metrics["screenWidth"], metrics["screenHeight"]) == (1280, 720)
+    assert (metrics["width"], metrics["height"]) == (1280, 720)
+    assert bounds == {"windowId": 7, "bounds": {"width": 1280, "height": 720}}
+
+
+def test_chrome_headless_user_agent_hides_headless_token():
+    driver = Mock()
+    driver.execute_script.return_value = (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+        "HeadlessChrome/158.0.0.0 Safari/537.36"
+    )
+
+    web._hide_chrome_headless_user_agent(driver)  # ruff: ignore[private-member-access]
+
+    command, params = driver.execute_cdp_cmd.call_args.args
+    assert command == "Network.setUserAgentOverride"
+    assert "HeadlessChrome" not in params["userAgent"]
+    assert "Chrome/158.0.0.0" in params["userAgent"]
+
+
+def test_chrome_headless_profile_drops_saved_window_placement(tmp_path):
+    preferences_path = tmp_path / "Preferences"
+    preferences_path.write_text(
+        json.dumps({"browser": {"window_placement": {"width": 1384, "height": 864}, "other": 1}}),
+        encoding="utf-8",
+    )
+
+    web._strip_chromium_window_placement(tmp_path)  # ruff: ignore[private-member-access]
+
+    preferences = json.loads(preferences_path.read_text(encoding="utf-8"))
+    assert "window_placement" not in preferences["browser"]
+    assert preferences["browser"]["other"] == 1
 
 
 def test_virtual_display_hides_wayland(monkeypatch):

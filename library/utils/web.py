@@ -705,6 +705,16 @@ def copy_chromium_profile_for_selenium(source_profile, selenium_profile):
             shutil.copy2(item, selenium_profile / item.name)
 
 
+def _strip_chromium_window_placement(profile_path):
+    """Drop the source desktop's saved window bounds from a copied profile."""
+    preferences_path = Path(profile_path) / "Preferences"
+    preferences = _read_json_file(preferences_path)
+    browser = preferences.get("browser")
+    if not isinstance(browser, dict) or browser.pop("window_placement", None) is None:
+        return
+    preferences_path.write_text(json.dumps(preferences), encoding="utf-8")
+
+
 def _configure_selenium_profile(args):
     _profile = None
     if not args.user_data_dir and getattr(args, "cookies_from_browser", None):
@@ -853,11 +863,50 @@ def _install_chrome_addons(args, options):
                 log.exception("Could not install chrome extension. Missing file %s", addon_path)
 
 
+def _emulate_chrome_headless_screen(driver) -> None:
+    width, height = SELENIUM_DISPLAY_SIZE
+    try:
+        driver.execute_cdp_cmd(
+            "Emulation.setDeviceMetricsOverride",
+            {
+                "width": width,
+                "height": height,
+                "deviceScaleFactor": 1,
+                "mobile": False,
+                "screenWidth": width,
+                "screenHeight": height,
+            },
+        )
+        window = driver.execute_cdp_cmd("Browser.getWindowForTarget", {})
+        driver.execute_cdp_cmd(
+            "Browser.setWindowBounds",
+            {"windowId": window["windowId"], "bounds": {"width": width, "height": height}},
+        )
+    except Exception as excinfo:
+        log.debug("Could not emulate the headless Chrome screen: %s", excinfo)
+
+
+def _hide_chrome_headless_user_agent(driver) -> None:
+    """Strip Chrome's HeadlessChrome UA token when it could not be set at launch."""
+    try:
+        user_agent = driver.execute_script("return navigator.userAgent")
+        if not isinstance(user_agent, str) or "HeadlessChrome/" not in user_agent:
+            return
+        driver.execute_cdp_cmd(
+            "Network.setUserAgentOverride",
+            {"userAgent": user_agent.replace("HeadlessChrome/", "Chrome/")},
+        )
+    except Exception as excinfo:
+        log.debug("Could not hide the headless Chrome User-Agent: %s", excinfo)
+
+
 def _load_chrome_driver(args, webdriver, display_mode, profile):
     from selenium.webdriver.chrome.options import Options
 
     options = Options()
     using_real_profile, profile_name = _configure_chrome_profile(args, profile)
+    if display_mode == "headless" and using_real_profile:
+        _strip_chromium_window_placement(Path(args.user_data_dir) / profile_name)
 
     if args.user_data_dir:
         options.add_argument(f"--user-data-dir={args.user_data_dir}")
@@ -878,6 +927,10 @@ def _load_chrome_driver(args, webdriver, display_mode, profile):
     options.add_argument("--mute-audio")
     if display_mode == "headless":
         options.add_argument("--headless=new")
+        profile_path = Path(args.user_data_dir) / profile_name if using_real_profile else None
+        user_agent = _browser_user_agent("chrome", profile_path)
+        if user_agent:
+            options.add_argument(f"--user-agent={user_agent}")
     elif display_mode == "virtual":
         options.add_argument("--ozone-platform=x11")
 
@@ -885,6 +938,12 @@ def _load_chrome_driver(args, webdriver, display_mode, profile):
         _install_chrome_addons(args, options)
 
     args.driver = webdriver.Chrome(options=options)
+    if display_mode == "headless":
+        # A real navigation resets the initial window bounds, so settle on a blank
+        # page before applying the emulated screen size.
+        args.driver.get("about:blank")
+        _emulate_chrome_headless_screen(args.driver)
+        _hide_chrome_headless_user_agent(args.driver)
 
 
 def _sync_selenium_user_agent(args):
