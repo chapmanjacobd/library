@@ -721,6 +721,12 @@ def _configure_selenium_profile(args):
         from library.utils.web import parse_cookies_from_browser
 
         browser_name, profile, _keyring, _container = parse_cookies_from_browser(args.cookies_from_browser)
+        if getattr(args, "chrome", False) and browser_name not in _CHROMIUM_BROWSERS:
+            log.debug("Ignoring %s profile because Chrome was requested", browser_name)
+            return None
+        if getattr(args, "firefox", False) and browser_name != "firefox":
+            log.debug("Ignoring %s profile because Firefox was requested", browser_name)
+            return None
         resolved = get_browser_profile_path(browser_name, profile)
         if resolved:
             args.user_data_dir = resolved

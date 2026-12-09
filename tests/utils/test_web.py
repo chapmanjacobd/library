@@ -1003,6 +1003,17 @@ def test_chrome_headless_profile_drops_saved_window_placement(tmp_path):
     assert preferences["browser"]["other"] == 1
 
 
+def test_chrome_ignores_firefox_cookies_profile(monkeypatch, tmp_path):
+    get_profile = Mock(return_value=tmp_path)
+    monkeypatch.setattr(web, "get_browser_profile_path", get_profile)
+    args = SimpleNamespace(user_data_dir=None, cookies_from_browser="firefox", chrome=True, firefox=False)
+
+    assert web._configure_selenium_profile(args) is None  # ruff: ignore[private-member-access]
+
+    get_profile.assert_not_called()
+    assert args.user_data_dir is None
+
+
 def test_virtual_display_hides_wayland(monkeypatch):
     install_fake_display(monkeypatch, FakeDisplay)
     monkeypatch.setattr("sys.platform", "linux")
