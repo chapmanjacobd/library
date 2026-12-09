@@ -1,4 +1,7 @@
+import os
 import pathlib
+import sys
+import types
 from types import SimpleNamespace
 from typing import ClassVar
 from unittest.mock import MagicMock, Mock
@@ -908,3 +911,99 @@ def test_webpath_head_initialized():
     # head()), raising AttributeError on the first stat()/exists() call.
     wp = WebPath("http://example.com/resource")
     assert hasattr(wp, "_head")
+
+
+class FakeDisplay:
+    def __init__(self, visible, size):
+        self.visible = visible
+        self.size = size
+        self.started = False
+        self.stopped = False
+
+    def start(self):
+        self.started = True
+
+    def stop(self):
+        self.stopped = True
+
+
+class BrokenDisplay(FakeDisplay):
+    def start(self):  # ruff: ignore[no-self-use]
+        raise OSError("Xvfb is not installed")
+
+
+def install_fake_display(monkeypatch, display_class):
+    module = types.ModuleType("pyvirtualdisplay.display")
+    module.Display = display_class
+    monkeypatch.setitem(sys.modules, "pyvirtualdisplay.display", module)
+
+
+def display_args(**overrides):
+    values = {"manual": False, "host_display": False, "headless": False}
+    values.update(overrides)
+    return SimpleNamespace(**values)
+
+
+def test_load_selenium_reuses_existing_driver(monkeypatch):
+    start_display = Mock()
+    monkeypatch.setattr(web, "_start_selenium_display", start_display)
+    args = SimpleNamespace(driver=Mock())
+
+    web.load_selenium(args)
+
+    start_display.assert_not_called()
+
+
+def test_virtual_display_hides_wayland(monkeypatch):
+    install_fake_display(monkeypatch, FakeDisplay)
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-1")
+    monkeypatch.delenv("WAYLAND_SOCKET", raising=False)
+    monkeypatch.delenv("MOZ_ENABLE_WAYLAND", raising=False)
+    args = display_args()
+
+    mode = web._start_selenium_display(args)  # ruff: ignore[private-member-access]
+
+    assert mode == "virtual"
+    display = args.driver_display
+    assert display.size == (1280, 720)
+    assert "WAYLAND_DISPLAY" not in os.environ
+    web._stop_selenium_display(args)  # ruff: ignore[private-member-access]
+    assert os.environ["WAYLAND_DISPLAY"] == "wayland-1"
+    assert display.stopped
+
+
+@pytest.mark.parametrize("platform_name", ["darwin", "win32"])
+def test_virtual_display_uses_host_outside_linux(monkeypatch, platform_name):
+    monkeypatch.setattr("sys.platform", platform_name)
+    args = display_args()
+
+    assert web._start_selenium_display(args) == "host"  # ruff: ignore[private-member-access]
+    assert not hasattr(args, "driver_display")
+
+
+@pytest.mark.parametrize("platform_name", ["linux", "darwin", "win32"])
+def test_headless_is_forced_on_every_platform(monkeypatch, platform_name):
+    monkeypatch.setattr("sys.platform", platform_name)
+    args = display_args(headless=True)
+
+    assert web._start_selenium_display(args) == "headless"  # ruff: ignore[private-member-access]
+    assert not hasattr(args, "driver_display")
+
+
+def test_virtual_display_uses_host_when_xvfb_fails(monkeypatch):
+    install_fake_display(monkeypatch, BrokenDisplay)
+    monkeypatch.setattr("sys.platform", "linux")
+    args = display_args()
+
+    assert web._start_selenium_display(args) == "host"  # ruff: ignore[private-member-access]
+    assert not hasattr(args, "driver_display")
+
+
+@pytest.mark.parametrize(("manual", "host_display"), [(True, False), (False, True)])
+def test_virtual_display_can_be_disabled(monkeypatch, manual, host_display):
+    monkeypatch.setattr("sys.platform", "linux")
+    args = display_args(manual=manual, host_display=host_display)
+
+    assert web._start_selenium_display(args) == "host"  # ruff: ignore[private-member-access]
+    assert not hasattr(args, "driver_display")

@@ -2336,6 +2336,13 @@ def selenium(parent_parser):
     parser.add_argument("--chrome", action="store_true", help="Use selenium with chrome")
     parser.add_argument("--scroll", action="store_true", help="Scroll down the page; infinite scroll")
     parser.add_argument("--manual", action="store_true", help="Confirm manually in shell before exiting the browser")
+    display = parser.add_mutually_exclusive_group()
+    display.add_argument("--headless", action="store_true", help="Run the browser headless on any platform")
+    display.add_argument(
+        "--host-display",
+        action="store_true",
+        help="Show the browser on the current desktop instead of an isolated virtual screen",
+    )
     parser.add_argument(
         "--auto-pager", "--autopager", action="store_true", help="Use an auto-pager plugin to load additional pages"
     )
@@ -2346,7 +2353,8 @@ def selenium(parent_parser):
 
 
 def selenium_post(args):
-    if args.scroll or args.firefox or args.chrome or args.auto_pager or args.poke:
+    selenium_flags = ("scroll", "firefox", "chrome", "auto_pager", "poke", "headless", "host_display")
+    if any(getattr(args, name, False) for name in selenium_flags):
         args.selenium = True
     if args.selenium:
         web.load_selenium(args)

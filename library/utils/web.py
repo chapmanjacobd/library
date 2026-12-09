@@ -727,18 +727,60 @@ def _configure_selenium_profile(args):
     return _profile
 
 
-def _start_selenium_display(args):
-    if args.verbose < consts.LOG_DEBUG and not getattr(args, "manual", False):
+SELENIUM_DISPLAY_SIZE = (1280, 720)
+WAYLAND_ENV_VARS = ("WAYLAND_DISPLAY", "WAYLAND_SOCKET", "MOZ_ENABLE_WAYLAND")
+
+
+def _start_selenium_display(args) -> str:
+    """Start a virtual X screen for the browser.
+
+    Returns:
+        "virtual" for an isolated Xvfb screen, "headless" when requested, or "host"
+        for the current desktop.
+
+    """
+    if getattr(args, "manual", False) or getattr(args, "host_display", False):
+        return "host"
+    if getattr(args, "headless", False):
+        return "headless"
+    if not sys.platform.startswith("linux"):
+        log.debug("Virtual screens are only supported on Linux; using the current desktop")
+        return "host"
+
+    try:
+        from pyvirtualdisplay.display import Display
+
+        display = Display(visible=False, size=SELENIUM_DISPLAY_SIZE)
+        display.start()
+    except Exception as excinfo:  # pyvirtualdisplay raises several exception types
+        log.warning("Could not start a virtual screen; using the current desktop: %s", excinfo)
+        return "host"
+
+    # Browsers prefer Wayland when WAYLAND_DISPLAY is inherited, which puts the
+    # window back on the user's desktop even though DISPLAY points at Xvfb.
+    args.driver_display = display
+    args.driver_display_env = {key: os.environ.pop(key, None) for key in WAYLAND_ENV_VARS}
+    return "virtual"
+
+
+def _stop_selenium_display(args) -> None:
+    display_env = getattr(args, "driver_display_env", None)
+    if display_env is not None:
+        for key, value in display_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        args.driver_display_env = None
+
+    display = getattr(args, "driver_display", None)
+    if display is not None:
         with suppress(Exception):
-            from pyvirtualdisplay.display import Display
-
-            args.driver_display = Display(visible=False, size=(1280, 720))
-            args.driver_display.start()
-            return True
-    return None
+            display.stop()
+        args.driver_display = None
 
 
-def _load_firefox_driver(args, webdriver, xvfb):
+def _load_firefox_driver(args, webdriver, display_mode):
     from selenium.webdriver.firefox.options import Options
     from selenium.webdriver.firefox.service import Service
 
@@ -758,7 +800,7 @@ def _load_firefox_driver(args, webdriver, xvfb):
         options.add_argument(args.user_data_dir)
 
     options.set_preference("media.volume_scale", "0.0")
-    if xvfb is False:
+    if display_mode == "headless":
         options.add_argument("--headless")
 
     args.driver = webdriver.Firefox(service=service, options=options)
@@ -811,7 +853,7 @@ def _install_chrome_addons(args, options):
                 log.exception("Could not install chrome extension. Missing file %s", addon_path)
 
 
-def _load_chrome_driver(args, webdriver, xvfb, profile):
+def _load_chrome_driver(args, webdriver, display_mode, profile):
     from selenium.webdriver.chrome.options import Options
 
     options = Options()
@@ -834,8 +876,10 @@ def _load_chrome_driver(args, webdriver, xvfb, profile):
         )
     options.add_argument("--disable-notifications")
     options.add_argument("--mute-audio")
-    if xvfb is False:
+    if display_mode == "headless":
         options.add_argument("--headless=new")
+    elif display_mode == "virtual":
+        options.add_argument("--ozone-platform=x11")
 
     if not using_real_profile:
         _install_chrome_addons(args, options)
@@ -898,11 +942,11 @@ def load_selenium(args, wire=False):
     else:
         from selenium import webdriver
 
-    xvfb = _start_selenium_display(args)
+    display_mode = _start_selenium_display(args)
     if (which("firefox") or getattr(args, "firefox", False)) and not getattr(args, "chrome", False):
-        _load_firefox_driver(args, webdriver, xvfb)
+        _load_firefox_driver(args, webdriver, display_mode)
     else:
-        _load_chrome_driver(args, webdriver, xvfb, profile)
+        _load_chrome_driver(args, webdriver, display_mode, profile)
     _sync_selenium_user_agent(args)
 
 
@@ -911,9 +955,7 @@ def quit_selenium(args):
     _selenium_dir = getattr(args, "selenium_profile_dir", None)
     if _selenium_dir:
         shutil.rmtree(_selenium_dir, ignore_errors=True)
-    if args.verbose < consts.LOG_DEBUG and not getattr(args, "manual", False):
-        with suppress(Exception):
-            args.driver_display.stop()
+    _stop_selenium_display(args)
 
 
 def post_download(args):
