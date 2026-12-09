@@ -57,6 +57,24 @@ def test_clean_path():
         assert path_utils.clean_path(b"test/\xff\xfeH") == utils.p("test/xff xfeH")
 
 
+@pytest.mark.parametrize(
+    ("raw_path", "expected"),
+    [
+        (b"test/fo\x00o.txt", "test/foo.txt"),
+        (b"te\x00st/foo.txt", "test/foo.txt"),
+        (b"test/foo.tx\x00t", "test/foo.txt"),
+        (b"test/foo\x7fbar.txt", "test/foobar.txt"),
+        (b"test/\xc2\x81foo.txt", "test/foo.txt"),
+        (b"test/foo\tbar.txt", "test/foo bar.txt"),
+        (b"test/foo\nbar.txt", "test/foo bar.txt"),
+        (b"test/foo\r\nbar.txt", "test/foo bar.txt"),
+        (b"test/foo\x00bar\x1f.txt", "test/foobar.txt"),
+    ],
+)
+def test_clean_path_strips_control_chars(raw_path, expected):
+    assert path_utils.clean_path(raw_path) == utils.p(expected)
+
+
 @mock.patch("library.utils.consts.random_string", return_value="abcdef")
 def test_random_filename(_mock_random_string):  # ruff: ignore[pytest-fixture-param-without-value] - patch injects a mock, not a fixture
     assert path_utils.random_filename("testfile.txt") == utils.p("testfile.abcdef.txt")

@@ -1,4 +1,5 @@
 import os.path
+import re
 from collections import Counter, OrderedDict
 from contextlib import suppress
 from pathlib import Path
@@ -8,6 +9,8 @@ from idna import decode as puny_decode
 
 from library.utils import consts, iterables, strings
 from library.utils.log_utils import log
+
+REGEX_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 
 def random_filename(path) -> str:
@@ -52,7 +55,7 @@ def clean_path(
     dedupe_parts=False,
     fix_mojibake=False,
 ) -> str:
-    p = b.decode("utf-8", "backslashreplace")
+    p = REGEX_CONTROL_CHARS.sub(lambda m: " " if m.group().isspace() else "", b.decode("utf-8", "backslashreplace"))
     path = Path(p)
     ext = path.suffix
 
