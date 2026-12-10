@@ -13,6 +13,10 @@ from library.utils.log_utils import log
 REGEX_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 
+def _strip_control_chars(s: str) -> str:
+    return REGEX_CONTROL_CHARS.sub(lambda m: " " if m.group().isspace() else "", s)
+
+
 def random_filename(path) -> str:
     ext = Path(path).suffix
     path = str(Path(path).with_suffix(""))
@@ -55,8 +59,7 @@ def clean_path(
     dedupe_parts=False,
     fix_mojibake=False,
 ) -> str:
-    p = REGEX_CONTROL_CHARS.sub(lambda m: " " if m.group().isspace() else "", b.decode("utf-8", "backslashreplace"))
-    path = Path(p)
+    path = Path(b.decode("utf-8", "backslashreplace"))
     ext = path.suffix
 
     pre = ""
@@ -67,18 +70,24 @@ def clean_path(
         pre = path.drive
         path = Path(str(path)[len(path.drive) :])
 
-    parent = [strings.clean_string(part) for part in path.parent.parts]
-    stem = strings.clean_string(path.stem)
-    # log.debug("cleaned %s %s", parent, stem)
+    parent = list(path.parent.parts)
+    stem = path.stem
 
     if fix_mojibake:
         import ftfy
 
         parent = [ftfy.fix_text(part, explain=False) for part in parent]
         stem = ftfy.fix_text(stem, explain=False)
-        parent = [strings.clean_string(part) for part in parent]
-        stem = strings.clean_string(stem)
-        # log.debug("cleaned %s %s", parent, stem)
+
+    # Strip controls after ftfy so C1 bytes that are part of a mojibake
+    # sequence are still available to repair the text.
+    parent = [_strip_control_chars(part) for part in parent]
+    stem = _strip_control_chars(stem)
+    ext = _strip_control_chars(ext)
+
+    parent = [strings.clean_string(part) for part in parent]
+    stem = strings.clean_string(stem)
+    # log.debug("cleaned %s %s", parent, stem)
 
     parent = [strings.remove_prefixes(part, [" ", "-"]) for part in parent]
     # log.debug("parent_prefixes %s %s", parent, stem)

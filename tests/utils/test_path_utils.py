@@ -75,6 +75,26 @@ def test_clean_path_strips_control_chars(raw_path, expected):
     assert path_utils.clean_path(raw_path) == utils.p(expected)
 
 
+@pytest.mark.parametrize(
+    ("raw_path", "expected"),
+    [
+        (b"test/fo\x00o.txt", "test/foo.txt"),
+        (b"test/\xc2\x81foo.txt", "test/foo.txt"),
+        (b"test/foo\tbar.txt", "test/foo bar.txt"),
+    ],
+)
+def test_clean_path_strips_control_chars_when_fixing_mojibake(raw_path, expected):
+    assert path_utils.clean_path(raw_path, fix_mojibake=True) == utils.p(expected)
+
+
+def test_clean_path_keeps_c1_byte_needed_to_fix_mojibake():
+    # U+FF0F encoded as UTF-8 (EF BC 8F) but interpreted as latin-1 becomes
+    # "ï¼\x8f"; stripping the C1 byte first would prevent ftfy from repairing it.
+    raw = "/docs/fooï¼\x8fbar.txt".encode()
+
+    assert path_utils.clean_path(raw, fix_mojibake=True) == utils.p("/docs/foo bar.txt")
+
+
 @mock.patch("library.utils.consts.random_string", return_value="abcdef")
 def test_random_filename(_mock_random_string):  # ruff: ignore[pytest-fixture-param-without-value] - patch injects a mock, not a fixture
     assert path_utils.random_filename("testfile.txt") == utils.p("testfile.abcdef.txt")
