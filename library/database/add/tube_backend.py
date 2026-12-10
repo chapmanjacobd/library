@@ -690,12 +690,52 @@ def _download_output_dir(args, path):
     )
 
 
-def _yt_cli_to_api(yt_dlp, opts):
-    default = yt_dlp.parse_options([]).ydl_opts
-    supplied = yt_dlp.parse_options(opts).ydl_opts
-    diff = {key: value for key, value in supplied.items() if default[key] != value}
-    if diff.get("postprocessors"):
-        diff["postprocessors"] = [pp for pp in diff["postprocessors"] if pp not in default["postprocessors"]]
+# CLI defaults that are meaningless (or misleading) as YoutubeDL params, adapted
+# from yt-dlp's devscripts/cli_to_api.py. devscripts only ships in the sdist, so
+# it cannot be imported from the PyPI package.
+# Neutralizing them also keeps user values equal to a CLI default visible in the
+# diff: our own `retries: 12` would otherwise override an explicit `--retries 10`.
+# `ignoreerrors` is deliberately not neutralized: it is non-None by this point, so
+# patching it would mask an explicit `--abort-on-error`/`--no-ignore-errors` in the diff.
+YT_CLI_ONLY_DEFAULTS = {
+    "retries": 0,
+    "fragment_retries": 0,
+    "extract_flat": False,
+    "concat_playlist": "never",
+    "update_self": False,
+}
+
+
+def _yt_parse_options(yt_dlp, opts):
+    create_parser = yt_dlp.options.create_parser
+
+    def patched_create_parser():
+        parser = create_parser()
+        parser.defaults.update(YT_CLI_ONLY_DEFAULTS)
+        return parser
+
+    yt_dlp.options.create_parser = patched_create_parser
+    try:
+        return yt_dlp.parse_options(opts)
+    finally:
+        yt_dlp.options.create_parser = create_parser
+
+
+@functools.cache
+def _yt_cli_api_defaults(yt_dlp) -> dict:
+    return _yt_parse_options(yt_dlp, []).ydl_opts
+
+
+def yt_cli_to_api(yt_dlp, opts) -> dict:
+    """Translate yt-dlp CLI arguments into YoutubeDL params, as the CLI would.
+
+    Returns only the params that differ from yt-dlp's defaults.
+    """
+    default_opts = _yt_cli_api_defaults(yt_dlp)
+    supplied_opts = _yt_parse_options(yt_dlp, opts).ydl_opts
+    diff = {key: value for key, value in supplied_opts.items() if default_opts[key] != value}
+    if "postprocessors" in diff:
+        diff["postprocessors"] = [pp for pp in diff["postprocessors"] if pp not in default_opts["postprocessors"]]
     return diff
 
 
@@ -738,7 +778,7 @@ def _build_download_options(args, m, yt_dlp, ydl_log):
         func_opts |= yt_subs_config(args)
         func_opts["postprocessors"].append({"key": "FFmpegEmbedSubtitle"})
 
-    extra_args = _yt_cli_to_api(yt_dlp, getattr(args, "unk", []))
+    extra_args = yt_cli_to_api(yt_dlp, getattr(args, "unk", []))
     ydl_opts = tube_opts(
         args,
         func_opts=func_opts | extra_args,

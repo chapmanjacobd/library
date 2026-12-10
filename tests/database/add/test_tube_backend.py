@@ -103,6 +103,43 @@ def test_tube_opts_uses_browser_cookies_and_headers(monkeypatch):
     assert opts["http_headers"]["User-Agent"] == "browser"
 
 
+@pytest.mark.parametrize(
+    ("cli_args", "expected"),
+    [
+        pytest.param([], {}, id="no-args"),
+        pytest.param(["--abort-on-error"], {"ignoreerrors": False}, id="abort-on-error"),
+        pytest.param(["--ignore-errors"], {"ignoreerrors": True}, id="ignore-errors"),
+        pytest.param(["--retries", "10"], {"retries": 10}, id="retries-equal-to-cli-default"),
+        pytest.param(["--update"], {}, id="update-is-cli-only"),
+        pytest.param(
+            ["--extractor-args", "youtube:player_client=web"],
+            {"extractor_args": {"youtube": {"player_client": ["web"]}}},
+            id="extractor-args",
+        ),
+    ],
+)
+def test_yt_cli_to_api(cli_args, expected):
+    assert tube_backend.yt_cli_to_api(tube_backend.load_module_level_yt_dlp(), cli_args) == expected
+
+
+def test_yt_cli_to_api_drops_playlist_concat_postprocessor():
+    extra_args = tube_backend.yt_cli_to_api(tube_backend.load_module_level_yt_dlp(), ["--sponsorblock-remove", "sponsor"])
+
+    postprocessor_keys = [pp["key"] for pp in extra_args["postprocessors"]]
+    assert "SponsorBlock" in postprocessor_keys
+    assert "FFmpegConcat" not in postprocessor_keys
+
+
+def test_yt_cli_to_api_restores_yt_dlp_parser():
+    import yt_dlp.options
+
+    create_parser = yt_dlp.options.create_parser
+
+    tube_backend.yt_cli_to_api(tube_backend.load_module_level_yt_dlp(), ["--retries", "3"])
+
+    assert yt_dlp.options.create_parser is create_parser
+
+
 @pytest.mark.skip("network")
 def test_get_video_metadata():
     args = SimpleNamespace(verbose=0, ignore_errors=False)
