@@ -966,7 +966,7 @@ def _simulated_source_names(output: str) -> set[str]:
     return {
         Path(line).name
         for line in output.splitlines()
-        if line.startswith(os.sep) and "--> " not in line
+        if os.path.isabs(line) and "--> " not in line
     }
 
 
