@@ -416,8 +416,21 @@ def _node_patterns(node: _Node) -> list[str]:
     return [" ".join(variant) for variant in _path_variants(node)]
 
 
+def _node_patterns_with_arguments(node: _Node) -> list[str]:
+    patterns = _node_patterns(node)
+    if not node.is_leaf or node.positional_choices:
+        return patterns
+    return [*patterns, *(f"{pattern} *" for pattern in patterns)]
+
+
 def _bash_quote(text: str) -> str:
     return shlex.quote(text)
+
+
+def _bash_case_pattern(pattern: str) -> str:
+    if pattern.endswith(" *"):
+        return _bash_quote(pattern[:-1]) + "*"
+    return _bash_quote(pattern)
 
 
 def _bash_compgen(candidates: str) -> str:
@@ -451,12 +464,12 @@ def bash_script() -> str:
 
     seen_patterns: set[str] = set()
     for node in _ordered_nodes(root):
-        patterns = [pattern for pattern in _node_patterns(node) if pattern not in seen_patterns]
+        patterns = [pattern for pattern in _node_patterns_with_arguments(node) if pattern not in seen_patterns]
         seen_patterns.update(patterns)
         if not patterns:
             continue
 
-        lines.append("        " + "|".join(_bash_quote(pattern) for pattern in patterns) + ")")
+        lines.append("        " + "|".join(_bash_case_pattern(pattern) for pattern in patterns) + ")")
         value_choices = _node_value_choices(node)
         if value_choices:
             lines.append('            case "$prev" in')
@@ -531,6 +544,12 @@ def _zsh_describe(value: str, description: str) -> str:
     return _zsh_quote(f"{value}:{description}")
 
 
+def _zsh_case_pattern(pattern: str) -> str:
+    if pattern.endswith(" *"):
+        return _zsh_quote(pattern[:-1]) + "*"
+    return _zsh_quote(pattern)
+
+
 def zsh_script() -> str:
     root = _completion_root()
     lines = [
@@ -556,12 +575,12 @@ def zsh_script() -> str:
 
     seen_patterns: set[str] = set()
     for node in _ordered_nodes(root):
-        patterns = [pattern for pattern in _node_patterns(node) if pattern not in seen_patterns]
+        patterns = [pattern for pattern in _node_patterns_with_arguments(node) if pattern not in seen_patterns]
         seen_patterns.update(patterns)
         if not patterns:
             continue
 
-        lines.append("        " + "|".join(_zsh_quote(pattern) for pattern in patterns) + ")")
+        lines.append("        " + "|".join(_zsh_case_pattern(pattern) for pattern in patterns) + ")")
         value_choices = _node_value_choices(node)
         if value_choices:
             lines.append("            case $prev in")
@@ -644,8 +663,18 @@ def _fish_quote(text: str) -> str:
 def _fish_condition(path_patterns: Sequence[str]) -> str:
     if not path_patterns:
         return "false"
-    paths = " ".join(_fish_quote(path) for path in path_patterns)
-    return f"contains -- (__lb_path) {paths}"
+    exact_patterns = [pattern for pattern in path_patterns if not pattern.endswith(" *")]
+    argument_patterns = [pattern for pattern in path_patterns if pattern.endswith(" *")]
+    conditions = []
+    if exact_patterns:
+        paths = " ".join(_fish_quote(path) for path in exact_patterns)
+        conditions.append(f"contains -- (__lb_path) {paths}")
+    conditions.extend(
+        f"string match -q -- {_fish_quote(pattern)} (__lb_path)" for pattern in argument_patterns
+    )
+    if len(conditions) == 1:
+        return conditions[0]
+    return "begin; " + "; or ".join(conditions) + "; end"
 
 
 def fish_script() -> str:  # ruff: ignore[too-many-branches]
@@ -693,7 +722,7 @@ def fish_script() -> str:  # ruff: ignore[too-many-branches]
     for node in _ordered_nodes(root):
         if not node.path:
             continue
-        patterns = [pattern for pattern in _node_patterns(node) if pattern not in seen_patterns]
+        patterns = [pattern for pattern in _node_patterns_with_arguments(node) if pattern not in seen_patterns]
         seen_patterns.update(patterns)
         if not patterns:
             continue
@@ -827,7 +856,7 @@ def powershell_script() -> str:
         "        }",
         "    }",
         "",
-        "    $canonicalPath = switch -Exact ($path) {",
+        "    $canonicalPath = switch -Wildcard ($path) {",
     ]
 
     nodes = _ordered_nodes(root)
@@ -835,7 +864,7 @@ def powershell_script() -> str:
         canonical = " ".join(node.path)
         lines.extend(
             f"        {_powershell_quote(pattern)} {{ {_powershell_quote(canonical)}; break }}"
-            for pattern in _node_patterns(node)
+            for pattern in _node_patterns_with_arguments(node)
         )
 
     lines.extend(["    }", "", "    switch -Exact ($canonicalPath) {"])

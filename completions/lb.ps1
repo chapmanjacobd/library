@@ -34,7 +34,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         }
     }
 
-    $canonicalPath = switch -Exact ($path) {
+    $canonicalPath = switch -Wildcard ($path) {
         'database add computers' { 'database add computers'; break }
         'db add computers' { 'database add computers'; break }
         'databases add computers' { 'database add computers'; break }
@@ -50,6 +50,21 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'ssh-add' { 'database add computers'; break }
         'ssh_add' { 'database add computers'; break }
         'sshadd' { 'database add computers'; break }
+        'database add computers *' { 'database add computers'; break }
+        'db add computers *' { 'database add computers'; break }
+        'databases add computers *' { 'database add computers'; break }
+        'computer-add *' { 'database add computers'; break }
+        'computer_add *' { 'database add computers'; break }
+        'computeradd *' { 'database add computers'; break }
+        'computers-add *' { 'database add computers'; break }
+        'computers_add *' { 'database add computers'; break }
+        'computersadd *' { 'database add computers'; break }
+        'pc-add *' { 'database add computers'; break }
+        'pc_add *' { 'database add computers'; break }
+        'pcadd *' { 'database add computers'; break }
+        'ssh-add *' { 'database add computers'; break }
+        'ssh_add *' { 'database add computers'; break }
+        'sshadd *' { 'database add computers'; break }
         'database add filesystem' { 'database add filesystem'; break }
         'database add fs' { 'database add filesystem'; break }
         'db add filesystem' { 'database add filesystem'; break }
@@ -63,6 +78,19 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'fs-add' { 'database add filesystem'; break }
         'fs_add' { 'database add filesystem'; break }
         'fsadd' { 'database add filesystem'; break }
+        'database add filesystem *' { 'database add filesystem'; break }
+        'database add fs *' { 'database add filesystem'; break }
+        'db add filesystem *' { 'database add filesystem'; break }
+        'db add fs *' { 'database add filesystem'; break }
+        'databases add filesystem *' { 'database add filesystem'; break }
+        'databases add fs *' { 'database add filesystem'; break }
+        'extract *' { 'database add filesystem'; break }
+        'filesystem-add *' { 'database add filesystem'; break }
+        'filesystem_add *' { 'database add filesystem'; break }
+        'filesystemadd *' { 'database add filesystem'; break }
+        'fs-add *' { 'database add filesystem'; break }
+        'fs_add *' { 'database add filesystem'; break }
+        'fsadd *' { 'database add filesystem'; break }
         'database add gallery' { 'database add gallery'; break }
         'db add gallery' { 'database add gallery'; break }
         'databases add gallery' { 'database add gallery'; break }
@@ -73,12 +101,28 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'gdl-add' { 'database add gallery'; break }
         'gdl_add' { 'database add gallery'; break }
         'gdladd' { 'database add gallery'; break }
+        'database add gallery *' { 'database add gallery'; break }
+        'db add gallery *' { 'database add gallery'; break }
+        'databases add gallery *' { 'database add gallery'; break }
+        'ga *' { 'database add gallery'; break }
+        'gallery-add *' { 'database add gallery'; break }
+        'gallery_add *' { 'database add gallery'; break }
+        'galleryadd *' { 'database add gallery'; break }
+        'gdl-add *' { 'database add gallery'; break }
+        'gdl_add *' { 'database add gallery'; break }
+        'gdladd *' { 'database add gallery'; break }
         'database add getty' { 'database add getty'; break }
         'db add getty' { 'database add getty'; break }
         'databases add getty' { 'database add getty'; break }
         'getty-add' { 'database add getty'; break }
         'getty_add' { 'database add getty'; break }
         'gettyadd' { 'database add getty'; break }
+        'database add getty *' { 'database add getty'; break }
+        'db add getty *' { 'database add getty'; break }
+        'databases add getty *' { 'database add getty'; break }
+        'getty-add *' { 'database add getty'; break }
+        'getty_add *' { 'database add getty'; break }
+        'gettyadd *' { 'database add getty'; break }
         'database add hackernews' { 'database add hackernews'; break }
         'db add hackernews' { 'database add hackernews'; break }
         'databases add hackernews' { 'database add hackernews'; break }
@@ -88,6 +132,15 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'hn-add' { 'database add hackernews'; break }
         'hn_add' { 'database add hackernews'; break }
         'hnadd' { 'database add hackernews'; break }
+        'database add hackernews *' { 'database add hackernews'; break }
+        'db add hackernews *' { 'database add hackernews'; break }
+        'databases add hackernews *' { 'database add hackernews'; break }
+        'hacker-news-add *' { 'database add hackernews'; break }
+        'hacker_news_add *' { 'database add hackernews'; break }
+        'hackernewsadd *' { 'database add hackernews'; break }
+        'hn-add *' { 'database add hackernews'; break }
+        'hn_add *' { 'database add hackernews'; break }
+        'hnadd *' { 'database add hackernews'; break }
         'database add links' { 'database add links'; break }
         'db add links' { 'database add links'; break }
         'databases add links' { 'database add links'; break }
@@ -97,6 +150,15 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'links_db' { 'database add links'; break }
         'linksadd' { 'database add links'; break }
         'linksdb' { 'database add links'; break }
+        'database add links *' { 'database add links'; break }
+        'db add links *' { 'database add links'; break }
+        'databases add links *' { 'database add links'; break }
+        'links-add *' { 'database add links'; break }
+        'links-db *' { 'database add links'; break }
+        'links_add *' { 'database add links'; break }
+        'links_db *' { 'database add links'; break }
+        'linksadd *' { 'database add links'; break }
+        'linksdb *' { 'database add links'; break }
         'database add open-directory' { 'database add open-directory'; break }
         'database add web' { 'database add open-directory'; break }
         'db add open-directory' { 'database add open-directory'; break }
@@ -109,6 +171,18 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'web_dir_add' { 'database add open-directory'; break }
         'webadd' { 'database add open-directory'; break }
         'webdiradd' { 'database add open-directory'; break }
+        'database add open-directory *' { 'database add open-directory'; break }
+        'database add web *' { 'database add open-directory'; break }
+        'db add open-directory *' { 'database add open-directory'; break }
+        'db add web *' { 'database add open-directory'; break }
+        'databases add open-directory *' { 'database add open-directory'; break }
+        'databases add web *' { 'database add open-directory'; break }
+        'web-add *' { 'database add open-directory'; break }
+        'web-dir-add *' { 'database add open-directory'; break }
+        'web_add *' { 'database add open-directory'; break }
+        'web_dir_add *' { 'database add open-directory'; break }
+        'webadd *' { 'database add open-directory'; break }
+        'webdiradd *' { 'database add open-directory'; break }
         'database add reddit' { 'database add reddit'; break }
         'db add reddit' { 'database add reddit'; break }
         'databases add reddit' { 'database add reddit'; break }
@@ -116,6 +190,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'reddit-add' { 'database add reddit'; break }
         'reddit_add' { 'database add reddit'; break }
         'redditadd' { 'database add reddit'; break }
+        'database add reddit *' { 'database add reddit'; break }
+        'db add reddit *' { 'database add reddit'; break }
+        'databases add reddit *' { 'database add reddit'; break }
+        'ra *' { 'database add reddit'; break }
+        'reddit-add *' { 'database add reddit'; break }
+        'reddit_add *' { 'database add reddit'; break }
+        'redditadd *' { 'database add reddit'; break }
         'database add row' { 'database add row'; break }
         'db add row' { 'database add row'; break }
         'databases add row' { 'database add row'; break }
@@ -123,6 +204,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'row-add' { 'database add row'; break }
         'row_add' { 'database add row'; break }
         'rowadd' { 'database add row'; break }
+        'database add row *' { 'database add row'; break }
+        'db add row *' { 'database add row'; break }
+        'databases add row *' { 'database add row'; break }
+        'add_row *' { 'database add row'; break }
+        'row-add *' { 'database add row'; break }
+        'row_add *' { 'database add row'; break }
+        'rowadd *' { 'database add row'; break }
         'database add site' { 'database add site'; break }
         'db add site' { 'database add site'; break }
         'databases add site' { 'database add site'; break }
@@ -136,10 +224,27 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'sql-site' { 'database add site'; break }
         'sql_site' { 'database add site'; break }
         'sqlsite' { 'database add site'; break }
+        'database add site *' { 'database add site'; break }
+        'db add site *' { 'database add site'; break }
+        'databases add site *' { 'database add site'; break }
+        'sa *' { 'database add site'; break }
+        'site-add *' { 'database add site'; break }
+        'site-sql *' { 'database add site'; break }
+        'site_add *' { 'database add site'; break }
+        'site_sql *' { 'database add site'; break }
+        'siteadd *' { 'database add site'; break }
+        'sitesql *' { 'database add site'; break }
+        'sql-site *' { 'database add site'; break }
+        'sql_site *' { 'database add site'; break }
+        'sqlsite *' { 'database add site'; break }
         'database add substack' { 'database add substack'; break }
         'db add substack' { 'database add substack'; break }
         'databases add substack' { 'database add substack'; break }
         'substack' { 'database add substack'; break }
+        'database add substack *' { 'database add substack'; break }
+        'db add substack *' { 'database add substack'; break }
+        'databases add substack *' { 'database add substack'; break }
+        'substack *' { 'database add substack'; break }
         'database add tables' { 'database add tables'; break }
         'db add tables' { 'database add tables'; break }
         'databases add tables' { 'database add tables'; break }
@@ -149,16 +254,35 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'tables-add' { 'database add tables'; break }
         'tables_add' { 'database add tables'; break }
         'tablesadd' { 'database add tables'; break }
+        'database add tables *' { 'database add tables'; break }
+        'db add tables *' { 'database add tables'; break }
+        'databases add tables *' { 'database add tables'; break }
+        'table-add *' { 'database add tables'; break }
+        'table_add *' { 'database add tables'; break }
+        'tableadd *' { 'database add tables'; break }
+        'tables-add *' { 'database add tables'; break }
+        'tables_add *' { 'database add tables'; break }
+        'tablesadd *' { 'database add tables'; break }
         'database add tabs' { 'database add tabs'; break }
         'db add tabs' { 'database add tabs'; break }
         'databases add tabs' { 'database add tabs'; break }
         'tabs-add' { 'database add tabs'; break }
         'tabs_add' { 'database add tabs'; break }
         'tabsadd' { 'database add tabs'; break }
+        'database add tabs *' { 'database add tabs'; break }
+        'db add tabs *' { 'database add tabs'; break }
+        'databases add tabs *' { 'database add tabs'; break }
+        'tabs-add *' { 'database add tabs'; break }
+        'tabs_add *' { 'database add tabs'; break }
+        'tabsadd *' { 'database add tabs'; break }
         'database add tildes' { 'database add tildes'; break }
         'db add tildes' { 'database add tildes'; break }
         'databases add tildes' { 'database add tildes'; break }
         'tildes' { 'database add tildes'; break }
+        'database add tildes *' { 'database add tildes'; break }
+        'db add tildes *' { 'database add tildes'; break }
+        'databases add tildes *' { 'database add tildes'; break }
+        'tildes *' { 'database add tildes'; break }
         'database add torrents' { 'database add torrents'; break }
         'db add torrents' { 'database add torrents'; break }
         'databases add torrents' { 'database add torrents'; break }
@@ -168,6 +292,15 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'torrents-add' { 'database add torrents'; break }
         'torrents_add' { 'database add torrents'; break }
         'torrentsadd' { 'database add torrents'; break }
+        'database add torrents *' { 'database add torrents'; break }
+        'db add torrents *' { 'database add torrents'; break }
+        'databases add torrents *' { 'database add torrents'; break }
+        'torrent-add *' { 'database add torrents'; break }
+        'torrent_add *' { 'database add torrents'; break }
+        'torrentadd *' { 'database add torrents'; break }
+        'torrents-add *' { 'database add torrents'; break }
+        'torrents_add *' { 'database add torrents'; break }
+        'torrentsadd *' { 'database add torrents'; break }
         'database add video' { 'database add video'; break }
         'db add video' { 'database add video'; break }
         'databases add video' { 'database add video'; break }
@@ -177,22 +310,47 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'tube-add' { 'database add video'; break }
         'tube_add' { 'database add video'; break }
         'tubeadd' { 'database add video'; break }
+        'database add video *' { 'database add video'; break }
+        'db add video *' { 'database add video'; break }
+        'databases add video *' { 'database add video'; break }
+        'da *' { 'database add video'; break }
+        'dladd *' { 'database add video'; break }
+        'ta *' { 'database add video'; break }
+        'tube-add *' { 'database add video'; break }
+        'tube_add *' { 'database add video'; break }
+        'tubeadd *' { 'database add video'; break }
         'database copy play-counts' { 'database copy play-counts'; break }
         'db copy play-counts' { 'database copy play-counts'; break }
         'databases copy play-counts' { 'database copy play-counts'; break }
         'copy-play-counts' { 'database copy play-counts'; break }
         'copy_play_counts' { 'database copy play-counts'; break }
         'copyplaycounts' { 'database copy play-counts'; break }
+        'database copy play-counts *' { 'database copy play-counts'; break }
+        'db copy play-counts *' { 'database copy play-counts'; break }
+        'databases copy play-counts *' { 'database copy play-counts'; break }
+        'copy-play-counts *' { 'database copy play-counts'; break }
+        'copy_play_counts *' { 'database copy play-counts'; break }
+        'copyplaycounts *' { 'database copy play-counts'; break }
         'database dedupe media' { 'database dedupe media'; break }
         'db dedupe media' { 'database dedupe media'; break }
         'databases dedupe media' { 'database dedupe media'; break }
         'dedupe-media' { 'database dedupe media'; break }
         'dedupe_media' { 'database dedupe media'; break }
         'dedupemedia' { 'database dedupe media'; break }
+        'database dedupe media *' { 'database dedupe media'; break }
+        'db dedupe media *' { 'database dedupe media'; break }
+        'databases dedupe media *' { 'database dedupe media'; break }
+        'dedupe-media *' { 'database dedupe media'; break }
+        'dedupe_media *' { 'database dedupe media'; break }
+        'dedupemedia *' { 'database dedupe media'; break }
         'database download block' { 'database download block'; break }
         'db download block' { 'database download block'; break }
         'databases download block' { 'database download block'; break }
         'block' { 'database download block'; break }
+        'database download block *' { 'database download block'; break }
+        'db download block *' { 'database download block'; break }
+        'databases download block *' { 'database download block'; break }
+        'block *' { 'database download block'; break }
         'database download status' { 'database download status'; break }
         'db download status' { 'database download status'; break }
         'databases download status' { 'database download status'; break }
@@ -203,6 +361,16 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'download_status' { 'database download status'; break }
         'downloadstatus' { 'database download status'; break }
         'ds' { 'database download status'; break }
+        'database download status *' { 'database download status'; break }
+        'db download status *' { 'database download status'; break }
+        'databases download status *' { 'database download status'; break }
+        'dl-status *' { 'database download status'; break }
+        'dl_status *' { 'database download status'; break }
+        'dlstatus *' { 'database download status'; break }
+        'download-status *' { 'database download status'; break }
+        'download_status *' { 'database download status'; break }
+        'downloadstatus *' { 'database download status'; break }
+        'ds *' { 'database download status'; break }
         'database enrich imdb' { 'database enrich imdb'; break }
         'db enrich imdb' { 'database enrich imdb'; break }
         'databases enrich imdb' { 'database enrich imdb'; break }
@@ -212,18 +380,39 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'imdb-enrich' { 'database enrich imdb'; break }
         'imdb_enrich' { 'database enrich imdb'; break }
         'imdbenrich' { 'database enrich imdb'; break }
+        'database enrich imdb *' { 'database enrich imdb'; break }
+        'db enrich imdb *' { 'database enrich imdb'; break }
+        'databases enrich imdb *' { 'database enrich imdb'; break }
+        'enrich-imdb *' { 'database enrich imdb'; break }
+        'enrich_imdb *' { 'database enrich imdb'; break }
+        'enrichimdb *' { 'database enrich imdb'; break }
+        'imdb-enrich *' { 'database enrich imdb'; break }
+        'imdb_enrich *' { 'database enrich imdb'; break }
+        'imdbenrich *' { 'database enrich imdb'; break }
         'database enrich reddit-selftext' { 'database enrich reddit-selftext'; break }
         'db enrich reddit-selftext' { 'database enrich reddit-selftext'; break }
         'databases enrich reddit-selftext' { 'database enrich reddit-selftext'; break }
         'reddit-selftext' { 'database enrich reddit-selftext'; break }
         'reddit_selftext' { 'database enrich reddit-selftext'; break }
         'redditselftext' { 'database enrich reddit-selftext'; break }
+        'database enrich reddit-selftext *' { 'database enrich reddit-selftext'; break }
+        'db enrich reddit-selftext *' { 'database enrich reddit-selftext'; break }
+        'databases enrich reddit-selftext *' { 'database enrich reddit-selftext'; break }
+        'reddit-selftext *' { 'database enrich reddit-selftext'; break }
+        'reddit_selftext *' { 'database enrich reddit-selftext'; break }
+        'redditselftext *' { 'database enrich reddit-selftext'; break }
         'database export html' { 'database export html'; break }
         'db export html' { 'database export html'; break }
         'databases export html' { 'database export html'; break }
         'export-text' { 'database export html'; break }
         'export_text' { 'database export html'; break }
         'exporttext' { 'database export html'; break }
+        'database export html *' { 'database export html'; break }
+        'db export html *' { 'database export html'; break }
+        'databases export html *' { 'database export html'; break }
+        'export-text *' { 'database export html'; break }
+        'export_text *' { 'database export html'; break }
+        'exporttext *' { 'database export html'; break }
         'database history add' { 'database history add'; break }
         'db history add' { 'database history add'; break }
         'databases history add' { 'database history add'; break }
@@ -233,24 +422,51 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'history-add' { 'database history add'; break }
         'history_add' { 'database history add'; break }
         'historyadd' { 'database history add'; break }
+        'database history add *' { 'database history add'; break }
+        'db history add *' { 'database history add'; break }
+        'databases history add *' { 'database history add'; break }
+        'add-history *' { 'database history add'; break }
+        'add_history *' { 'database history add'; break }
+        'addhistory *' { 'database history add'; break }
+        'history-add *' { 'database history add'; break }
+        'history_add *' { 'database history add'; break }
+        'historyadd *' { 'database history add'; break }
         'database import mpv-watchlater' { 'database import mpv-watchlater'; break }
         'db import mpv-watchlater' { 'database import mpv-watchlater'; break }
         'databases import mpv-watchlater' { 'database import mpv-watchlater'; break }
         'mpv-watchlater' { 'database import mpv-watchlater'; break }
         'mpv_watchlater' { 'database import mpv-watchlater'; break }
         'mpvwatchlater' { 'database import mpv-watchlater'; break }
+        'database import mpv-watchlater *' { 'database import mpv-watchlater'; break }
+        'db import mpv-watchlater *' { 'database import mpv-watchlater'; break }
+        'databases import mpv-watchlater *' { 'database import mpv-watchlater'; break }
+        'mpv-watchlater *' { 'database import mpv-watchlater'; break }
+        'mpv_watchlater *' { 'database import mpv-watchlater'; break }
+        'mpvwatchlater *' { 'database import mpv-watchlater'; break }
         'database import nicotine' { 'database import nicotine'; break }
         'db import nicotine' { 'database import nicotine'; break }
         'databases import nicotine' { 'database import nicotine'; break }
         'nicotine-import' { 'database import nicotine'; break }
         'nicotine_import' { 'database import nicotine'; break }
         'nicotineimport' { 'database import nicotine'; break }
+        'database import nicotine *' { 'database import nicotine'; break }
+        'db import nicotine *' { 'database import nicotine'; break }
+        'databases import nicotine *' { 'database import nicotine'; break }
+        'nicotine-import *' { 'database import nicotine'; break }
+        'nicotine_import *' { 'database import nicotine'; break }
+        'nicotineimport *' { 'database import nicotine'; break }
         'database import places' { 'database import places'; break }
         'db import places' { 'database import places'; break }
         'databases import places' { 'database import places'; break }
         'places-import' { 'database import places'; break }
         'places_import' { 'database import places'; break }
         'placesimport' { 'database import places'; break }
+        'database import places *' { 'database import places'; break }
+        'db import places *' { 'database import places'; break }
+        'databases import places *' { 'database import places'; break }
+        'places-import *' { 'database import places'; break }
+        'places_import *' { 'database import places'; break }
+        'placesimport *' { 'database import places'; break }
         'database import pushshift' { 'database import pushshift'; break }
         'db import pushshift' { 'database import pushshift'; break }
         'databases import pushshift' { 'database import pushshift'; break }
@@ -258,12 +474,25 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'pushshift-extract' { 'database import pushshift'; break }
         'pushshift_extract' { 'database import pushshift'; break }
         'pushshiftextract' { 'database import pushshift'; break }
+        'database import pushshift *' { 'database import pushshift'; break }
+        'db import pushshift *' { 'database import pushshift'; break }
+        'databases import pushshift *' { 'database import pushshift'; break }
+        'pushshift *' { 'database import pushshift'; break }
+        'pushshift-extract *' { 'database import pushshift'; break }
+        'pushshift_extract *' { 'database import pushshift'; break }
+        'pushshiftextract *' { 'database import pushshift'; break }
         'database merge online-local' { 'database merge online-local'; break }
         'db merge online-local' { 'database merge online-local'; break }
         'databases merge online-local' { 'database merge online-local'; break }
         'merge-online-local' { 'database merge online-local'; break }
         'merge_online_local' { 'database merge online-local'; break }
         'mergeonlinelocal' { 'database merge online-local'; break }
+        'database merge online-local *' { 'database merge online-local'; break }
+        'db merge online-local *' { 'database merge online-local'; break }
+        'databases merge online-local *' { 'database merge online-local'; break }
+        'merge-online-local *' { 'database merge online-local'; break }
+        'merge_online_local *' { 'database merge online-local'; break }
+        'mergeonlinelocal *' { 'database merge online-local'; break }
         'database stats schema' { 'database stats schema'; break }
         'db stats schema' { 'database stats schema'; break }
         'databases stats schema' { 'database stats schema'; break }
@@ -273,12 +502,27 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'stats-schema' { 'database stats schema'; break }
         'stats_schema' { 'database stats schema'; break }
         'statsschema' { 'database stats schema'; break }
+        'database stats schema *' { 'database stats schema'; break }
+        'db stats schema *' { 'database stats schema'; break }
+        'databases stats schema *' { 'database stats schema'; break }
+        'schema-stats *' { 'database stats schema'; break }
+        'schema_stats *' { 'database stats schema'; break }
+        'schemastats *' { 'database stats schema'; break }
+        'stats-schema *' { 'database stats schema'; break }
+        'stats_schema *' { 'database stats schema'; break }
+        'statsschema *' { 'database stats schema'; break }
         'database stats words' { 'database stats words'; break }
         'db stats words' { 'database stats words'; break }
         'databases stats words' { 'database stats words'; break }
         'stats-words' { 'database stats words'; break }
         'stats_words' { 'database stats words'; break }
         'statswords' { 'database stats words'; break }
+        'database stats words *' { 'database stats words'; break }
+        'db stats words *' { 'database stats words'; break }
+        'databases stats words *' { 'database stats words'; break }
+        'stats-words *' { 'database stats words'; break }
+        'stats_words *' { 'database stats words'; break }
+        'statswords *' { 'database stats words'; break }
         'database stats year-in-review' { 'database stats year-in-review'; break }
         'db stats year-in-review' { 'database stats year-in-review'; break }
         'databases stats year-in-review' { 'database stats year-in-review'; break }
@@ -286,6 +530,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'year-review' { 'database stats year-in-review'; break }
         'year_review' { 'database stats year-in-review'; break }
         'yearreview' { 'database stats year-in-review'; break }
+        'database stats year-in-review *' { 'database stats year-in-review'; break }
+        'db stats year-in-review *' { 'database stats year-in-review'; break }
+        'databases stats year-in-review *' { 'database stats year-in-review'; break }
+        'wrapped *' { 'database stats year-in-review'; break }
+        'year-review *' { 'database stats year-in-review'; break }
+        'year_review *' { 'database stats year-in-review'; break }
+        'yearreview *' { 'database stats year-in-review'; break }
         'database update filesystem' { 'database update filesystem'; break }
         'database update fs' { 'database update filesystem'; break }
         'db update filesystem' { 'database update filesystem'; break }
@@ -299,6 +550,19 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'fs_update' { 'database update filesystem'; break }
         'fsupdate' { 'database update filesystem'; break }
         'xu' { 'database update filesystem'; break }
+        'database update filesystem *' { 'database update filesystem'; break }
+        'database update fs *' { 'database update filesystem'; break }
+        'db update filesystem *' { 'database update filesystem'; break }
+        'db update fs *' { 'database update filesystem'; break }
+        'databases update filesystem *' { 'database update filesystem'; break }
+        'databases update fs *' { 'database update filesystem'; break }
+        'filesystem-update *' { 'database update filesystem'; break }
+        'filesystem_update *' { 'database update filesystem'; break }
+        'filesystemupdate *' { 'database update filesystem'; break }
+        'fs-update *' { 'database update filesystem'; break }
+        'fs_update *' { 'database update filesystem'; break }
+        'fsupdate *' { 'database update filesystem'; break }
+        'xu *' { 'database update filesystem'; break }
         'database update gallery' { 'database update gallery'; break }
         'db update gallery' { 'database update gallery'; break }
         'databases update gallery' { 'database update gallery'; break }
@@ -309,12 +573,28 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'gdl_update' { 'database update gallery'; break }
         'gdlupdate' { 'database update gallery'; break }
         'gu' { 'database update gallery'; break }
+        'database update gallery *' { 'database update gallery'; break }
+        'db update gallery *' { 'database update gallery'; break }
+        'databases update gallery *' { 'database update gallery'; break }
+        'gallery-update *' { 'database update gallery'; break }
+        'gallery_update *' { 'database update gallery'; break }
+        'galleryupdate *' { 'database update gallery'; break }
+        'gdl-update *' { 'database update gallery'; break }
+        'gdl_update *' { 'database update gallery'; break }
+        'gdlupdate *' { 'database update gallery'; break }
+        'gu *' { 'database update gallery'; break }
         'database update links' { 'database update links'; break }
         'db update links' { 'database update links'; break }
         'databases update links' { 'database update links'; break }
         'links-update' { 'database update links'; break }
         'links_update' { 'database update links'; break }
         'linksupdate' { 'database update links'; break }
+        'database update links *' { 'database update links'; break }
+        'db update links *' { 'database update links'; break }
+        'databases update links *' { 'database update links'; break }
+        'links-update *' { 'database update links'; break }
+        'links_update *' { 'database update links'; break }
+        'linksupdate *' { 'database update links'; break }
         'database update open-directory' { 'database update open-directory'; break }
         'database update web' { 'database update open-directory'; break }
         'db update open-directory' { 'database update open-directory'; break }
@@ -327,6 +607,18 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'web_update' { 'database update open-directory'; break }
         'webdirupdate' { 'database update open-directory'; break }
         'webupdate' { 'database update open-directory'; break }
+        'database update open-directory *' { 'database update open-directory'; break }
+        'database update web *' { 'database update open-directory'; break }
+        'db update open-directory *' { 'database update open-directory'; break }
+        'db update web *' { 'database update open-directory'; break }
+        'databases update open-directory *' { 'database update open-directory'; break }
+        'databases update web *' { 'database update open-directory'; break }
+        'web-dir-update *' { 'database update open-directory'; break }
+        'web-update *' { 'database update open-directory'; break }
+        'web_dir_update *' { 'database update open-directory'; break }
+        'web_update *' { 'database update open-directory'; break }
+        'webdirupdate *' { 'database update open-directory'; break }
+        'webupdate *' { 'database update open-directory'; break }
         'database update reddit' { 'database update reddit'; break }
         'db update reddit' { 'database update reddit'; break }
         'databases update reddit' { 'database update reddit'; break }
@@ -334,6 +626,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'reddit_update' { 'database update reddit'; break }
         'redditupdate' { 'database update reddit'; break }
         'ru' { 'database update reddit'; break }
+        'database update reddit *' { 'database update reddit'; break }
+        'db update reddit *' { 'database update reddit'; break }
+        'databases update reddit *' { 'database update reddit'; break }
+        'reddit-update *' { 'database update reddit'; break }
+        'reddit_update *' { 'database update reddit'; break }
+        'redditupdate *' { 'database update reddit'; break }
+        'ru *' { 'database update reddit'; break }
         'database update video' { 'database update video'; break }
         'db update video' { 'database update video'; break }
         'databases update video' { 'database update video'; break }
@@ -342,6 +641,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'tube-update' { 'database update video'; break }
         'tube_update' { 'database update video'; break }
         'tubeupdate' { 'database update video'; break }
+        'database update video *' { 'database update video'; break }
+        'db update video *' { 'database update video'; break }
+        'databases update video *' { 'database update video'; break }
+        'dlupdate *' { 'database update video'; break }
+        'tu *' { 'database update video'; break }
+        'tube-update *' { 'database update video'; break }
+        'tube_update *' { 'database update video'; break }
+        'tubeupdate *' { 'database update video'; break }
         'document adjust pdf' { 'document adjust pdf'; break }
         'doc adjust pdf' { 'document adjust pdf'; break }
         'docs adjust pdf' { 'document adjust pdf'; break }
@@ -349,6 +656,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'pdf-edit' { 'document adjust pdf'; break }
         'pdf_edit' { 'document adjust pdf'; break }
         'pdfedit' { 'document adjust pdf'; break }
+        'document adjust pdf *' { 'document adjust pdf'; break }
+        'doc adjust pdf *' { 'document adjust pdf'; break }
+        'docs adjust pdf *' { 'document adjust pdf'; break }
+        'documents adjust pdf *' { 'document adjust pdf'; break }
+        'pdf-edit *' { 'document adjust pdf'; break }
+        'pdf_edit *' { 'document adjust pdf'; break }
+        'pdfedit *' { 'document adjust pdf'; break }
         'document pdf header' { 'document pdf header'; break }
         'doc pdf header' { 'document pdf header'; break }
         'docs pdf header' { 'document pdf header'; break }
@@ -356,6 +670,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'pdf-header' { 'document pdf header'; break }
         'pdf_header' { 'document pdf header'; break }
         'pdfheader' { 'document pdf header'; break }
+        'document pdf header *' { 'document pdf header'; break }
+        'doc pdf header *' { 'document pdf header'; break }
+        'docs pdf header *' { 'document pdf header'; break }
+        'documents pdf header *' { 'document pdf header'; break }
+        'pdf-header *' { 'document pdf header'; break }
+        'pdf_header *' { 'document pdf header'; break }
+        'pdfheader *' { 'document pdf header'; break }
         'file dedupe czkawka' { 'file dedupe czkawka'; break }
         'files dedupe czkawka' { 'file dedupe czkawka'; break }
         'czkawka-dedupe' { 'file dedupe czkawka'; break }
@@ -364,6 +685,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'dedupe-czkawka' { 'file dedupe czkawka'; break }
         'dedupe_czkawka' { 'file dedupe czkawka'; break }
         'dedupeczkawka' { 'file dedupe czkawka'; break }
+        'file dedupe czkawka *' { 'file dedupe czkawka'; break }
+        'files dedupe czkawka *' { 'file dedupe czkawka'; break }
+        'czkawka-dedupe *' { 'file dedupe czkawka'; break }
+        'czkawka_dedupe *' { 'file dedupe czkawka'; break }
+        'czkawkadedupe *' { 'file dedupe czkawka'; break }
+        'dedupe-czkawka *' { 'file dedupe czkawka'; break }
+        'dedupe_czkawka *' { 'file dedupe czkawka'; break }
+        'dedupeczkawka *' { 'file dedupe czkawka'; break }
         'filesystem mounts free' { 'filesystem mounts free'; break }
         'fs mounts free' { 'filesystem mounts free'; break }
         'filesystems mounts free' { 'filesystem mounts free'; break }
@@ -372,6 +701,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'disk_free' { 'filesystem mounts free'; break }
         'diskfree' { 'filesystem mounts free'; break }
         'free' { 'filesystem mounts free'; break }
+        'filesystem mounts free *' { 'filesystem mounts free'; break }
+        'fs mounts free *' { 'filesystem mounts free'; break }
+        'filesystems mounts free *' { 'filesystem mounts free'; break }
+        'df *' { 'filesystem mounts free'; break }
+        'disk-free *' { 'filesystem mounts free'; break }
+        'disk_free *' { 'filesystem mounts free'; break }
+        'diskfree *' { 'filesystem mounts free'; break }
+        'free *' { 'filesystem mounts free'; break }
         'filesystem mounts stats' { 'filesystem mounts stats'; break }
         'fs mounts stats' { 'filesystem mounts stats'; break }
         'filesystems mounts stats' { 'filesystem mounts stats'; break }
@@ -382,27 +719,58 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'mountstats' { 'filesystem mounts stats'; break }
         'mountusage' { 'filesystem mounts stats'; break }
         'mu' { 'filesystem mounts stats'; break }
+        'filesystem mounts stats *' { 'filesystem mounts stats'; break }
+        'fs mounts stats *' { 'filesystem mounts stats'; break }
+        'filesystems mounts stats *' { 'filesystem mounts stats'; break }
+        'mount-stats *' { 'filesystem mounts stats'; break }
+        'mount-usage *' { 'filesystem mounts stats'; break }
+        'mount_stats *' { 'filesystem mounts stats'; break }
+        'mount_usage *' { 'filesystem mounts stats'; break }
+        'mountstats *' { 'filesystem mounts stats'; break }
+        'mountusage *' { 'filesystem mounts stats'; break }
+        'mu *' { 'filesystem mounts stats'; break }
         'filesystem usage extensions' { 'filesystem usage extensions'; break }
         'fs usage extensions' { 'filesystem usage extensions'; break }
         'filesystems usage extensions' { 'filesystem usage extensions'; break }
         'extensions' { 'filesystem usage extensions'; break }
         'exts' { 'filesystem usage extensions'; break }
+        'filesystem usage extensions *' { 'filesystem usage extensions'; break }
+        'fs usage extensions *' { 'filesystem usage extensions'; break }
+        'filesystems usage extensions *' { 'filesystem usage extensions'; break }
+        'extensions *' { 'filesystem usage extensions'; break }
+        'exts *' { 'filesystem usage extensions'; break }
         'filesystem usage mimetypes' { 'filesystem usage mimetypes'; break }
         'fs usage mimetypes' { 'filesystem usage mimetypes'; break }
         'filesystems usage mimetypes' { 'filesystem usage mimetypes'; break }
         'mimetypes' { 'filesystem usage mimetypes'; break }
         'types' { 'filesystem usage mimetypes'; break }
+        'filesystem usage mimetypes *' { 'filesystem usage mimetypes'; break }
+        'fs usage mimetypes *' { 'filesystem usage mimetypes'; break }
+        'filesystems usage mimetypes *' { 'filesystem usage mimetypes'; break }
+        'mimetypes *' { 'filesystem usage mimetypes'; break }
+        'types *' { 'filesystem usage mimetypes'; break }
         'filesystem usage modified' { 'filesystem usage modified'; break }
         'fs usage modified' { 'filesystem usage modified'; break }
         'filesystems usage modified' { 'filesystem usage modified'; break }
         'modified-hist' { 'filesystem usage modified'; break }
         'modified_hist' { 'filesystem usage modified'; break }
         'modifiedhist' { 'filesystem usage modified'; break }
+        'filesystem usage modified *' { 'filesystem usage modified'; break }
+        'fs usage modified *' { 'filesystem usage modified'; break }
+        'filesystems usage modified *' { 'filesystem usage modified'; break }
+        'modified-hist *' { 'filesystem usage modified'; break }
+        'modified_hist *' { 'filesystem usage modified'; break }
+        'modifiedhist *' { 'filesystem usage modified'; break }
         'filesystem usage sizes' { 'filesystem usage sizes'; break }
         'fs usage sizes' { 'filesystem usage sizes'; break }
         'filesystems usage sizes' { 'filesystem usage sizes'; break }
         'size' { 'filesystem usage sizes'; break }
         'sizes' { 'filesystem usage sizes'; break }
+        'filesystem usage sizes *' { 'filesystem usage sizes'; break }
+        'fs usage sizes *' { 'filesystem usage sizes'; break }
+        'filesystems usage sizes *' { 'filesystem usage sizes'; break }
+        'size *' { 'filesystem usage sizes'; break }
+        'sizes *' { 'filesystem usage sizes'; break }
         'folder copy mergerfs' { 'folder copy mergerfs'; break }
         'folders copy mergerfs' { 'folder copy mergerfs'; break }
         'cp-mergerfs' { 'folder copy mergerfs'; break }
@@ -412,42 +780,87 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'mergerfs-cp' { 'folder copy mergerfs'; break }
         'mergerfs_cp' { 'folder copy mergerfs'; break }
         'mergerfscp' { 'folder copy mergerfs'; break }
+        'folder copy mergerfs *' { 'folder copy mergerfs'; break }
+        'folders copy mergerfs *' { 'folder copy mergerfs'; break }
+        'cp-mergerfs *' { 'folder copy mergerfs'; break }
+        'cp_mergerfs *' { 'folder copy mergerfs'; break }
+        'cpmergerfs *' { 'folder copy mergerfs'; break }
+        'mcp *' { 'folder copy mergerfs'; break }
+        'mergerfs-cp *' { 'folder copy mergerfs'; break }
+        'mergerfs_cp *' { 'folder copy mergerfs'; break }
+        'mergerfscp *' { 'folder copy mergerfs'; break }
         'folder merge copy' { 'folder merge copy'; break }
         'folders merge copy' { 'folder merge copy'; break }
         'cp' { 'folder merge copy'; break }
         'merge-cp' { 'folder merge copy'; break }
         'merge_cp' { 'folder merge copy'; break }
         'mergecp' { 'folder merge copy'; break }
+        'folder merge copy *' { 'folder merge copy'; break }
+        'folders merge copy *' { 'folder merge copy'; break }
+        'cp *' { 'folder merge copy'; break }
+        'merge-cp *' { 'folder merge copy'; break }
+        'merge_cp *' { 'folder merge copy'; break }
+        'mergecp *' { 'folder merge copy'; break }
         'folder merge move' { 'folder merge move'; break }
         'folders merge move' { 'folder merge move'; break }
         'merge-mv' { 'folder merge move'; break }
         'merge_mv' { 'folder merge move'; break }
         'mergemv' { 'folder merge move'; break }
         'mv' { 'folder merge move'; break }
+        'folder merge move *' { 'folder merge move'; break }
+        'folders merge move *' { 'folder merge move'; break }
+        'merge-mv *' { 'folder merge move'; break }
+        'merge_mv *' { 'folder merge move'; break }
+        'mergemv *' { 'folder merge move'; break }
+        'mv *' { 'folder merge move'; break }
         'folder merge relative-copy' { 'folder merge relative-copy'; break }
         'folders merge relative-copy' { 'folder merge relative-copy'; break }
         'relcp' { 'folder merge relative-copy'; break }
+        'folder merge relative-copy *' { 'folder merge relative-copy'; break }
+        'folders merge relative-copy *' { 'folder merge relative-copy'; break }
+        'relcp *' { 'folder merge relative-copy'; break }
         'folder merge relative-move' { 'folder merge relative-move'; break }
         'folders merge relative-move' { 'folder merge relative-move'; break }
         'relmv' { 'folder merge relative-move'; break }
+        'folder merge relative-move *' { 'folder merge relative-move'; break }
+        'folders merge relative-move *' { 'folder merge relative-move'; break }
+        'relmv *' { 'folder merge relative-move'; break }
         'folder move list' { 'folder move list'; break }
         'folder move ls' { 'folder move list'; break }
         'folders move list' { 'folder move list'; break }
         'folders move ls' { 'folder move list'; break }
         'mv-list' { 'folder move list'; break }
+        'folder move list *' { 'folder move list'; break }
+        'folder move ls *' { 'folder move list'; break }
+        'folders move list *' { 'folder move list'; break }
+        'folders move ls *' { 'folder move list'; break }
+        'mv-list *' { 'folder move list'; break }
         'image sort cluster' { 'image sort cluster'; break }
         'images sort cluster' { 'image sort cluster'; break }
         'cluster-images' { 'image sort cluster'; break }
+        'image sort cluster *' { 'image sort cluster'; break }
+        'images sort cluster *' { 'image sort cluster'; break }
+        'cluster-images *' { 'image sort cluster'; break }
         'table convert csv' { 'table convert csv'; break }
         'tables convert csv' { 'table convert csv'; break }
         'json-to-csv' { 'table convert csv'; break }
         'json_to_csv' { 'table convert csv'; break }
         'jsontocsv' { 'table convert csv'; break }
+        'table convert csv *' { 'table convert csv'; break }
+        'tables convert csv *' { 'table convert csv'; break }
+        'json-to-csv *' { 'table convert csv'; break }
+        'json_to_csv *' { 'table convert csv'; break }
+        'jsontocsv *' { 'table convert csv'; break }
         'table convert json' { 'table convert json'; break }
         'tables convert json' { 'table convert json'; break }
         'csv-to-json' { 'table convert json'; break }
         'csv_to_json' { 'table convert json'; break }
         'csvtojson' { 'table convert json'; break }
+        'table convert json *' { 'table convert json'; break }
+        'tables convert json *' { 'table convert json'; break }
+        'csv-to-json *' { 'table convert json'; break }
+        'csv_to_json *' { 'table convert json'; break }
+        'csvtojson *' { 'table convert json'; break }
         'text expand links' { 'text expand links'; break }
         'texts expand links' { 'text expand links'; break }
         'expand-links' { 'text expand links'; break }
@@ -459,6 +872,17 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'search_urls' { 'text expand links'; break }
         'searchlinks' { 'text expand links'; break }
         'searchurls' { 'text expand links'; break }
+        'text expand links *' { 'text expand links'; break }
+        'texts expand links *' { 'text expand links'; break }
+        'expand-links *' { 'text expand links'; break }
+        'expand_links *' { 'text expand links'; break }
+        'expandlinks *' { 'text expand links'; break }
+        'search-links *' { 'text expand links'; break }
+        'search-urls *' { 'text expand links'; break }
+        'search_links *' { 'text expand links'; break }
+        'search_urls *' { 'text expand links'; break }
+        'searchlinks *' { 'text expand links'; break }
+        'searchurls *' { 'text expand links'; break }
         'text markdown links' { 'text markdown links'; break }
         'texts markdown links' { 'text markdown links'; break }
         'markdown-links' { 'text markdown links'; break }
@@ -467,12 +891,26 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'markdown_urls' { 'text markdown links'; break }
         'markdownlinks' { 'text markdown links'; break }
         'markdownurls' { 'text markdown links'; break }
+        'text markdown links *' { 'text markdown links'; break }
+        'texts markdown links *' { 'text markdown links'; break }
+        'markdown-links *' { 'text markdown links'; break }
+        'markdown-urls *' { 'text markdown links'; break }
+        'markdown_links *' { 'text markdown links'; break }
+        'markdown_urls *' { 'text markdown links'; break }
+        'markdownlinks *' { 'text markdown links'; break }
+        'markdownurls *' { 'text markdown links'; break }
         'text sort cluster' { 'text sort cluster'; break }
         'texts sort cluster' { 'text sort cluster'; break }
         'cluster-sort' { 'text sort cluster'; break }
         'cluster_sort' { 'text sort cluster'; break }
         'clustersort' { 'text sort cluster'; break }
         'cs' { 'text sort cluster'; break }
+        'text sort cluster *' { 'text sort cluster'; break }
+        'texts sort cluster *' { 'text sort cluster'; break }
+        'cluster-sort *' { 'text sort cluster'; break }
+        'cluster_sort *' { 'text sort cluster'; break }
+        'clustersort *' { 'text sort cluster'; break }
+        'cs *' { 'text sort cluster'; break }
         'text sort regex' { 'text sort regex'; break }
         'texts sort regex' { 'text sort regex'; break }
         'regex-sort' { 'text sort regex'; break }
@@ -480,38 +918,77 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'regexsort' { 'text sort regex'; break }
         'resort' { 'text sort regex'; break }
         'rs' { 'text sort regex'; break }
+        'text sort regex *' { 'text sort regex'; break }
+        'texts sort regex *' { 'text sort regex'; break }
+        'regex-sort *' { 'text sort regex'; break }
+        'regex_sort *' { 'text sort regex'; break }
+        'regexsort *' { 'text sort regex'; break }
+        'resort *' { 'text sort regex'; break }
+        'rs *' { 'text sort regex'; break }
         'video create images' { 'video create images'; break }
         'videos create images' { 'video create images'; break }
+        'video create images *' { 'video create images'; break }
+        'videos create images *' { 'video create images'; break }
         'video create slideshow' { 'video create slideshow'; break }
         'videos create slideshow' { 'video create slideshow'; break }
         'images-to-video' { 'video create slideshow'; break }
         'images_to_video' { 'video create slideshow'; break }
         'imagestovideo' { 'video create slideshow'; break }
+        'video create slideshow *' { 'video create slideshow'; break }
+        'videos create slideshow *' { 'video create slideshow'; break }
+        'images-to-video *' { 'video create slideshow'; break }
+        'images_to_video *' { 'video create slideshow'; break }
+        'imagestovideo *' { 'video create slideshow'; break }
         'video extract audio' { 'video extract audio'; break }
         'videos extract audio' { 'video extract audio'; break }
         'extract-audio' { 'video extract audio'; break }
         'extract_audio' { 'video extract audio'; break }
         'extractaudio' { 'video extract audio'; break }
+        'video extract audio *' { 'video extract audio'; break }
+        'videos extract audio *' { 'video extract audio'; break }
+        'extract-audio *' { 'video extract audio'; break }
+        'extract_audio *' { 'video extract audio'; break }
+        'extractaudio *' { 'video extract audio'; break }
         'video extract keyframes' { 'video extract keyframes'; break }
         'videos extract keyframes' { 'video extract keyframes'; break }
         'extract-keyframes' { 'video extract keyframes'; break }
         'extract_keyframes' { 'video extract keyframes'; break }
         'extractkeyframes' { 'video extract keyframes'; break }
+        'video extract keyframes *' { 'video extract keyframes'; break }
+        'videos extract keyframes *' { 'video extract keyframes'; break }
+        'extract-keyframes *' { 'video extract keyframes'; break }
+        'extract_keyframes *' { 'video extract keyframes'; break }
+        'extractkeyframes *' { 'video extract keyframes'; break }
         'video extract scenes' { 'video extract scenes'; break }
         'videos extract scenes' { 'video extract scenes'; break }
         'extract-scenes' { 'video extract scenes'; break }
         'extract_scenes' { 'video extract scenes'; break }
         'extractscenes' { 'video extract scenes'; break }
+        'video extract scenes *' { 'video extract scenes'; break }
+        'videos extract scenes *' { 'video extract scenes'; break }
+        'extract-scenes *' { 'video extract scenes'; break }
+        'extract_scenes *' { 'video extract scenes'; break }
+        'extractscenes *' { 'video extract scenes'; break }
         'video extract subtitles' { 'video extract subtitles'; break }
         'videos extract subtitles' { 'video extract subtitles'; break }
         'extract-subtitles' { 'video extract subtitles'; break }
         'extract_subtitles' { 'video extract subtitles'; break }
         'extractsubtitles' { 'video extract subtitles'; break }
+        'video extract subtitles *' { 'video extract subtitles'; break }
+        'videos extract subtitles *' { 'video extract subtitles'; break }
+        'extract-subtitles *' { 'video extract subtitles'; break }
+        'extract_subtitles *' { 'video extract subtitles'; break }
+        'extractsubtitles *' { 'video extract subtitles'; break }
         'archive extract' { 'archive extract'; break }
         'archives extract' { 'archive extract'; break }
         'unar' { 'archive extract'; break }
         'unarchive' { 'archive extract'; break }
         'unardel' { 'archive extract'; break }
+        'archive extract *' { 'archive extract'; break }
+        'archives extract *' { 'archive extract'; break }
+        'unar *' { 'archive extract'; break }
+        'unarchive *' { 'archive extract'; break }
+        'unardel *' { 'archive extract'; break }
         'database add' { 'database add'; break }
         'db add' { 'database add'; break }
         'databases add' { 'database add'; break }
@@ -527,6 +1004,18 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'to-duckdb' { 'database convert'; break }
         'to_duckdb' { 'database convert'; break }
         'toduckdb' { 'database convert'; break }
+        'database convert *' { 'database convert'; break }
+        'db convert *' { 'database convert'; break }
+        'databases convert *' { 'database convert'; break }
+        'convert-db *' { 'database convert'; break }
+        'convert_db *' { 'database convert'; break }
+        'convertdb *' { 'database convert'; break }
+        'db-convert *' { 'database convert'; break }
+        'db_convert *' { 'database convert'; break }
+        'dbconvert *' { 'database convert'; break }
+        'to-duckdb *' { 'database convert'; break }
+        'to_duckdb *' { 'database convert'; break }
+        'toduckdb *' { 'database convert'; break }
         'database copy' { 'database copy'; break }
         'db copy' { 'database copy'; break }
         'databases copy' { 'database copy'; break }
@@ -576,11 +1065,23 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'optimize-db' { 'database optimize'; break }
         'optimize_db' { 'database optimize'; break }
         'optimizedb' { 'database optimize'; break }
+        'database optimize *' { 'database optimize'; break }
+        'db optimize *' { 'database optimize'; break }
+        'databases optimize *' { 'database optimize'; break }
+        'optimize *' { 'database optimize'; break }
+        'optimize-db *' { 'database optimize'; break }
+        'optimize_db *' { 'database optimize'; break }
+        'optimizedb *' { 'database optimize'; break }
         'database playlists' { 'database playlists'; break }
         'db playlists' { 'database playlists'; break }
         'databases playlists' { 'database playlists'; break }
         'pl' { 'database playlists'; break }
         'playlists' { 'database playlists'; break }
+        'database playlists *' { 'database playlists'; break }
+        'db playlists *' { 'database playlists'; break }
+        'databases playlists *' { 'database playlists'; break }
+        'pl *' { 'database playlists'; break }
+        'playlists *' { 'database playlists'; break }
         'database redownload' { 'database redownload'; break }
         'db redownload' { 'database redownload'; break }
         'databases redownload' { 'database redownload'; break }
@@ -590,6 +1091,15 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         're_download' { 'database redownload'; break }
         'redl' { 'database redownload'; break }
         'redownload' { 'database redownload'; break }
+        'database redownload *' { 'database redownload'; break }
+        'db redownload *' { 'database redownload'; break }
+        'databases redownload *' { 'database redownload'; break }
+        're-dl *' { 'database redownload'; break }
+        're-download *' { 'database redownload'; break }
+        're_dl *' { 'database redownload'; break }
+        're_download *' { 'database redownload'; break }
+        'redl *' { 'database redownload'; break }
+        'redownload *' { 'database redownload'; break }
         'database search' { 'database search'; break }
         'db search' { 'database search'; break }
         'databases search' { 'database search'; break }
@@ -600,6 +1110,16 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'search_dbs' { 'database search'; break }
         'searchdb' { 'database search'; break }
         'searchdbs' { 'database search'; break }
+        'database search *' { 'database search'; break }
+        'db search *' { 'database search'; break }
+        'databases search *' { 'database search'; break }
+        'sdb *' { 'database search'; break }
+        'search-db *' { 'database search'; break }
+        'search-dbs *' { 'database search'; break }
+        'search_db *' { 'database search'; break }
+        'search_dbs *' { 'database search'; break }
+        'searchdb *' { 'database search'; break }
+        'searchdbs *' { 'database search'; break }
         'database stats' { 'database stats'; break }
         'db stats' { 'database stats'; break }
         'databases stats' { 'database stats'; break }
@@ -611,6 +1131,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'database_tail' { 'database tail'; break }
         'databasetail' { 'database tail'; break }
         'tail' { 'database tail'; break }
+        'database tail *' { 'database tail'; break }
+        'db tail *' { 'database tail'; break }
+        'databases tail *' { 'database tail'; break }
+        'database-tail *' { 'database tail'; break }
+        'database_tail *' { 'database tail'; break }
+        'databasetail *' { 'database tail'; break }
+        'tail *' { 'database tail'; break }
         'database update' { 'database update'; break }
         'db update' { 'database update'; break }
         'databases update' { 'database update'; break }
@@ -628,6 +1155,16 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'text-convert' { 'document convert'; break }
         'text_convert' { 'document convert'; break }
         'textconvert' { 'document convert'; break }
+        'document convert *' { 'document convert'; break }
+        'doc convert *' { 'document convert'; break }
+        'docs convert *' { 'document convert'; break }
+        'documents convert *' { 'document convert'; break }
+        'document-convert *' { 'document convert'; break }
+        'document_convert *' { 'document convert'; break }
+        'documentconvert *' { 'document convert'; break }
+        'text-convert *' { 'document convert'; break }
+        'text_convert *' { 'document convert'; break }
+        'textconvert *' { 'document convert'; break }
         'document pdf' { 'document pdf'; break }
         'doc pdf' { 'document pdf'; break }
         'docs pdf' { 'document pdf'; break }
@@ -638,18 +1175,36 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'case_conflicts' { 'file case-conflicts'; break }
         'caseconflicts' { 'file case-conflicts'; break }
         'casefold' { 'file case-conflicts'; break }
+        'file case-conflicts *' { 'file case-conflicts'; break }
+        'files case-conflicts *' { 'file case-conflicts'; break }
+        'case-conflicts *' { 'file case-conflicts'; break }
+        'case_conflicts *' { 'file case-conflicts'; break }
+        'caseconflicts *' { 'file case-conflicts'; break }
+        'casefold *' { 'file case-conflicts'; break }
         'file check' { 'file check'; break }
         'files check' { 'file check'; break }
         'check_media' { 'file check'; break }
         'media-check' { 'file check'; break }
         'media_check' { 'file check'; break }
         'mediacheck' { 'file check'; break }
+        'file check *' { 'file check'; break }
+        'files check *' { 'file check'; break }
+        'check_media *' { 'file check'; break }
+        'media-check *' { 'file check'; break }
+        'media_check *' { 'file check'; break }
+        'mediacheck *' { 'file check'; break }
         'file compare' { 'file compare'; break }
         'files compare' { 'file compare'; break }
         'cmp' { 'file compare'; break }
         'sample-compare' { 'file compare'; break }
         'sample_compare' { 'file compare'; break }
         'samplecompare' { 'file compare'; break }
+        'file compare *' { 'file compare'; break }
+        'files compare *' { 'file compare'; break }
+        'cmp *' { 'file compare'; break }
+        'sample-compare *' { 'file compare'; break }
+        'sample_compare *' { 'file compare'; break }
+        'samplecompare *' { 'file compare'; break }
         'file dedupe' { 'file dedupe'; break }
         'files dedupe' { 'file dedupe'; break }
         'file hash' { 'file hash'; break }
@@ -661,24 +1216,51 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'sample-hash' { 'file hash'; break }
         'sample_hash' { 'file hash'; break }
         'samplehash' { 'file hash'; break }
+        'file hash *' { 'file hash'; break }
+        'files hash *' { 'file hash'; break }
+        'hash *' { 'file hash'; break }
+        'hash-file *' { 'file hash'; break }
+        'hash_file *' { 'file hash'; break }
+        'hashfile *' { 'file hash'; break }
+        'sample-hash *' { 'file hash'; break }
+        'sample_hash *' { 'file hash'; break }
+        'samplehash *' { 'file hash'; break }
         'file media-compare' { 'file media-compare'; break }
         'files media-compare' { 'file media-compare'; break }
         'media-compare' { 'file media-compare'; break }
         'media_compare' { 'file media-compare'; break }
         'mediacompare' { 'file media-compare'; break }
+        'file media-compare *' { 'file media-compare'; break }
+        'files media-compare *' { 'file media-compare'; break }
+        'media-compare *' { 'file media-compare'; break }
+        'media_compare *' { 'file media-compare'; break }
+        'mediacompare *' { 'file media-compare'; break }
         'file media-hash' { 'file media-hash'; break }
         'files media-hash' { 'file media-hash'; break }
         'media-hash' { 'file media-hash'; break }
         'media_hash' { 'file media-hash'; break }
         'mediahash' { 'file media-hash'; break }
+        'file media-hash *' { 'file media-hash'; break }
+        'files media-hash *' { 'file media-hash'; break }
+        'media-hash *' { 'file media-hash'; break }
+        'media_hash *' { 'file media-hash'; break }
+        'mediahash *' { 'file media-hash'; break }
         'file normalize' { 'file normalize'; break }
         'files normalize' { 'file normalize'; break }
         'christen' { 'file normalize'; break }
+        'file normalize *' { 'file normalize'; break }
+        'files normalize *' { 'file normalize'; break }
+        'christen *' { 'file normalize'; break }
         'file similar' { 'file similar'; break }
         'files similar' { 'file similar'; break }
         'similar-files' { 'file similar'; break }
         'similar_files' { 'file similar'; break }
         'similarfiles' { 'file similar'; break }
+        'file similar *' { 'file similar'; break }
+        'files similar *' { 'file similar'; break }
+        'similar-files *' { 'file similar'; break }
+        'similar_files *' { 'file similar'; break }
+        'similarfiles *' { 'file similar'; break }
         'filesystem list' { 'filesystem list'; break }
         'filesystem ls' { 'filesystem list'; break }
         'fs list' { 'filesystem list'; break }
@@ -688,6 +1270,15 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'files-info' { 'filesystem list'; break }
         'files_info' { 'filesystem list'; break }
         'filesinfo' { 'filesystem list'; break }
+        'filesystem list *' { 'filesystem list'; break }
+        'filesystem ls *' { 'filesystem list'; break }
+        'fs list *' { 'filesystem list'; break }
+        'fs ls *' { 'filesystem list'; break }
+        'filesystems list *' { 'filesystem list'; break }
+        'filesystems ls *' { 'filesystem list'; break }
+        'files-info *' { 'filesystem list'; break }
+        'files_info *' { 'filesystem list'; break }
+        'filesinfo *' { 'filesystem list'; break }
         'filesystem mounts' { 'filesystem mounts'; break }
         'fs mounts' { 'filesystem mounts'; break }
         'filesystems mounts' { 'filesystem mounts'; break }
@@ -709,6 +1300,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'large-folders' { 'folder large'; break }
         'large_folders' { 'folder large'; break }
         'largefolders' { 'folder large'; break }
+        'folder large *' { 'folder large'; break }
+        'folders large *' { 'folder large'; break }
+        'big-dirs *' { 'folder large'; break }
+        'big_dirs *' { 'folder large'; break }
+        'bigdirs *' { 'folder large'; break }
+        'large-folders *' { 'folder large'; break }
+        'large_folders *' { 'folder large'; break }
+        'largefolders *' { 'folder large'; break }
         'folder merge' { 'folder merge'; break }
         'folders merge' { 'folder merge'; break }
         'folder move' { 'folder move'; break }
@@ -719,24 +1318,48 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'organize-folders' { 'folder organize'; break }
         'organize_folders' { 'folder organize'; break }
         'organizefolders' { 'folder organize'; break }
+        'folder organize *' { 'folder organize'; break }
+        'folders organize *' { 'folder organize'; break }
+        'organize *' { 'folder organize'; break }
+        'organize-folders *' { 'folder organize'; break }
+        'organize_folders *' { 'folder organize'; break }
+        'organizefolders *' { 'folder organize'; break }
         'folder scatter' { 'folder scatter'; break }
         'folders scatter' { 'folder scatter'; break }
         'scatter' { 'folder scatter'; break }
+        'folder scatter *' { 'folder scatter'; break }
+        'folders scatter *' { 'folder scatter'; break }
+        'scatter *' { 'folder scatter'; break }
         'folder similar' { 'folder similar'; break }
         'folders similar' { 'folder similar'; break }
         'similar-folders' { 'folder similar'; break }
         'similar_folders' { 'folder similar'; break }
         'similarfolders' { 'folder similar'; break }
+        'folder similar *' { 'folder similar'; break }
+        'folders similar *' { 'folder similar'; break }
+        'similar-folders *' { 'folder similar'; break }
+        'similar_folders *' { 'folder similar'; break }
+        'similarfolders *' { 'folder similar'; break }
         'help search' { 'help search'; break }
         'helps search' { 'help search'; break }
         'search-help' { 'help search'; break }
         'search_help' { 'help search'; break }
         'searchhelp' { 'help search'; break }
+        'help search *' { 'help search'; break }
+        'helps search *' { 'help search'; break }
+        'search-help *' { 'help search'; break }
+        'search_help *' { 'help search'; break }
+        'searchhelp *' { 'help search'; break }
         'image convert' { 'image convert'; break }
         'images convert' { 'image convert'; break }
         'image-convert' { 'image convert'; break }
         'image_convert' { 'image convert'; break }
         'imageconvert' { 'image convert'; break }
+        'image convert *' { 'image convert'; break }
+        'images convert *' { 'image convert'; break }
+        'image-convert *' { 'image convert'; break }
+        'image_convert *' { 'image convert'; break }
+        'imageconvert *' { 'image convert'; break }
         'image sort' { 'image sort'; break }
         'images sort' { 'image sort'; break }
         'json remove-nulls' { 'json remove-nulls'; break }
@@ -744,22 +1367,43 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'remove-nulls' { 'json remove-nulls'; break }
         'remove_nulls' { 'json remove-nulls'; break }
         'removenulls' { 'json remove-nulls'; break }
+        'json remove-nulls *' { 'json remove-nulls'; break }
+        'jsons remove-nulls *' { 'json remove-nulls'; break }
+        'remove-nulls *' { 'json remove-nulls'; break }
+        'remove_nulls *' { 'json remove-nulls'; break }
+        'removenulls *' { 'json remove-nulls'; break }
         'json rename-keys' { 'json rename-keys'; break }
         'jsons rename-keys' { 'json rename-keys'; break }
         'json-keys-rename' { 'json rename-keys'; break }
         'json_keys_rename' { 'json rename-keys'; break }
         'jsonkeysrename' { 'json rename-keys'; break }
+        'json rename-keys *' { 'json rename-keys'; break }
+        'jsons rename-keys *' { 'json rename-keys'; break }
+        'json-keys-rename *' { 'json rename-keys'; break }
+        'json_keys_rename *' { 'json rename-keys'; break }
+        'jsonkeysrename *' { 'json rename-keys'; break }
         'links download' { 'links download'; break }
         'link download' { 'links download'; break }
         'links-download' { 'links download'; break }
         'links_download' { 'links download'; break }
         'linksdownload' { 'links download'; break }
+        'links download *' { 'links download'; break }
+        'link download *' { 'links download'; break }
+        'links-download *' { 'links download'; break }
+        'links_download *' { 'links download'; break }
+        'linksdownload *' { 'links download'; break }
         'links extract' { 'links extract'; break }
         'link extract' { 'links extract'; break }
         'extract-links' { 'links extract'; break }
         'extract_links' { 'links extract'; break }
         'extractlinks' { 'links extract'; break }
         'links_extract' { 'links extract'; break }
+        'links extract *' { 'links extract'; break }
+        'link extract *' { 'links extract'; break }
+        'extract-links *' { 'links extract'; break }
+        'extract_links *' { 'links extract'; break }
+        'extractlinks *' { 'links extract'; break }
+        'links_extract *' { 'links extract'; break }
         'links open' { 'links open'; break }
         'link open' { 'links open'; break }
         'links-open' { 'links open'; break }
@@ -768,25 +1412,52 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'open-links' { 'links open'; break }
         'open_links' { 'links open'; break }
         'openlinks' { 'links open'; break }
+        'links open *' { 'links open'; break }
+        'link open *' { 'links open'; break }
+        'links-open *' { 'links open'; break }
+        'links_open *' { 'links open'; break }
+        'linksopen *' { 'links open'; break }
+        'open-links *' { 'links open'; break }
+        'open_links *' { 'links open'; break }
+        'openlinks *' { 'links open'; break }
         'play audio' { 'play audio'; break }
         'plays audio' { 'play audio'; break }
         'listen' { 'play audio'; break }
         'lt' { 'play audio'; break }
         'tl' { 'play audio'; break }
         'tubelisten' { 'play audio'; break }
+        'play audio *' { 'play audio'; break }
+        'plays audio *' { 'play audio'; break }
+        'listen *' { 'play audio'; break }
+        'lt *' { 'play audio'; break }
+        'tl *' { 'play audio'; break }
+        'tubelisten *' { 'play audio'; break }
         'play images' { 'play images'; break }
         'plays images' { 'play images'; break }
         'look' { 'play images'; break }
         'see' { 'play images'; break }
         'view' { 'play images'; break }
+        'play images *' { 'play images'; break }
+        'plays images *' { 'play images'; break }
+        'look *' { 'play images'; break }
+        'see *' { 'play images'; break }
+        'view *' { 'play images'; break }
         'play media' { 'play media'; break }
         'plays media' { 'play media'; break }
         'media' { 'play media'; break }
         'open' { 'play media'; break }
+        'play media *' { 'play media'; break }
+        'plays media *' { 'play media'; break }
+        'media *' { 'play media'; break }
+        'open *' { 'play media'; break }
         'play text' { 'play text'; break }
         'plays text' { 'play text'; break }
         'books' { 'play text'; break }
         'read' { 'play text'; break }
+        'play text *' { 'play text'; break }
+        'plays text *' { 'play text'; break }
+        'books *' { 'play text'; break }
+        'read *' { 'play text'; break }
         'play video' { 'play video'; break }
         'plays video' { 'play video'; break }
         'entries' { 'play video'; break }
@@ -794,36 +1465,73 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'tw' { 'play video'; break }
         'watch' { 'play video'; break }
         'wt' { 'play video'; break }
+        'play video *' { 'play video'; break }
+        'plays video *' { 'play video'; break }
+        'entries *' { 'play video'; break }
+        'tubewatch *' { 'play video'; break }
+        'tw *' { 'play video'; break }
+        'watch *' { 'play video'; break }
+        'wt *' { 'play video'; break }
         'playback next' { 'playback next'; break }
         'playbacks next' { 'playback next'; break }
         'next' { 'playback next'; break }
         'playback-next' { 'playback next'; break }
         'playback_next' { 'playback next'; break }
         'playbacknext' { 'playback next'; break }
+        'playback next *' { 'playback next'; break }
+        'playbacks next *' { 'playback next'; break }
+        'next *' { 'playback next'; break }
+        'playback-next *' { 'playback next'; break }
+        'playback_next *' { 'playback next'; break }
+        'playbacknext *' { 'playback next'; break }
         'playback now' { 'playback now'; break }
         'playbacks now' { 'playback now'; break }
         'now' { 'playback now'; break }
         'playback-now' { 'playback now'; break }
         'playback_now' { 'playback now'; break }
         'playbacknow' { 'playback now'; break }
+        'playback now *' { 'playback now'; break }
+        'playbacks now *' { 'playback now'; break }
+        'now *' { 'playback now'; break }
+        'playback-now *' { 'playback now'; break }
+        'playback_now *' { 'playback now'; break }
+        'playbacknow *' { 'playback now'; break }
         'playback pause' { 'playback pause'; break }
         'playbacks pause' { 'playback pause'; break }
         'pause' { 'playback pause'; break }
         'playback-pause' { 'playback pause'; break }
         'playback_pause' { 'playback pause'; break }
         'playbackpause' { 'playback pause'; break }
+        'playback pause *' { 'playback pause'; break }
+        'playbacks pause *' { 'playback pause'; break }
+        'pause *' { 'playback pause'; break }
+        'playback-pause *' { 'playback pause'; break }
+        'playback_pause *' { 'playback pause'; break }
+        'playbackpause *' { 'playback pause'; break }
         'playback seek' { 'playback seek'; break }
         'playbacks seek' { 'playback seek'; break }
         'playback-seek' { 'playback seek'; break }
         'playback_seek' { 'playback seek'; break }
         'playbackseek' { 'playback seek'; break }
         'seek' { 'playback seek'; break }
+        'playback seek *' { 'playback seek'; break }
+        'playbacks seek *' { 'playback seek'; break }
+        'playback-seek *' { 'playback seek'; break }
+        'playback_seek *' { 'playback seek'; break }
+        'playbackseek *' { 'playback seek'; break }
+        'seek *' { 'playback seek'; break }
         'playback stop' { 'playback stop'; break }
         'playbacks stop' { 'playback stop'; break }
         'playback-stop' { 'playback stop'; break }
         'playback_stop' { 'playback stop'; break }
         'playbackstop' { 'playback stop'; break }
         'stop' { 'playback stop'; break }
+        'playback stop *' { 'playback stop'; break }
+        'playbacks stop *' { 'playback stop'; break }
+        'playback-stop *' { 'playback stop'; break }
+        'playback_stop *' { 'playback stop'; break }
+        'playbackstop *' { 'playback stop'; break }
+        'stop *' { 'playback stop'; break }
         'shrink audio' { 'shrink audio'; break }
         'shrinks audio' { 'shrink audio'; break }
         'audio-process' { 'shrink audio'; break }
@@ -832,6 +1540,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'process-audio' { 'shrink audio'; break }
         'process_audio' { 'shrink audio'; break }
         'processaudio' { 'shrink audio'; break }
+        'shrink audio *' { 'shrink audio'; break }
+        'shrinks audio *' { 'shrink audio'; break }
+        'audio-process *' { 'shrink audio'; break }
+        'audio_process *' { 'shrink audio'; break }
+        'audioprocess *' { 'shrink audio'; break }
+        'process-audio *' { 'shrink audio'; break }
+        'process_audio *' { 'shrink audio'; break }
+        'processaudio *' { 'shrink audio'; break }
         'shrink image' { 'shrink image'; break }
         'shrinks image' { 'shrink image'; break }
         'image-process' { 'shrink image'; break }
@@ -840,16 +1556,34 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'process-image' { 'shrink image'; break }
         'process_image' { 'shrink image'; break }
         'processimage' { 'shrink image'; break }
+        'shrink image *' { 'shrink image'; break }
+        'shrinks image *' { 'shrink image'; break }
+        'image-process *' { 'shrink image'; break }
+        'image_process *' { 'shrink image'; break }
+        'imageprocess *' { 'shrink image'; break }
+        'process-image *' { 'shrink image'; break }
+        'process_image *' { 'shrink image'; break }
+        'processimage *' { 'shrink image'; break }
         'shrink media' { 'shrink media'; break }
         'shrinks media' { 'shrink media'; break }
         'process-media' { 'shrink media'; break }
         'process_media' { 'shrink media'; break }
         'processmedia' { 'shrink media'; break }
+        'shrink media *' { 'shrink media'; break }
+        'shrinks media *' { 'shrink media'; break }
+        'process-media *' { 'shrink media'; break }
+        'process_media *' { 'shrink media'; break }
+        'processmedia *' { 'shrink media'; break }
         'shrink table' { 'shrink table'; break }
         'shrinks table' { 'shrink table'; break }
         'process-table' { 'shrink table'; break }
         'process_table' { 'shrink table'; break }
         'processtable' { 'shrink table'; break }
+        'shrink table *' { 'shrink table'; break }
+        'shrinks table *' { 'shrink table'; break }
+        'process-table *' { 'shrink table'; break }
+        'process_table *' { 'shrink table'; break }
+        'processtable *' { 'shrink table'; break }
         'shrink text' { 'shrink text'; break }
         'shrinks text' { 'shrink text'; break }
         'process-text' { 'shrink text'; break }
@@ -858,6 +1592,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'text-process' { 'shrink text'; break }
         'text_process' { 'shrink text'; break }
         'textprocess' { 'shrink text'; break }
+        'shrink text *' { 'shrink text'; break }
+        'shrinks text *' { 'shrink text'; break }
+        'process-text *' { 'shrink text'; break }
+        'process_text *' { 'shrink text'; break }
+        'processtext *' { 'shrink text'; break }
+        'text-process *' { 'shrink text'; break }
+        'text_process *' { 'shrink text'; break }
+        'textprocess *' { 'shrink text'; break }
         'shrink video' { 'shrink video'; break }
         'shrinks video' { 'shrink video'; break }
         'process-ffmpeg' { 'shrink video'; break }
@@ -869,15 +1611,35 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'video-process' { 'shrink video'; break }
         'video_process' { 'shrink video'; break }
         'videoprocess' { 'shrink video'; break }
+        'shrink video *' { 'shrink video'; break }
+        'shrinks video *' { 'shrink video'; break }
+        'process-ffmpeg *' { 'shrink video'; break }
+        'process-video *' { 'shrink video'; break }
+        'process_ffmpeg *' { 'shrink video'; break }
+        'process_video *' { 'shrink video'; break }
+        'processffmpeg *' { 'shrink video'; break }
+        'processvideo *' { 'shrink video'; break }
+        'video-process *' { 'shrink video'; break }
+        'video_process *' { 'shrink video'; break }
+        'videoprocess *' { 'shrink video'; break }
         'table analyze' { 'table analyze'; break }
         'table explore' { 'table analyze'; break }
         'tables analyze' { 'table analyze'; break }
         'tables explore' { 'table analyze'; break }
         'eda' { 'table analyze'; break }
         'preview' { 'table analyze'; break }
+        'table analyze *' { 'table analyze'; break }
+        'table explore *' { 'table analyze'; break }
+        'tables analyze *' { 'table analyze'; break }
+        'tables explore *' { 'table analyze'; break }
+        'eda *' { 'table analyze'; break }
+        'preview *' { 'table analyze'; break }
         'table columns' { 'table columns'; break }
         'tables columns' { 'table columns'; break }
         'columns' { 'table columns'; break }
+        'table columns *' { 'table columns'; break }
+        'tables columns *' { 'table columns'; break }
+        'columns *' { 'table columns'; break }
         'table convert' { 'table convert'; break }
         'tables convert' { 'table convert'; break }
         'table diff' { 'table diff'; break }
@@ -886,22 +1648,44 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'incremental-diff' { 'table diff'; break }
         'incremental_diff' { 'table diff'; break }
         'incrementaldiff' { 'table diff'; break }
+        'table diff *' { 'table diff'; break }
+        'tables diff *' { 'table diff'; break }
+        'diff *' { 'table diff'; break }
+        'incremental-diff *' { 'table diff'; break }
+        'incremental_diff *' { 'table diff'; break }
+        'incrementaldiff *' { 'table diff'; break }
         'table markdown' { 'table markdown'; break }
         'tables markdown' { 'table markdown'; break }
         'markdown-tables' { 'table markdown'; break }
         'markdown_tables' { 'table markdown'; break }
         'markdowntables' { 'table markdown'; break }
+        'table markdown *' { 'table markdown'; break }
+        'tables markdown *' { 'table markdown'; break }
+        'markdown-tables *' { 'table markdown'; break }
+        'markdown_tables *' { 'table markdown'; break }
+        'markdowntables *' { 'table markdown'; break }
         'table plot' { 'table plot'; break }
         'tables plot' { 'table plot'; break }
         'chart' { 'table plot'; break }
         'graph' { 'table plot'; break }
         'plot' { 'table plot'; break }
         'plots' { 'table plot'; break }
+        'table plot *' { 'table plot'; break }
+        'tables plot *' { 'table plot'; break }
+        'chart *' { 'table plot'; break }
+        'graph *' { 'table plot'; break }
+        'plot *' { 'table plot'; break }
+        'plots *' { 'table plot'; break }
         'table rank' { 'table rank'; break }
         'tables rank' { 'table rank'; break }
         'mcda' { 'table rank'; break }
         'mcdm' { 'table rank'; break }
         'rank' { 'table rank'; break }
+        'table rank *' { 'table rank'; break }
+        'tables rank *' { 'table rank'; break }
+        'mcda *' { 'table rank'; break }
+        'mcdm *' { 'table rank'; break }
+        'rank *' { 'table rank'; break }
         'tabs open' { 'tabs open'; break }
         'tab open' { 'tabs open'; break }
         'open_tabs' { 'tabs open'; break }
@@ -909,27 +1693,55 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'tabs_open' { 'tabs open'; break }
         'tabsopen' { 'tabs open'; break }
         'tb' { 'tabs open'; break }
+        'tabs open *' { 'tabs open'; break }
+        'tab open *' { 'tabs open'; break }
+        'open_tabs *' { 'tabs open'; break }
+        'tabs-open *' { 'tabs open'; break }
+        'tabs_open *' { 'tabs open'; break }
+        'tabsopen *' { 'tabs open'; break }
+        'tb *' { 'tabs open'; break }
         'tabs shuffle' { 'tabs shuffle'; break }
         'tab shuffle' { 'tabs shuffle'; break }
         'tabs-shuffle' { 'tabs shuffle'; break }
         'tabs_shuffle' { 'tabs shuffle'; break }
         'tabsshuffle' { 'tabs shuffle'; break }
+        'tabs shuffle *' { 'tabs shuffle'; break }
+        'tab shuffle *' { 'tabs shuffle'; break }
+        'tabs-shuffle *' { 'tabs shuffle'; break }
+        'tabs_shuffle *' { 'tabs shuffle'; break }
+        'tabsshuffle *' { 'tabs shuffle'; break }
         'text border' { 'text border'; break }
         'texts border' { 'text border'; break }
         'border' { 'text border'; break }
+        'text border *' { 'text border'; break }
+        'texts border *' { 'text border'; break }
+        'border *' { 'text border'; break }
         'text clean' { 'text clean'; break }
         'texts clean' { 'text clean'; break }
         'clean' { 'text clean'; break }
+        'text clean *' { 'text clean'; break }
+        'texts clean *' { 'text clean'; break }
+        'clean *' { 'text clean'; break }
         'text combinations' { 'text combinations'; break }
         'texts combinations' { 'text combinations'; break }
         'combinations' { 'text combinations'; break }
         'combos' { 'text combinations'; break }
+        'text combinations *' { 'text combinations'; break }
+        'texts combinations *' { 'text combinations'; break }
+        'combinations *' { 'text combinations'; break }
+        'combos *' { 'text combinations'; break }
         'text convert' { 'text convert'; break }
         'texts convert' { 'text convert'; break }
+        'text convert *' { 'text convert'; break }
+        'texts convert *' { 'text convert'; break }
         'text dates' { 'text dates'; break }
         'texts dates' { 'text dates'; break }
         'date' { 'text dates'; break }
         'dates' { 'text dates'; break }
+        'text dates *' { 'text dates'; break }
+        'texts dates *' { 'text dates'; break }
+        'date *' { 'text dates'; break }
+        'dates *' { 'text dates'; break }
         'text expand' { 'text expand'; break }
         'texts expand' { 'text expand'; break }
         'text extract' { 'text extract'; break }
@@ -938,16 +1750,32 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'extract_text' { 'text extract'; break }
         'extracttext' { 'text extract'; break }
         'text_extract' { 'text extract'; break }
+        'text extract *' { 'text extract'; break }
+        'texts extract *' { 'text extract'; break }
+        'extract-text *' { 'text extract'; break }
+        'extract_text *' { 'text extract'; break }
+        'extracttext *' { 'text extract'; break }
+        'text_extract *' { 'text extract'; break }
         'text group' { 'text group'; break }
         'texts group' { 'text group'; break }
         'group-lines' { 'text group'; break }
         'group_lines' { 'text group'; break }
         'grouplines' { 'text group'; break }
+        'text group *' { 'text group'; break }
+        'texts group *' { 'text group'; break }
+        'group-lines *' { 'text group'; break }
+        'group_lines *' { 'text group'; break }
+        'grouplines *' { 'text group'; break }
         'text interleave' { 'text interleave'; break }
         'texts interleave' { 'text interleave'; break }
         'interleave-lines' { 'text interleave'; break }
         'interleave_lines' { 'text interleave'; break }
         'interleavelines' { 'text interleave'; break }
+        'text interleave *' { 'text interleave'; break }
+        'texts interleave *' { 'text interleave'; break }
+        'interleave-lines *' { 'text interleave'; break }
+        'interleave_lines *' { 'text interleave'; break }
+        'interleavelines *' { 'text interleave'; break }
         'text markdown' { 'text markdown'; break }
         'texts markdown' { 'text markdown'; break }
         'markdown' { 'text markdown'; break }
@@ -955,27 +1783,50 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'texts nouns' { 'text nouns'; break }
         'noun' { 'text nouns'; break }
         'nouns' { 'text nouns'; break }
+        'text nouns *' { 'text nouns'; break }
+        'texts nouns *' { 'text nouns'; break }
+        'noun *' { 'text nouns'; break }
+        'nouns *' { 'text nouns'; break }
         'text sort' { 'text sort'; break }
         'texts sort' { 'text sort'; break }
         'text times' { 'text times'; break }
         'texts times' { 'text times'; break }
         'time' { 'text times'; break }
         'times' { 'text times'; break }
+        'text times *' { 'text times'; break }
+        'texts times *' { 'text times'; break }
+        'time *' { 'text times'; break }
+        'times *' { 'text times'; break }
         'text timestamps' { 'text timestamps'; break }
         'texts timestamps' { 'text timestamps'; break }
         'datetime' { 'text timestamps'; break }
         'timestamp' { 'text timestamps'; break }
         'timestamps' { 'text timestamps'; break }
+        'text timestamps *' { 'text timestamps'; break }
+        'texts timestamps *' { 'text timestamps'; break }
+        'datetime *' { 'text timestamps'; break }
+        'timestamp *' { 'text timestamps'; break }
+        'timestamps *' { 'text timestamps'; break }
         'torrent allocate' { 'torrent allocate'; break }
         'torrents allocate' { 'torrent allocate'; break }
         'allocate-torrents' { 'torrent allocate'; break }
         'allocate_torrents' { 'torrent allocate'; break }
         'allocatetorrents' { 'torrent allocate'; break }
+        'torrent allocate *' { 'torrent allocate'; break }
+        'torrents allocate *' { 'torrent allocate'; break }
+        'allocate-torrents *' { 'torrent allocate'; break }
+        'allocate_torrents *' { 'torrent allocate'; break }
+        'allocatetorrents *' { 'torrent allocate'; break }
         'torrent audit' { 'torrent audit'; break }
         'torrents audit' { 'torrent audit'; break }
         'torrent-audit' { 'torrent audit'; break }
         'torrent_audit' { 'torrent audit'; break }
         'torrentaudit' { 'torrent audit'; break }
+        'torrent audit *' { 'torrent audit'; break }
+        'torrents audit *' { 'torrent audit'; break }
+        'torrent-audit *' { 'torrent audit'; break }
+        'torrent_audit *' { 'torrent audit'; break }
+        'torrentaudit *' { 'torrent audit'; break }
         'torrent dump' { 'torrent dump'; break }
         'torrents dump' { 'torrent dump'; break }
         'torrent-dump' { 'torrent dump'; break }
@@ -984,6 +1835,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'torrents-dump' { 'torrent dump'; break }
         'torrents_dump' { 'torrent dump'; break }
         'torrentsdump' { 'torrent dump'; break }
+        'torrent dump *' { 'torrent dump'; break }
+        'torrents dump *' { 'torrent dump'; break }
+        'torrent-dump *' { 'torrent dump'; break }
+        'torrent_dump *' { 'torrent dump'; break }
+        'torrentdump *' { 'torrent dump'; break }
+        'torrents-dump *' { 'torrent dump'; break }
+        'torrents_dump *' { 'torrent dump'; break }
+        'torrentsdump *' { 'torrent dump'; break }
         'torrent info' { 'torrent info'; break }
         'torrents info' { 'torrent info'; break }
         'torrent-info' { 'torrent info'; break }
@@ -992,11 +1851,24 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'torrents-info' { 'torrent info'; break }
         'torrents_info' { 'torrent info'; break }
         'torrentsinfo' { 'torrent info'; break }
+        'torrent info *' { 'torrent info'; break }
+        'torrents info *' { 'torrent info'; break }
+        'torrent-info *' { 'torrent info'; break }
+        'torrent_info *' { 'torrent info'; break }
+        'torrentinfo *' { 'torrent info'; break }
+        'torrents-info *' { 'torrent info'; break }
+        'torrents_info *' { 'torrent info'; break }
+        'torrentsinfo *' { 'torrent info'; break }
         'torrent match' { 'torrent match'; break }
         'torrents match' { 'torrent match'; break }
         'torrent-match' { 'torrent match'; break }
         'torrent_match' { 'torrent match'; break }
         'torrentmatch' { 'torrent match'; break }
+        'torrent match *' { 'torrent match'; break }
+        'torrents match *' { 'torrent match'; break }
+        'torrent-match *' { 'torrent match'; break }
+        'torrent_match *' { 'torrent match'; break }
+        'torrentmatch *' { 'torrent match'; break }
         'torrent remaining' { 'torrent remaining'; break }
         'torrents remaining' { 'torrent remaining'; break }
         'torrent-remaining' { 'torrent remaining'; break }
@@ -1005,6 +1877,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'torrents-remaining' { 'torrent remaining'; break }
         'torrents_remaining' { 'torrent remaining'; break }
         'torrentsremaining' { 'torrent remaining'; break }
+        'torrent remaining *' { 'torrent remaining'; break }
+        'torrents remaining *' { 'torrent remaining'; break }
+        'torrent-remaining *' { 'torrent remaining'; break }
+        'torrent_remaining *' { 'torrent remaining'; break }
+        'torrentremaining *' { 'torrent remaining'; break }
+        'torrents-remaining *' { 'torrent remaining'; break }
+        'torrents_remaining *' { 'torrent remaining'; break }
+        'torrentsremaining *' { 'torrent remaining'; break }
         'torrent start' { 'torrent start'; break }
         'torrents start' { 'torrent start'; break }
         'torrent-start' { 'torrent start'; break }
@@ -1013,16 +1893,32 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'torrents_start' { 'torrent start'; break }
         'torrentsstart' { 'torrent start'; break }
         'torrentstart' { 'torrent start'; break }
+        'torrent start *' { 'torrent start'; break }
+        'torrents start *' { 'torrent start'; break }
+        'torrent-start *' { 'torrent start'; break }
+        'torrent_start *' { 'torrent start'; break }
+        'torrents-start *' { 'torrent start'; break }
+        'torrents_start *' { 'torrent start'; break }
+        'torrentsstart *' { 'torrent start'; break }
+        'torrentstart *' { 'torrent start'; break }
         'video concat' { 'video concat'; break }
         'videos concat' { 'video concat'; break }
         'video-concat' { 'video concat'; break }
         'video_concat' { 'video concat'; break }
         'videoconcat' { 'video concat'; break }
+        'video concat *' { 'video concat'; break }
+        'videos concat *' { 'video concat'; break }
+        'video-concat *' { 'video concat'; break }
+        'video_concat *' { 'video concat'; break }
+        'videoconcat *' { 'video concat'; break }
         'video create' { 'video create'; break }
         'videos create' { 'video create'; break }
         'video detect' { 'video detect'; break }
         'videos detect' { 'video detect'; break }
         'detect' { 'video detect'; break }
+        'video detect *' { 'video detect'; break }
+        'videos detect *' { 'video detect'; break }
+        'detect *' { 'video detect'; break }
         'video extract' { 'video extract'; break }
         'videos extract' { 'video extract'; break }
         'archive' { 'archive'; break }
@@ -1034,6 +1930,13 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'search-captions' { 'captions'; break }
         'search_captions' { 'captions'; break }
         'searchcaptions' { 'captions'; break }
+        'captions *' { 'captions'; break }
+        'caption *' { 'captions'; break }
+        'sc *' { 'captions'; break }
+        'search *' { 'captions'; break }
+        'search-captions *' { 'captions'; break }
+        'search_captions *' { 'captions'; break }
+        'searchcaptions *' { 'captions'; break }
         'completions' { 'completions'; break }
         'completion' { 'completions'; break }
         'database' { 'database'; break }
@@ -1046,6 +1949,9 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'download' { 'download'; break }
         'downloads' { 'download'; break }
         'dl' { 'download'; break }
+        'download *' { 'download'; break }
+        'downloads *' { 'download'; break }
+        'dl *' { 'download'; break }
         'file' { 'file'; break }
         'files' { 'file'; break }
         'filesystem' { 'filesystem'; break }
@@ -1115,14 +2021,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             switch -Exact ($prev) {
                 '--webcache-source' { New-Completion @('ia', 'cc'); return }
             }
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--category', '-c', '--max-pages', '--fixed-pages', '--backfill-pages', '--backfill', '--page-step', '--step', '--page-start', '--start-page', '--start', '--page-key', '--page-replace', '--stop-pages-no-match', '--stop-no-match', '--stop-pages-no-new', '--stop-no-new', '--stop-new', '--stop-known', '--stop-link', '--stop-text', '--confirm-ready', '--confirm-start', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--recursive', '--mirror', '--crawl', '-R', '--webcache', '--wayback', '--webcache-source', '--webcache-limit', '--webcache-from', '--webcache-to', '--webcache-filter', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--no-sanitize', '--url-encode', '--no-extract', '--skip-extract', '--insert-only', '-n', '--no-extract-playlists', '--skip-extract-playlists', '--insert-only-playlists', '--extra', '--fetch-title', '--title', '--force', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--category', '-c', '--max-pages', '--fixed-pages', '--backfill-pages', '--backfill', '--page-step', '--step', '--page-start', '--start-page', '--start', '--page-key', '--page-replace', '--stop-pages-no-match', '--stop-no-match', '--stop-pages-no-new', '--stop-no-new', '--stop-new', '--stop-known', '--stop-link', '--stop-text', '--confirm-ready', '--confirm-start', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--recursive', '--mirror', '--crawl', '-R', '--webcache', '--wayback', '--webcache-source', '--webcache-limit', '--webcache-from', '--webcache-to', '--webcache-filter', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--no-sanitize', '--url-encode', '--no-extract', '--skip-extract', '--insert-only', '-n', '--no-extract-playlists', '--skip-extract-playlists', '--insert-only-playlists', '--extra', '--fetch-title', '--title', '--force', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'database add open-directory' {
             switch -Exact ($prev) {
                 '--media-type' { New-Completion @('auto', 'video', 'audio', 'image', 'text', 'filesystem'); return }
             }
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--auto', '--audio', '--filesystem', '--fs', '--video', '--text', '--image', '--images', '--media-type', '--scan-all-files', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--no-sanitize', '--url-encode', '--no-extract', '--skip-extract', '--insert-only', '-n', '--no-extract-playlists', '--skip-extract-playlists', '--insert-only-playlists', '--extra', '--media', '--no-html', '--force', '-f', '--hash', '--sizes', '--size', '-S', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--auto', '--audio', '--filesystem', '--fs', '--video', '--text', '--image', '--images', '--media-type', '--scan-all-files', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--no-sanitize', '--url-encode', '--no-extract', '--skip-extract', '--insert-only', '-n', '--no-extract-playlists', '--skip-extract-playlists', '--insert-only-playlists', '--extra', '--media', '--no-html', '--force', '-f', '--hash', '--sizes', '--size', '-S', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'database add reddit' {
@@ -1134,7 +2040,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'database add site' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--local-html', '--extract-html-table', '--extract-html', '--extract-xml', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--local-html', '--extract-html-table', '--extract-html', '--extract-xml', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'database add substack' {
@@ -1262,14 +2168,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             switch -Exact ($prev) {
                 '--webcache-source' { New-Completion @('ia', 'cc'); return }
             }
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--category', '-c', '--max-pages', '--fixed-pages', '--backfill-pages', '--backfill', '--page-step', '--step', '--page-start', '--start-page', '--start', '--page-key', '--page-replace', '--stop-pages-no-match', '--stop-no-match', '--stop-pages-no-new', '--stop-no-new', '--stop-new', '--stop-known', '--stop-link', '--stop-text', '--confirm-ready', '--confirm-start', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--recursive', '--mirror', '--crawl', '-R', '--webcache', '--wayback', '--webcache-source', '--webcache-limit', '--webcache-from', '--webcache-to', '--webcache-filter', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--no-sanitize', '--url-encode', '--no-extract', '--skip-extract', '--insert-only', '-n', '--no-extract-playlists', '--skip-extract-playlists', '--insert-only-playlists', '--extra', '--fetch-title', '--title', '--force', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--category', '-c', '--max-pages', '--fixed-pages', '--backfill-pages', '--backfill', '--page-step', '--step', '--page-start', '--start-page', '--start', '--page-key', '--page-replace', '--stop-pages-no-match', '--stop-no-match', '--stop-pages-no-new', '--stop-no-new', '--stop-new', '--stop-known', '--stop-link', '--stop-text', '--confirm-ready', '--confirm-start', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--recursive', '--mirror', '--crawl', '-R', '--webcache', '--wayback', '--webcache-source', '--webcache-limit', '--webcache-from', '--webcache-to', '--webcache-filter', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--no-sanitize', '--url-encode', '--no-extract', '--skip-extract', '--insert-only', '-n', '--no-extract-playlists', '--skip-extract-playlists', '--insert-only-playlists', '--extra', '--fetch-title', '--title', '--force', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
             New-FileCompletion
         }
         'database update open-directory' {
             switch -Exact ($prev) {
                 '--media-type' { New-Completion @('auto', 'video', 'audio', 'image', 'text', 'filesystem'); return }
             }
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--auto', '--audio', '--filesystem', '--fs', '--video', '--text', '--image', '--images', '--media-type', '--scan-all-files', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--no-sanitize', '--url-encode', '--no-extract', '--skip-extract', '--insert-only', '-n', '--no-extract-playlists', '--skip-extract-playlists', '--insert-only-playlists', '--extra', '--media', '--no-html', '--force', '-f', '--hash', '--sizes', '--size', '-S', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--auto', '--audio', '--filesystem', '--fs', '--video', '--text', '--image', '--images', '--media-type', '--scan-all-files', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--no-sanitize', '--url-encode', '--no-extract', '--skip-extract', '--insert-only', '-n', '--no-extract-playlists', '--skip-extract-playlists', '--insert-only-playlists', '--extra', '--media', '--no-html', '--force', '-f', '--hash', '--sizes', '--size', '-S', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
             New-FileCompletion
         }
         'database update reddit' {
@@ -1422,7 +2328,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'text markdown links' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--local-html', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--local-html', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'text sort cluster' {
@@ -1532,7 +2438,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
                 '--folder-over-file' { New-Completion @('skip', 'rename-dest', 'delete-src', 'delete-dest', 'merge'); return }
                 '--media-type' { New-Completion @('auto', 'video', 'audio', 'image', 'text', 'filesystem'); return }
             }
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--no-sanitize', '--url-encode', '--extra', '--extractor-config', '--download-archive', '--extract-audio-ext', '--ignore-errors', '--ignoreerrors', '-i', '--safe', '--direct', '--retry-delay', '--download-retries', '--max-download-retries', '--download-attempts', '--max-download-attempts', '--http-download-retries', '--download-chunk-size', '--ignore-size', '--force', '--prefix', '--auto', '--video', '--audio', '--image', '--images', '--text', '--filesystem', '--fs', '--media-type', '--subs', '--auto-subs', '--autosubs', '--subtitle-languages', '--subtitle-language', '--sl', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--same-domain', '--live', '--small', '--photos', '--drawings', '--gifs', '--process', '--file-over-file', '--file-over-folder', '--folder-over-file', '--destination-file-symlinks', '--destination-folder-symlinks', '--skip-open', '--clean-path', '--no-clean-path', '--delete-unplayable', '--delete-no-video', '--delete-no-audio', '--delete-larger', '--no-delete-larger', '--delete-original', '--no-delete-original', '--max-video-height', '--max-height', '--max-video-width', '--max-width', '--max-width-buffer', '--max-height-buffer', '--always-split', '--force-split', '--split-longer-than', '--min-split-segment', '--keyframes', '--video-only', '--audio-only', '--no-preserve-video', '--max-image-height', '--max-image-width', '--preset', '--crf', '--check-corrupt', '--check-corruption', '--chunk-size', '--gap', '--delete-corrupt', '--delete-corruption', '--full-scan-if-corrupt', '--full-scan-if-corruption', '--full-scan', '--audio-scan', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--no-sanitize', '--url-encode', '--extra', '--extractor-config', '--download-archive', '--extract-audio-ext', '--ignore-errors', '--ignoreerrors', '-i', '--safe', '--direct', '--retry-delay', '--download-retries', '--max-download-retries', '--download-attempts', '--max-download-attempts', '--http-download-retries', '--download-chunk-size', '--ignore-size', '--force', '--prefix', '--auto', '--video', '--audio', '--image', '--images', '--text', '--filesystem', '--fs', '--media-type', '--subs', '--auto-subs', '--autosubs', '--subtitle-languages', '--subtitle-language', '--sl', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--same-domain', '--live', '--small', '--photos', '--drawings', '--gifs', '--process', '--file-over-file', '--file-over-folder', '--folder-over-file', '--destination-file-symlinks', '--destination-folder-symlinks', '--skip-open', '--clean-path', '--no-clean-path', '--delete-unplayable', '--delete-no-video', '--delete-no-audio', '--delete-larger', '--no-delete-larger', '--delete-original', '--no-delete-original', '--max-video-height', '--max-height', '--max-video-width', '--max-width', '--max-width-buffer', '--max-height-buffer', '--always-split', '--force-split', '--split-longer-than', '--min-split-segment', '--keyframes', '--video-only', '--audio-only', '--no-preserve-video', '--max-image-height', '--max-image-width', '--preset', '--crf', '--check-corrupt', '--check-corruption', '--chunk-size', '--gap', '--delete-corrupt', '--delete-corruption', '--full-scan-if-corrupt', '--full-scan-if-corruption', '--full-scan', '--audio-scan', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
             New-Completion @('block', 'status', 'download-database', 'download_database', 'downloaddatabase')
         }
         'database enrich' {
@@ -1708,14 +2614,14 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
                 '--media-type' { New-Completion @('auto', 'video', 'audio', 'image', 'text', 'filesystem'); return }
                 '--webcache-source' { New-Completion @('ia', 'cc'); return }
             }
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--no-sanitize', '--url-encode', '--extra', '--extractor-config', '--download-archive', '--extract-audio-ext', '--ignore-errors', '--ignoreerrors', '-i', '--safe', '--direct', '--retry-delay', '--download-retries', '--max-download-retries', '--download-attempts', '--max-download-attempts', '--http-download-retries', '--download-chunk-size', '--ignore-size', '--force', '--prefix', '--auto', '--video', '--audio', '--image', '--images', '--text', '--filesystem', '--fs', '--media-type', '--subs', '--auto-subs', '--autosubs', '--subtitle-languages', '--subtitle-language', '--sl', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--recursive', '--mirror', '--crawl', '-R', '--webcache', '--wayback', '--webcache-source', '--webcache-limit', '--webcache-from', '--webcache-to', '--webcache-filter', '--same-domain', '--live', '--small', '--photos', '--drawings', '--gifs', '--process', '--file-over-file', '--file-over-folder', '--folder-over-file', '--destination-file-symlinks', '--destination-folder-symlinks', '--skip-open', '--clean-path', '--no-clean-path', '--delete-unplayable', '--delete-no-video', '--delete-no-audio', '--delete-larger', '--no-delete-larger', '--delete-original', '--no-delete-original', '--max-video-height', '--max-height', '--max-video-width', '--max-width', '--max-width-buffer', '--max-height-buffer', '--always-split', '--force-split', '--split-longer-than', '--min-split-segment', '--keyframes', '--video-only', '--audio-only', '--no-preserve-video', '--max-image-height', '--max-image-width', '--preset', '--crf', '--check-corrupt', '--check-corruption', '--chunk-size', '--gap', '--delete-corrupt', '--delete-corruption', '--full-scan-if-corrupt', '--full-scan-if-corruption', '--full-scan', '--audio-scan', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--no-sanitize', '--url-encode', '--extra', '--extractor-config', '--download-archive', '--extract-audio-ext', '--ignore-errors', '--ignoreerrors', '-i', '--safe', '--direct', '--retry-delay', '--download-retries', '--max-download-retries', '--download-attempts', '--max-download-attempts', '--http-download-retries', '--download-chunk-size', '--ignore-size', '--force', '--prefix', '--auto', '--video', '--audio', '--image', '--images', '--text', '--filesystem', '--fs', '--media-type', '--subs', '--auto-subs', '--autosubs', '--subtitle-languages', '--subtitle-language', '--sl', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--recursive', '--mirror', '--crawl', '-R', '--webcache', '--wayback', '--webcache-source', '--webcache-limit', '--webcache-from', '--webcache-to', '--webcache-filter', '--same-domain', '--live', '--small', '--photos', '--drawings', '--gifs', '--process', '--file-over-file', '--file-over-folder', '--folder-over-file', '--destination-file-symlinks', '--destination-folder-symlinks', '--skip-open', '--clean-path', '--no-clean-path', '--delete-unplayable', '--delete-no-video', '--delete-no-audio', '--delete-larger', '--no-delete-larger', '--delete-original', '--no-delete-original', '--max-video-height', '--max-height', '--max-video-width', '--max-width', '--max-width-buffer', '--max-height-buffer', '--always-split', '--force-split', '--split-longer-than', '--min-split-segment', '--keyframes', '--video-only', '--audio-only', '--no-preserve-video', '--max-image-height', '--max-image-width', '--preset', '--crf', '--check-corrupt', '--check-corruption', '--chunk-size', '--gap', '--delete-corrupt', '--delete-corruption', '--full-scan-if-corrupt', '--full-scan-if-corruption', '--full-scan', '--audio-scan', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'links extract' {
             switch -Exact ($prev) {
                 '--webcache-source' { New-Completion @('ia', 'cc'); return }
             }
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--no-sanitize', '--url-encode', '--extra', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--recursive', '--mirror', '--crawl', '-R', '--webcache', '--wayback', '--webcache-source', '--webcache-limit', '--webcache-from', '--webcache-to', '--webcache-filter', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--no-sanitize', '--url-encode', '--extra', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--recursive', '--mirror', '--crawl', '-R', '--webcache', '--wayback', '--webcache-source', '--webcache-limit', '--webcache-from', '--webcache-to', '--webcache-filter', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'links open' {
@@ -1929,7 +2835,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-Completion @('links')
         }
         'text extract' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--local-html', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--filter-links', '--download', '--save', '--write', '--selectors', '--select', '--separator', '--sep', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--local-html', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--filter-links', '--download', '--save', '--write', '--selectors', '--select', '--separator', '--sep', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'text group' {
@@ -2044,7 +2950,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
                 '--folder-over-file' { New-Completion @('skip', 'rename-dest', 'delete-src', 'delete-dest', 'merge'); return }
                 '--media-type' { New-Completion @('auto', 'video', 'audio', 'image', 'text', 'filesystem'); return }
             }
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--no-sanitize', '--url-encode', '--extra', '--extractor-config', '--download-archive', '--extract-audio-ext', '--ignore-errors', '--ignoreerrors', '-i', '--safe', '--direct', '--retry-delay', '--download-retries', '--max-download-retries', '--download-attempts', '--max-download-attempts', '--http-download-retries', '--download-chunk-size', '--ignore-size', '--force', '--prefix', '--auto', '--video', '--audio', '--image', '--images', '--text', '--filesystem', '--fs', '--media-type', '--subs', '--auto-subs', '--autosubs', '--subtitle-languages', '--subtitle-language', '--sl', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--same-domain', '--live', '--small', '--photos', '--drawings', '--gifs', '--process', '--file-over-file', '--file-over-folder', '--folder-over-file', '--destination-file-symlinks', '--destination-folder-symlinks', '--skip-open', '--clean-path', '--no-clean-path', '--delete-unplayable', '--delete-no-video', '--delete-no-audio', '--delete-larger', '--no-delete-larger', '--delete-original', '--no-delete-original', '--max-video-height', '--max-height', '--max-video-width', '--max-width', '--max-width-buffer', '--max-height-buffer', '--always-split', '--force-split', '--split-longer-than', '--min-split-segment', '--keyframes', '--video-only', '--audio-only', '--no-preserve-video', '--max-image-height', '--max-image-width', '--preset', '--crf', '--check-corrupt', '--check-corruption', '--chunk-size', '--gap', '--delete-corrupt', '--delete-corruption', '--full-scan-if-corrupt', '--full-scan-if-corruption', '--full-scan', '--audio-scan', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--no-sanitize', '--url-encode', '--extra', '--extractor-config', '--download-archive', '--extract-audio-ext', '--ignore-errors', '--ignoreerrors', '-i', '--safe', '--direct', '--retry-delay', '--download-retries', '--max-download-retries', '--download-attempts', '--max-download-attempts', '--http-download-retries', '--download-chunk-size', '--ignore-size', '--force', '--prefix', '--auto', '--video', '--audio', '--image', '--images', '--text', '--filesystem', '--fs', '--media-type', '--subs', '--auto-subs', '--autosubs', '--subtitle-languages', '--subtitle-language', '--sl', '--cookies-from-browser', '--cookies', '--allow-insecure', '--allow-untrusted', '--disable-tls', '--http-retries', '--http-max-retries', '--retries', '--http-max-redirects', '--max-redirects', '--redirects', '--sleep-requests', '--sleep-interval', '--min-sleep-interval', '--max-sleep-interval', '--selenium', '--js', '--firefox', '--chrome', '--scroll', '--manual', '--headless', '--host-display', '--auto-pager', '--autopager', '--poke', '--user-data-dir', '--path-include', '--include-path', '--text-include', '--include-text', '--after-include', '--include-after', '--before-include', '--include-before', '--path-exclude', '--exclude-path', '--text-exclude', '--exclude-text', '--after-exclude', '--exclude-after', '--before-exclude', '--exclude-before', '--strict-include', '--strict-exclude', '--case-sensitive', '--url-encode-filters', '--encode-filters', '--url-renames', '--url-replaces', '--local-html', '--href', '--url', '--src', '--data-src', '--srcset', '--data-srcset', '--same-domain', '--live', '--small', '--photos', '--drawings', '--gifs', '--process', '--file-over-file', '--file-over-folder', '--folder-over-file', '--destination-file-symlinks', '--destination-folder-symlinks', '--skip-open', '--clean-path', '--no-clean-path', '--delete-unplayable', '--delete-no-video', '--delete-no-audio', '--delete-larger', '--no-delete-larger', '--delete-original', '--no-delete-original', '--max-video-height', '--max-height', '--max-video-width', '--max-width', '--max-width-buffer', '--max-height-buffer', '--always-split', '--force-split', '--split-longer-than', '--min-split-segment', '--keyframes', '--video-only', '--audio-only', '--no-preserve-video', '--max-image-height', '--max-image-width', '--preset', '--crf', '--check-corrupt', '--check-corruption', '--chunk-size', '--gap', '--delete-corrupt', '--delete-corruption', '--full-scan-if-corrupt', '--full-scan-if-corruption', '--full-scan', '--audio-scan', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'file' {

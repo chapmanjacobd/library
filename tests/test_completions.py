@@ -55,6 +55,19 @@ def test_completion_commands_include_positional_choices():
     assert command.positional_choices == completions.available_shells()
 
 
+@pytest.mark.parametrize("shell", completions.available_shells())
+def test_completion_scripts_match_leaf_commands_after_positional_arguments(shell):
+    script = completions.generate(shell)
+
+    if shell in {"bash", "zsh"}:
+        assert "'cp '*" in script
+    elif shell == "fish":
+        assert "string match -q -- \\'cp *\\'" in script
+    else:
+        assert "switch -Wildcard ($path)" in script
+        assert "'cp *'" in script
+
+
 @pytest.mark.parametrize(
     "path",
     [

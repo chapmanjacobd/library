@@ -18,7 +18,7 @@ _lb_complete() {
     path="${path% }"
 
     case "$path" in
-        'database add computers'|'db add computers'|'databases add computers'|computer-add|computer_add|computeradd|computers-add|computers_add|computersadd|pc-add|pc_add|pcadd|ssh-add|ssh_add|sshadd)
+        'database add computers'|'db add computers'|'databases add computers'|computer-add|computer_add|computeradd|computers-add|computers_add|computersadd|pc-add|pc_add|pcadd|ssh-add|ssh_add|sshadd|'database add computers '*|'db add computers '*|'databases add computers '*|'computer-add '*|'computer_add '*|'computeradd '*|'computers-add '*|'computers_add '*|'computersadd '*|'pc-add '*|'pc_add '*|'pcadd '*|'ssh-add '*|'ssh_add '*|'sshadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --ignore-mounts' -- "$cur"))
                 return 0
@@ -27,7 +27,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add filesystem'|'database add fs'|'db add filesystem'|'db add fs'|'databases add filesystem'|'databases add fs'|extract|filesystem-add|filesystem_add|filesystemadd|fs-add|fs_add|fsadd)
+        'database add filesystem'|'database add fs'|'db add filesystem'|'db add fs'|'databases add filesystem'|'databases add fs'|extract|filesystem-add|filesystem_add|filesystemadd|fs-add|fs_add|fsadd|'database add filesystem '*|'database add fs '*|'db add filesystem '*|'db add fs '*|'databases add filesystem '*|'databases add fs '*|'extract '*|'filesystem-add '*|'filesystem_add '*|'filesystemadd '*|'fs-add '*|'fs_add '*|'fsadd '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -58,7 +58,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add gallery'|'db add gallery'|'databases add gallery'|ga|gallery-add|gallery_add|galleryadd|gdl-add|gdl_add|gdladd)
+        'database add gallery'|'db add gallery'|'databases add gallery'|ga|gallery-add|gallery_add|galleryadd|gdl-add|gdl_add|gdladd|'database add gallery '*|'db add gallery '*|'databases add gallery '*|'ga '*|'gallery-add '*|'gallery_add '*|'galleryadd '*|'gdl-add '*|'gdl_add '*|'gdladd '*)
             case "$prev" in
                 --media-type)
                     COMPREPLY=($(compgen -W image -- "$cur"))
@@ -73,7 +73,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add getty'|'db add getty'|'databases add getty'|getty-add|getty_add|gettyadd)
+        'database add getty'|'db add getty'|'databases add getty'|getty-add|getty_add|gettyadd|'database add getty '*|'db add getty '*|'databases add getty '*|'getty-add '*|'getty_add '*|'gettyadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -82,7 +82,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add hackernews'|'db add hackernews'|'databases add hackernews'|hacker-news-add|hacker_news_add|hackernewsadd|hn-add|hn_add|hnadd)
+        'database add hackernews'|'db add hackernews'|'databases add hackernews'|hacker-news-add|hacker_news_add|hackernewsadd|hn-add|hn_add|hnadd|'database add hackernews '*|'db add hackernews '*|'databases add hackernews '*|'hacker-news-add '*|'hacker_news_add '*|'hackernewsadd '*|'hn-add '*|'hn_add '*|'hnadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --oldest --max-id --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -91,7 +91,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add links'|'db add links'|'databases add links'|links-add|links-db|links_add|links_db|linksadd|linksdb)
+        'database add links'|'db add links'|'databases add links'|links-add|links-db|links_add|links_db|linksadd|linksdb|'database add links '*|'db add links '*|'databases add links '*|'links-add '*|'links-db '*|'links_add '*|'links_db '*|'linksadd '*|'linksdb '*)
             case "$prev" in
                 --webcache-source)
                     COMPREPLY=($(compgen -W 'ia cc' -- "$cur"))
@@ -99,14 +99,14 @@ _lb_complete() {
                     ;;
             esac
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --category -c --max-pages --fixed-pages --backfill-pages --backfill --page-step --step --page-start --start-page --start --page-key --page-replace --stop-pages-no-match --stop-no-match --stop-pages-no-new --stop-no-new --stop-new --stop-known --stop-link --stop-text --confirm-ready --confirm-start --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --recursive --mirror --crawl -R --webcache --wayback --webcache-source --webcache-limit --webcache-from --webcache-to --webcache-filter --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --fetch-title --title --force --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --category -c --max-pages --fixed-pages --backfill-pages --backfill --page-step --step --page-start --start-page --start --page-key --page-replace --stop-pages-no-match --stop-no-match --stop-pages-no-new --stop-no-new --stop-new --stop-known --stop-link --stop-text --confirm-ready --confirm-start --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --recursive --mirror --crawl -R --webcache --wayback --webcache-source --webcache-limit --webcache-from --webcache-to --webcache-filter --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --fetch-title --title --force --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'database add open-directory'|'database add web'|'db add open-directory'|'db add web'|'databases add open-directory'|'databases add web'|web-add|web-dir-add|web_add|web_dir_add|webadd|webdiradd)
+        'database add open-directory'|'database add web'|'db add open-directory'|'db add web'|'databases add open-directory'|'databases add web'|web-add|web-dir-add|web_add|web_dir_add|webadd|webdiradd|'database add open-directory '*|'database add web '*|'db add open-directory '*|'db add web '*|'databases add open-directory '*|'databases add web '*|'web-add '*|'web-dir-add '*|'web_add '*|'web_dir_add '*|'webadd '*|'webdiradd '*)
             case "$prev" in
                 --media-type)
                     COMPREPLY=($(compgen -W 'auto video audio image text filesystem' -- "$cur"))
@@ -114,14 +114,14 @@ _lb_complete() {
                     ;;
             esac
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --auto --audio --filesystem --fs --video --text --image --images --media-type --scan-all-files --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --media --no-html --force -f --hash --sizes --size -S --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --auto --audio --filesystem --fs --video --text --image --images --media-type --scan-all-files --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --media --no-html --force -f --hash --sizes --size -S --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'database add reddit'|'db add reddit'|'databases add reddit'|ra|reddit-add|reddit_add|redditadd)
+        'database add reddit'|'db add reddit'|'databases add reddit'|ra|reddit-add|reddit_add|redditadd|'database add reddit '*|'db add reddit '*|'databases add reddit '*|'ra '*|'reddit-add '*|'reddit_add '*|'redditadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --lookback --praw-site --subreddits --redditors --force -f --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -130,7 +130,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add row'|'db add row'|'databases add row'|add_row|row-add|row_add|rowadd)
+        'database add row'|'db add row'|'databases add row'|add_row|row-add|row_add|rowadd|'database add row '*|'db add row '*|'databases add row '*|'add_row '*|'row-add '*|'row_add '*|'rowadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --table-name --table -t --verbose -v --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -139,16 +139,16 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add site'|'db add site'|'databases add site'|sa|site-add|site-sql|site_add|site_sql|siteadd|sitesql|sql-site|sql_site|sqlsite)
+        'database add site'|'db add site'|'databases add site'|sa|site-add|site-sql|site_add|site_sql|siteadd|sitesql|sql-site|sql_site|sqlsite|'database add site '*|'db add site '*|'databases add site '*|'sa '*|'site-add '*|'site-sql '*|'site_add '*|'site_sql '*|'siteadd '*|'sitesql '*|'sql-site '*|'sql_site '*|'sqlsite '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --local-html --extract-html-table --extract-html --extract-xml --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --local-html --extract-html-table --extract-html --extract-xml --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'database add substack'|'db add substack'|'databases add substack'|substack)
+        'database add substack'|'db add substack'|'databases add substack'|substack|'database add substack '*|'db add substack '*|'databases add substack '*|'substack '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -157,7 +157,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add tables'|'db add tables'|'databases add tables'|table-add|table_add|tableadd|tables-add|tables_add|tablesadd)
+        'database add tables'|'db add tables'|'databases add tables'|table-add|table_add|tableadd|tables-add|tables_add|tablesadd|'database add tables '*|'db add tables '*|'databases add tables '*|'table-add '*|'table_add '*|'tableadd '*|'tables-add '*|'tables_add '*|'tablesadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --mimetype --filetype --file-type --type --encoding --table-name --table -t --table-index --table-rename --rename-table --as-table-name --skip-headers --ignore-headers --start-row --skiprows --end-row --nrows --limit -L --join-tables --no-join-tables --concat --no-concat --transpose --repl -r --sort -u --primary-keys --pk --business-keys --bk --upsert --ignore --only-new-rows --only-target-columns --skip-columns --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -166,7 +166,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add tabs'|'db add tabs'|'databases add tabs'|tabs-add|tabs_add|tabsadd)
+        'database add tabs'|'db add tabs'|'databases add tabs'|tabs-add|tabs_add|tabsadd|'database add tabs '*|'db add tabs '*|'databases add tabs '*|'tabs-add '*|'tabs_add '*|'tabsadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --frequency --freqency -f --category -c --allow-immediate --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -175,7 +175,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add tildes'|'db add tildes'|'databases add tildes'|tildes)
+        'database add tildes'|'db add tildes'|'databases add tildes'|tildes|'database add tildes '*|'db add tildes '*|'databases add tildes '*|'tildes '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -184,7 +184,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add torrents'|'db add torrents'|'databases add torrents'|torrent-add|torrent_add|torrentadd|torrents-add|torrents_add|torrentsadd)
+        'database add torrents'|'db add torrents'|'databases add torrents'|torrent-add|torrent_add|torrentadd|torrents-add|torrents_add|torrentsadd|'database add torrents '*|'db add torrents '*|'databases add torrents '*|'torrent-add '*|'torrent_add '*|'torrentadd '*|'torrents-add '*|'torrents_add '*|'torrentsadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --force --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -193,7 +193,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database add video'|'db add video'|'databases add video'|da|dladd|ta|tube-add|tube_add|tubeadd)
+        'database add video'|'db add video'|'databases add video'|da|dladd|ta|tube-add|tube_add|tubeadd|'database add video '*|'db add video '*|'databases add video '*|'da '*|'dladd '*|'ta '*|'tube-add '*|'tube_add '*|'tubeadd '*)
             case "$prev" in
                 --media-type)
                     COMPREPLY=($(compgen -W 'audio video' -- "$cur"))
@@ -208,7 +208,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database copy play-counts'|'db copy play-counts'|'databases copy play-counts'|copy-play-counts|copy_play_counts|copyplaycounts)
+        'database copy play-counts'|'db copy play-counts'|'databases copy play-counts'|copy-play-counts|copy_play_counts|copyplaycounts|'database copy play-counts '*|'db copy play-counts '*|'databases copy play-counts '*|'copy-play-counts '*|'copy_play_counts '*|'copyplaycounts '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --source-prefix --target-prefix --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -217,7 +217,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database dedupe media'|'db dedupe media'|'databases dedupe media'|dedupe-media|dedupe_media|dedupemedia)
+        'database dedupe media'|'db dedupe media'|'databases dedupe media'|dedupe-media|dedupe_media|dedupemedia|'database dedupe media '*|'db dedupe media '*|'databases dedupe media '*|'dedupe-media '*|'dedupe_media '*|'dedupemedia '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --audio --filesystem --fs --hash --image --extractor-id --id --title --same-duration --dedupe-cmd --force -f --compare-dirs --basename --dirname --min-similarity-ratio --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -226,7 +226,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database download block'|'db download block'|'databases download block'|block)
+        'database download block'|'db download block'|'databases download block'|block|'database download block '*|'db download block '*|'databases download block '*|'block '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --cluster-sort --cluster -C -cs --clusters --n-clusters --wordllama --tfidf --print-groups --groups -g --move-groups --regex-sort -rs --regexs -re --word-sorts -ws -wu --line-sorts -ls -lu --compat --preprocess --no-preprocess --match-column -c --min-tried --force -f --offline --no-tube --ignore-errors --ignoreerrors -i --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -235,7 +235,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database download status'|'db download status'|'databases download status'|dl-status|dl_status|dlstatus|download-status|download_status|downloadstatus|ds)
+        'database download status'|'db download status'|'databases download status'|dl-status|dl_status|dlstatus|download-status|download_status|downloadstatus|ds|'database download status '*|'db download status '*|'databases download status '*|'dl-status '*|'dl_status '*|'dlstatus '*|'download-status '*|'download_status '*|'downloadstatus '*|'ds '*)
             case "$prev" in
                 --media-type)
                     COMPREPLY=($(compgen -W 'auto video audio image text filesystem' -- "$cur"))
@@ -250,7 +250,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database enrich imdb'|'db enrich imdb'|'databases enrich imdb'|enrich-imdb|enrich_imdb|enrichimdb|imdb-enrich|imdb_enrich|imdbenrich)
+        'database enrich imdb'|'db enrich imdb'|'databases enrich imdb'|enrich-imdb|enrich_imdb|enrichimdb|imdb-enrich|imdb_enrich|imdbenrich|'database enrich imdb '*|'db enrich imdb '*|'databases enrich imdb '*|'enrich-imdb '*|'enrich_imdb '*|'enrichimdb '*|'imdb-enrich '*|'imdb_enrich '*|'imdbenrich '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --db --table --force -f --refresh --rebuild-index --max-age --dry-run --verbose -v' -- "$cur"))
                 return 0
@@ -259,7 +259,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database enrich reddit-selftext'|'db enrich reddit-selftext'|'databases enrich reddit-selftext'|reddit-selftext|reddit_selftext|redditselftext)
+        'database enrich reddit-selftext'|'db enrich reddit-selftext'|'databases enrich reddit-selftext'|reddit-selftext|reddit_selftext|redditselftext|'database enrich reddit-selftext '*|'db enrich reddit-selftext '*|'databases enrich reddit-selftext '*|'reddit-selftext '*|'reddit_selftext '*|'redditselftext '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -268,7 +268,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database export html'|'db export html'|'databases export html'|export-text|export_text|exporttext)
+        'database export html'|'db export html'|'databases export html'|export-text|export_text|exporttext|'database export html '*|'db export html '*|'databases export html '*|'export-text '*|'export_text '*|'exporttext '*)
             case "$prev" in
                 --format)
                     COMPREPLY=($(compgen -W html -- "$cur"))
@@ -283,7 +283,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database history add'|'db history add'|'databases history add'|add-history|add_history|addhistory|history-add|history_add|historyadd)
+        'database history add'|'db history add'|'databases history add'|add-history|add_history|addhistory|history-add|history_add|historyadd|'database history add '*|'db history add '*|'databases history add '*|'add-history '*|'add_history '*|'addhistory '*|'history-add '*|'history_add '*|'historyadd '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -292,7 +292,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database import mpv-watchlater'|'db import mpv-watchlater'|'databases import mpv-watchlater'|mpv-watchlater|mpv_watchlater|mpvwatchlater)
+        'database import mpv-watchlater'|'db import mpv-watchlater'|'databases import mpv-watchlater'|mpv-watchlater|mpv_watchlater|mpvwatchlater|'database import mpv-watchlater '*|'db import mpv-watchlater '*|'databases import mpv-watchlater '*|'mpv-watchlater '*|'mpv_watchlater '*|'mpvwatchlater '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --watch-later-directory --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -301,7 +301,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database import nicotine'|'db import nicotine'|'databases import nicotine'|nicotine-import|nicotine_import|nicotineimport)
+        'database import nicotine'|'db import nicotine'|'databases import nicotine'|nicotine-import|nicotine_import|nicotineimport|'database import nicotine '*|'db import nicotine '*|'databases import nicotine '*|'nicotine-import '*|'nicotine_import '*|'nicotineimport '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --track-deleted --no-track-deleted --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -310,7 +310,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database import places'|'db import places'|'databases import places'|places-import|places_import|placesimport)
+        'database import places'|'db import places'|'databases import places'|places-import|places_import|placesimport|'database import places '*|'db import places '*|'databases import places '*|'places-import '*|'places_import '*|'placesimport '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -319,7 +319,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database import pushshift'|'db import pushshift'|'databases import pushshift'|pushshift|pushshift-extract|pushshift_extract|pushshiftextract)
+        'database import pushshift'|'db import pushshift'|'databases import pushshift'|pushshift|pushshift-extract|pushshift_extract|pushshiftextract|'database import pushshift '*|'db import pushshift '*|'databases import pushshift '*|'pushshift '*|'pushshift-extract '*|'pushshift_extract '*|'pushshiftextract '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -328,7 +328,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database merge online-local'|'db merge online-local'|'databases merge online-local'|merge-online-local|merge_online_local|mergeonlinelocal)
+        'database merge online-local'|'db merge online-local'|'databases merge online-local'|merge-online-local|merge_online_local|mergeonlinelocal|'database merge online-local '*|'db merge online-local '*|'databases merge online-local '*|'merge-online-local '*|'merge_online_local '*|'mergeonlinelocal '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit -L -l -queue --queue --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -337,7 +337,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database stats schema'|'db stats schema'|'databases stats schema'|schema-stats|schema_stats|schemastats|stats-schema|stats_schema|statsschema)
+        'database stats schema'|'db stats schema'|'databases stats schema'|schema-stats|schema_stats|schemastats|stats-schema|stats_schema|statsschema|'database stats schema '*|'db stats schema '*|'databases stats schema '*|'schema-stats '*|'schema_stats '*|'schemastats '*|'stats-schema '*|'stats_schema '*|'statsschema '*)
             case "$prev" in
                 --kind)
                     COMPREPLY=($(compgen -W 'table column index' -- "$cur"))
@@ -352,7 +352,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database stats words'|'db stats words'|'databases stats words'|stats-words|stats_words|statswords)
+        'database stats words'|'db stats words'|'databases stats words'|stats-words|stats_words|statswords|'database stats words '*|'db stats words '*|'databases stats words '*|'stats-words '*|'stats_words '*|'statswords '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help' -- "$cur"))
                 return 0
@@ -361,7 +361,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database stats year-in-review'|'db stats year-in-review'|'databases stats year-in-review'|wrapped|year-review|year_review|yearreview)
+        'database stats year-in-review'|'db stats year-in-review'|'databases stats year-in-review'|wrapped|year-review|year_review|yearreview|'database stats year-in-review '*|'db stats year-in-review '*|'databases stats year-in-review '*|'wrapped '*|'year-review '*|'year_review '*|'yearreview '*)
             case "$prev" in
                 --format)
                     COMPREPLY=($(compgen -W 'text markdown json' -- "$cur"))
@@ -376,7 +376,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database update filesystem'|'database update fs'|'db update filesystem'|'db update fs'|'databases update filesystem'|'databases update fs'|filesystem-update|filesystem_update|filesystemupdate|fs-update|fs_update|fsupdate|xu)
+        'database update filesystem'|'database update fs'|'db update filesystem'|'db update fs'|'databases update filesystem'|'databases update fs'|filesystem-update|filesystem_update|filesystemupdate|fs-update|fs_update|fsupdate|xu|'database update filesystem '*|'database update fs '*|'db update filesystem '*|'db update fs '*|'databases update filesystem '*|'databases update fs '*|'filesystem-update '*|'filesystem_update '*|'filesystemupdate '*|'fs-update '*|'fs_update '*|'fsupdate '*|'xu '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -407,7 +407,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database update gallery'|'db update gallery'|'databases update gallery'|gallery-update|gallery_update|galleryupdate|gdl-update|gdl_update|gdlupdate|gu)
+        'database update gallery'|'db update gallery'|'databases update gallery'|gallery-update|gallery_update|galleryupdate|gdl-update|gdl_update|gdlupdate|gu|'database update gallery '*|'db update gallery '*|'databases update gallery '*|'gallery-update '*|'gallery_update '*|'galleryupdate '*|'gdl-update '*|'gdl_update '*|'gdlupdate '*|'gu '*)
             case "$prev" in
                 --media-type)
                     COMPREPLY=($(compgen -W image -- "$cur"))
@@ -422,7 +422,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database update links'|'db update links'|'databases update links'|links-update|links_update|linksupdate)
+        'database update links'|'db update links'|'databases update links'|links-update|links_update|linksupdate|'database update links '*|'db update links '*|'databases update links '*|'links-update '*|'links_update '*|'linksupdate '*)
             case "$prev" in
                 --webcache-source)
                     COMPREPLY=($(compgen -W 'ia cc' -- "$cur"))
@@ -430,14 +430,14 @@ _lb_complete() {
                     ;;
             esac
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --category -c --max-pages --fixed-pages --backfill-pages --backfill --page-step --step --page-start --start-page --start --page-key --page-replace --stop-pages-no-match --stop-no-match --stop-pages-no-new --stop-no-new --stop-new --stop-known --stop-link --stop-text --confirm-ready --confirm-start --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --recursive --mirror --crawl -R --webcache --wayback --webcache-source --webcache-limit --webcache-from --webcache-to --webcache-filter --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --fetch-title --title --force --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --category -c --max-pages --fixed-pages --backfill-pages --backfill --page-step --step --page-start --start-page --start --page-key --page-replace --stop-pages-no-match --stop-no-match --stop-pages-no-new --stop-no-new --stop-new --stop-known --stop-link --stop-text --confirm-ready --confirm-start --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --recursive --mirror --crawl -R --webcache --wayback --webcache-source --webcache-limit --webcache-from --webcache-to --webcache-filter --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --fetch-title --title --force --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'database update open-directory'|'database update web'|'db update open-directory'|'db update web'|'databases update open-directory'|'databases update web'|web-dir-update|web-update|web_dir_update|web_update|webdirupdate|webupdate)
+        'database update open-directory'|'database update web'|'db update open-directory'|'db update web'|'databases update open-directory'|'databases update web'|web-dir-update|web-update|web_dir_update|web_update|webdirupdate|webupdate|'database update open-directory '*|'database update web '*|'db update open-directory '*|'db update web '*|'databases update open-directory '*|'databases update web '*|'web-dir-update '*|'web-update '*|'web_dir_update '*|'web_update '*|'webdirupdate '*|'webupdate '*)
             case "$prev" in
                 --media-type)
                     COMPREPLY=($(compgen -W 'auto video audio image text filesystem' -- "$cur"))
@@ -445,14 +445,14 @@ _lb_complete() {
                     ;;
             esac
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --auto --audio --filesystem --fs --video --text --image --images --media-type --scan-all-files --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --media --no-html --force -f --hash --sizes --size -S --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --auto --audio --filesystem --fs --video --text --image --images --media-type --scan-all-files --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --no-sanitize --url-encode --no-extract --skip-extract --insert-only -n --no-extract-playlists --skip-extract-playlists --insert-only-playlists --extra --media --no-html --force -f --hash --sizes --size -S --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'database update reddit'|'db update reddit'|'databases update reddit'|reddit-update|reddit_update|redditupdate|ru)
+        'database update reddit'|'db update reddit'|'databases update reddit'|reddit-update|reddit_update|redditupdate|ru|'database update reddit '*|'db update reddit '*|'databases update reddit '*|'reddit-update '*|'reddit_update '*|'redditupdate '*|'ru '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --lookback --praw-site --subreddits --redditors --force -f --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -461,7 +461,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database update video'|'db update video'|'databases update video'|dlupdate|tu|tube-update|tube_update|tubeupdate)
+        'database update video'|'db update video'|'databases update video'|dlupdate|tu|tube-update|tube_update|tubeupdate|'database update video '*|'db update video '*|'databases update video '*|'dlupdate '*|'tu '*|'tube-update '*|'tube_update '*|'tubeupdate '*)
             case "$prev" in
                 --media-type)
                     COMPREPLY=($(compgen -W 'audio video' -- "$cur"))
@@ -476,7 +476,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'document adjust pdf'|'doc adjust pdf'|'docs adjust pdf'|'documents adjust pdf'|pdf-edit|pdf_edit|pdfedit)
+        'document adjust pdf'|'doc adjust pdf'|'docs adjust pdf'|'documents adjust pdf'|pdf-edit|pdf_edit|pdfedit|'document adjust pdf '*|'doc adjust pdf '*|'docs adjust pdf '*|'documents adjust pdf '*|'pdf-edit '*|'pdf_edit '*|'pdfedit '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -503,7 +503,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'document pdf header'|'doc pdf header'|'docs pdf header'|'documents pdf header'|pdf-header|pdf_header|pdfheader)
+        'document pdf header'|'doc pdf header'|'docs pdf header'|'documents pdf header'|pdf-header|pdf_header|pdfheader|'document pdf header '*|'doc pdf header '*|'docs pdf header '*|'documents pdf header '*|'pdf-header '*|'pdf_header '*|'pdfheader '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -530,7 +530,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'file dedupe czkawka'|'files dedupe czkawka'|czkawka-dedupe|czkawka_dedupe|czkawkadedupe|dedupe-czkawka|dedupe_czkawka|dedupeczkawka)
+        'file dedupe czkawka'|'files dedupe czkawka'|czkawka-dedupe|czkawka_dedupe|czkawkadedupe|dedupe-czkawka|dedupe_czkawka|dedupeczkawka|'file dedupe czkawka '*|'files dedupe czkawka '*|'czkawka-dedupe '*|'czkawka_dedupe '*|'czkawkadedupe '*|'dedupe-czkawka '*|'dedupe_czkawka '*|'dedupeczkawka '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -557,7 +557,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'filesystem mounts free'|'fs mounts free'|'filesystems mounts free'|df|disk-free|disk_free|diskfree|free)
+        'filesystem mounts free'|'fs mounts free'|'filesystems mounts free'|df|disk-free|disk_free|diskfree|free|'filesystem mounts free '*|'fs mounts free '*|'filesystems mounts free '*|'df '*|'disk-free '*|'disk_free '*|'diskfree '*|'free '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -566,7 +566,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'filesystem mounts stats'|'fs mounts stats'|'filesystems mounts stats'|mount-stats|mount-usage|mount_stats|mount_usage|mountstats|mountusage|mu)
+        'filesystem mounts stats'|'fs mounts stats'|'filesystems mounts stats'|mount-stats|mount-usage|mount_stats|mount_usage|mountstats|mountusage|mu|'filesystem mounts stats '*|'fs mounts stats '*|'filesystems mounts stats '*|'mount-stats '*|'mount-usage '*|'mount_stats '*|'mount_usage '*|'mountstats '*|'mountusage '*|'mu '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -575,7 +575,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'filesystem usage extensions'|'fs usage extensions'|'filesystems usage extensions'|extensions|exts)
+        'filesystem usage extensions'|'fs usage extensions'|'filesystems usage extensions'|extensions|exts|'filesystem usage extensions '*|'fs usage extensions '*|'filesystems usage extensions '*|'extensions '*|'exts '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --processed --no-processed --type --no-type --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --big-dirs --bigdirs -B --episode --episodic --solo --sort-groups-by --sort-groups --sort-by --depth -D --parents --folder-sizes --foldersizes -FS --file-counts --files-counts --files --counts --episodes -FC --folder-counts --folders-counts --folders-only -td --files-only -tf --min-depth --exclude-dir --exclude-dirs --group-by-extensions --group-by-mimetypes --group-by-type --group-by-size --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -584,7 +584,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'filesystem usage mimetypes'|'fs usage mimetypes'|'filesystems usage mimetypes'|mimetypes|types)
+        'filesystem usage mimetypes'|'fs usage mimetypes'|'filesystems usage mimetypes'|mimetypes|types|'filesystem usage mimetypes '*|'fs usage mimetypes '*|'filesystems usage mimetypes '*|'mimetypes '*|'types '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --processed --no-processed --type --no-type --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --big-dirs --bigdirs -B --episode --episodic --solo --sort-groups-by --sort-groups --sort-by --depth -D --parents --folder-sizes --foldersizes -FS --file-counts --files-counts --files --counts --episodes -FC --folder-counts --folders-counts --folders-only -td --files-only -tf --min-depth --exclude-dir --exclude-dirs --group-by-extensions --group-by-mimetypes --group-by-type --group-by-size --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -593,7 +593,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'filesystem usage modified'|'fs usage modified'|'filesystems usage modified'|modified-hist|modified_hist|modifiedhist)
+        'filesystem usage modified'|'fs usage modified'|'filesystems usage modified'|modified-hist|modified_hist|modifiedhist|'filesystem usage modified '*|'fs usage modified '*|'filesystems usage modified '*|'modified-hist '*|'modified_hist '*|'modifiedhist '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help -o --outliers --width --intervals --exclude --exclude-dir --exclude-dirs --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -602,7 +602,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'filesystem usage sizes'|'fs usage sizes'|'filesystems usage sizes'|size|sizes)
+        'filesystem usage sizes'|'fs usage sizes'|'filesystems usage sizes'|size|sizes|'filesystem usage sizes '*|'fs usage sizes '*|'filesystems usage sizes '*|'size '*|'sizes '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --processed --no-processed --type --no-type --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --big-dirs --bigdirs -B --episode --episodic --solo --sort-groups-by --sort-groups --sort-by --depth -D --parents --folder-sizes --foldersizes -FS --file-counts --files-counts --files --counts --episodes -FC --folder-counts --folders-counts --folders-only -td --files-only -tf --min-depth --exclude-dir --exclude-dirs --group-by-extensions --group-by-mimetypes --group-by-type --group-by-size --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -611,7 +611,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'folder copy mergerfs'|'folders copy mergerfs'|cp-mergerfs|cp_mergerfs|cpmergerfs|mcp|mergerfs-cp|mergerfs_cp|mergerfscp)
+        'folder copy mergerfs'|'folders copy mergerfs'|cp-mergerfs|cp_mergerfs|cpmergerfs|mcp|mergerfs-cp|mergerfs_cp|mergerfscp|'folder copy mergerfs '*|'folders copy mergerfs '*|'cp-mergerfs '*|'cp_mergerfs '*|'cpmergerfs '*|'mcp '*|'mergerfs-cp '*|'mergerfs_cp '*|'mergerfscp '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -646,7 +646,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'folder merge copy'|'folders merge copy'|cp|merge-cp|merge_cp|mergecp)
+        'folder merge copy'|'folders merge copy'|cp|merge-cp|merge_cp|mergecp|'folder merge copy '*|'folders merge copy '*|'cp '*|'merge-cp '*|'merge_cp '*|'mergecp '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -685,7 +685,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'folder merge move'|'folders merge move'|merge-mv|merge_mv|mergemv|mv)
+        'folder merge move'|'folders merge move'|merge-mv|merge_mv|mergemv|mv|'folder merge move '*|'folders merge move '*|'merge-mv '*|'merge_mv '*|'mergemv '*|'mv '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -724,7 +724,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'folder merge relative-copy'|'folders merge relative-copy'|relcp)
+        'folder merge relative-copy'|'folders merge relative-copy'|relcp|'folder merge relative-copy '*|'folders merge relative-copy '*|'relcp '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -763,7 +763,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'folder merge relative-move'|'folders merge relative-move'|relmv)
+        'folder merge relative-move'|'folders merge relative-move'|relmv|'folder merge relative-move '*|'folders merge relative-move '*|'relmv '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -802,7 +802,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'folder move list'|'folder move ls'|'folders move list'|'folders move ls'|mv-list)
+        'folder move list'|'folder move ls'|'folders move list'|'folders move ls'|mv-list|'folder move list '*|'folder move ls '*|'folders move list '*|'folders move ls '*|'mv-list '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --big-dirs --bigdirs -B --episode --episodic --solo --sort-groups-by --sort-groups --sort-by --depth -D --parents --folder-sizes --foldersizes -FS --file-counts --files-counts --files --counts --episodes -FC --folder-counts --folders-counts --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -811,7 +811,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'image sort cluster'|'images sort cluster'|cluster-images)
+        'image sort cluster'|'images sort cluster'|cluster-images|'image sort cluster '*|'images sort cluster '*|'cluster-images '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --cluster-sort --cluster -C -cs --clusters --n-clusters --wordllama --tfidf --print-groups --groups -g --move-groups --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -820,7 +820,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'table convert csv'|'tables convert csv'|json-to-csv|json_to_csv|jsontocsv)
+        'table convert csv'|'tables convert csv'|json-to-csv|json_to_csv|jsontocsv|'table convert csv '*|'tables convert csv '*|'json-to-csv '*|'json_to_csv '*|'jsontocsv '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists -f --file -s --separator --delimiter -k --keep-only' -- "$cur"))
                 return 0
@@ -829,7 +829,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'table convert json'|'tables convert json'|csv-to-json|csv_to_json|csvtojson)
+        'table convert json'|'tables convert json'|csv-to-json|csv_to_json|csvtojson|'table convert json '*|'tables convert json '*|'csv-to-json '*|'csv_to_json '*|'csvtojson '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --column-names --header -d --delimiter --sniff --indent' -- "$cur"))
                 return 0
@@ -838,7 +838,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text expand links'|'texts expand links'|expand-links|expand_links|expandlinks|search-links|search-urls|search_links|search_urls|searchlinks|searchurls)
+        'text expand links'|'texts expand links'|expand-links|expand_links|expandlinks|search-links|search-urls|search_links|search_urls|searchlinks|searchurls|'text expand links '*|'texts expand links '*|'expand-links '*|'expand_links '*|'expandlinks '*|'search-links '*|'search-urls '*|'search_links '*|'search_urls '*|'searchlinks '*|'searchurls '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --search-urls -s --browser --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -847,16 +847,16 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text markdown links'|'texts markdown links'|markdown-links|markdown-urls|markdown_links|markdown_urls|markdownlinks|markdownurls)
+        'text markdown links'|'texts markdown links'|markdown-links|markdown-urls|markdown_links|markdown_urls|markdownlinks|markdownurls|'text markdown links '*|'texts markdown links '*|'markdown-links '*|'markdown-urls '*|'markdown_links '*|'markdown_urls '*|'markdownlinks '*|'markdownurls '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --local-html --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --local-html --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'text sort cluster'|'texts sort cluster'|cluster-sort|cluster_sort|clustersort|cs)
+        'text sort cluster'|'texts sort cluster'|cluster-sort|cluster_sort|clustersort|cs|'text sort cluster '*|'texts sort cluster '*|'cluster-sort '*|'cluster_sort '*|'clustersort '*|'cs '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --cluster-sort --cluster -C -cs --clusters --n-clusters --wordllama --tfidf --print-groups --groups -g --move-groups --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -865,7 +865,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text sort regex'|'texts sort regex'|regex-sort|regex_sort|regexsort|resort|rs)
+        'text sort regex'|'texts sort regex'|regex-sort|regex_sort|regexsort|resort|rs|'text sort regex '*|'texts sort regex '*|'regex-sort '*|'regex_sort '*|'regexsort '*|'resort '*|'rs '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --regex-sort -rs --regexs -re --word-sorts -ws -wu --line-sorts -ls -lu --compat --preprocess --no-preprocess --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -874,7 +874,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'video create images'|'videos create images')
+        'video create images'|'videos create images'|'video create images '*|'videos create images '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -909,7 +909,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'video create slideshow'|'videos create slideshow'|images-to-video|images_to_video|imagestovideo)
+        'video create slideshow'|'videos create slideshow'|images-to-video|images_to_video|imagestovideo|'video create slideshow '*|'videos create slideshow '*|'images-to-video '*|'images_to_video '*|'imagestovideo '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -944,7 +944,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'video extract audio'|'videos extract audio'|extract-audio|extract_audio|extractaudio)
+        'video extract audio'|'videos extract audio'|extract-audio|extract_audio|extractaudio|'video extract audio '*|'videos extract audio '*|'extract-audio '*|'extract_audio '*|'extractaudio '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -971,7 +971,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'video extract keyframes'|'videos extract keyframes'|extract-keyframes|extract_keyframes|extractkeyframes)
+        'video extract keyframes'|'videos extract keyframes'|extract-keyframes|extract_keyframes|extractkeyframes|'video extract keyframes '*|'videos extract keyframes '*|'extract-keyframes '*|'extract_keyframes '*|'extractkeyframes '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1002,7 +1002,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'video extract scenes'|'videos extract scenes'|extract-scenes|extract_scenes|extractscenes)
+        'video extract scenes'|'videos extract scenes'|extract-scenes|extract_scenes|extractscenes|'video extract scenes '*|'videos extract scenes '*|'extract-scenes '*|'extract_scenes '*|'extractscenes '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1033,7 +1033,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'video extract subtitles'|'videos extract subtitles'|extract-subtitles|extract_subtitles|extractsubtitles)
+        'video extract subtitles'|'videos extract subtitles'|extract-subtitles|extract_subtitles|extractsubtitles|'video extract subtitles '*|'videos extract subtitles '*|'extract-subtitles '*|'extract_subtitles '*|'extractsubtitles '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1064,7 +1064,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'archive extract'|'archives extract'|unar|unarchive|unardel)
+        'archive extract'|'archives extract'|unar|unarchive|unardel|'archive extract '*|'archives extract '*|'unar '*|'unarchive '*|'unardel '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1095,7 +1095,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'filesystem fs video gallery open-directory web reddit hackernews getty substack tildes links tabs site tables row torrents computers' -- "$cur"))
             return 0
             ;;
-        'database convert'|'db convert'|'databases convert'|convert-db|convert_db|convertdb|db-convert|db_convert|dbconvert|to-duckdb|to_duckdb|toduckdb)
+        'database convert'|'db convert'|'databases convert'|convert-db|convert_db|convertdb|db-convert|db_convert|dbconvert|to-duckdb|to_duckdb|toduckdb|'database convert '*|'db convert '*|'databases convert '*|'convert-db '*|'convert_db '*|'convertdb '*|'db-convert '*|'db_convert '*|'dbconvert '*|'to-duckdb '*|'to_duckdb '*|'toduckdb '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --output -o --overwrite -f' -- "$cur"))
                 return 0
@@ -1140,7 +1140,7 @@ _lb_complete() {
                     ;;
             esac
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --no-sanitize --url-encode --extra --extractor-config --download-archive --extract-audio-ext --ignore-errors --ignoreerrors -i --safe --direct --retry-delay --download-retries --max-download-retries --download-attempts --max-download-attempts --http-download-retries --download-chunk-size --ignore-size --force --prefix --auto --video --audio --image --images --text --filesystem --fs --media-type --subs --auto-subs --autosubs --subtitle-languages --subtitle-language --sl --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --same-domain --live --small --photos --drawings --gifs --process --file-over-file --file-over-folder --folder-over-file --destination-file-symlinks --destination-folder-symlinks --skip-open --clean-path --no-clean-path --delete-unplayable --delete-no-video --delete-no-audio --delete-larger --no-delete-larger --delete-original --no-delete-original --max-video-height --max-height --max-video-width --max-width --max-width-buffer --max-height-buffer --always-split --force-split --split-longer-than --min-split-segment --keyframes --video-only --audio-only --no-preserve-video --max-image-height --max-image-width --preset --crf --check-corrupt --check-corruption --chunk-size --gap --delete-corrupt --delete-corruption --full-scan-if-corrupt --full-scan-if-corruption --full-scan --audio-scan --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --no-sanitize --url-encode --extra --extractor-config --download-archive --extract-audio-ext --ignore-errors --ignoreerrors -i --safe --direct --retry-delay --download-retries --max-download-retries --download-attempts --max-download-attempts --http-download-retries --download-chunk-size --ignore-size --force --prefix --auto --video --audio --image --images --text --filesystem --fs --media-type --subs --auto-subs --autosubs --subtitle-languages --subtitle-language --sl --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --same-domain --live --small --photos --drawings --gifs --process --file-over-file --file-over-folder --folder-over-file --destination-file-symlinks --destination-folder-symlinks --skip-open --clean-path --no-clean-path --delete-unplayable --delete-no-video --delete-no-audio --delete-larger --no-delete-larger --delete-original --no-delete-original --max-video-height --max-height --max-video-width --max-width --max-width-buffer --max-height-buffer --always-split --force-split --split-longer-than --min-split-segment --keyframes --video-only --audio-only --no-preserve-video --max-image-height --max-image-width --preset --crf --check-corrupt --check-corruption --chunk-size --gap --delete-corrupt --delete-corruption --full-scan-if-corrupt --full-scan-if-corruption --full-scan --audio-scan --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
             fi
             COMPREPLY=($(compgen -W 'block status download-database download_database downloaddatabase' -- "$cur"))
@@ -1174,7 +1174,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'online-local merge-db merge-dbs merge_db merge_dbs mergedb mergedbs' -- "$cur"))
             return 0
             ;;
-        'database optimize'|'db optimize'|'databases optimize'|optimize|optimize-db|optimize_db|optimizedb)
+        'database optimize'|'db optimize'|'databases optimize'|optimize|optimize-db|optimize_db|optimizedb|'database optimize '*|'db optimize '*|'databases optimize '*|'optimize '*|'optimize-db '*|'optimize_db '*|'optimizedb '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --fts --force -f --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -1183,7 +1183,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database playlists'|'db playlists'|'databases playlists'|pl|playlists)
+        'database playlists'|'db playlists'|'databases playlists'|pl|playlists|'database playlists '*|'db playlists '*|'databases playlists '*|'pl '*|'playlists '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -1192,7 +1192,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database redownload'|'db redownload'|'databases redownload'|re-dl|re-download|re_dl|re_download|redl|redownload)
+        'database redownload'|'db redownload'|'databases redownload'|re-dl|re-download|re_dl|re_download|redl|redownload|'database redownload '*|'db redownload '*|'databases redownload '*|'re-dl '*|'re-download '*|'re_dl '*|'re_download '*|'redl '*|'redownload '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --download-archive --limit -L -l -queue --queue --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -1201,7 +1201,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'database search'|'db search'|'databases search'|sdb|search-db|search-dbs|search_db|search_dbs|searchdb|searchdbs)
+        'database search'|'db search'|'databases search'|sdb|search-db|search-dbs|search_db|search_dbs|searchdb|searchdbs|'database search '*|'db search '*|'databases search '*|'sdb '*|'search-db '*|'search-dbs '*|'search_db '*|'search_dbs '*|'searchdb '*|'searchdbs '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -1218,7 +1218,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'year-in-review words schema stats' -- "$cur"))
             return 0
             ;;
-        'database tail'|'db tail'|'databases tail'|database-tail|database_tail|databasetail|tail)
+        'database tail'|'db tail'|'databases tail'|database-tail|database_tail|databasetail|tail|'database tail '*|'db tail '*|'databases tail '*|'database-tail '*|'database_tail '*|'databasetail '*|'tail '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --db --table --interval --limit --once --iterations' -- "$cur"))
                 return 0
@@ -1235,7 +1235,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W pdf -- "$cur"))
             return 0
             ;;
-        'document convert'|'doc convert'|'docs convert'|'documents convert'|document-convert|document_convert|documentconvert|text-convert|text_convert|textconvert)
+        'document convert'|'doc convert'|'docs convert'|'documents convert'|document-convert|document_convert|documentconvert|text-convert|text_convert|textconvert|'document convert '*|'doc convert '*|'docs convert '*|'documents convert '*|'document-convert '*|'document_convert '*|'documentconvert '*|'text-convert '*|'text_convert '*|'textconvert '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1266,7 +1266,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W header -- "$cur"))
             return 0
             ;;
-        'file case-conflicts'|'files case-conflicts'|case-conflicts|case_conflicts|caseconflicts|casefold)
+        'file case-conflicts'|'files case-conflicts'|case-conflicts|case_conflicts|caseconflicts|casefold|'file case-conflicts '*|'files case-conflicts '*|'case-conflicts '*|'case_conflicts '*|'caseconflicts '*|'casefold '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --db --apply --run --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1275,7 +1275,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'file check'|'files check'|check_media|media-check|media_check|mediacheck)
+        'file check'|'files check'|check_media|media-check|media_check|mediacheck|'file check '*|'files check '*|'check_media '*|'media-check '*|'media_check '*|'mediacheck '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --override-trash --override-rm --trash-cmd --delete-files --trash --rm --chunk-size --gap --delete-corrupt --delete-corruption --full-scan-if-corrupt --full-scan-if-corruption --full-scan --audio-scan --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -1284,7 +1284,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'file compare'|'files compare'|cmp|sample-compare|sample_compare|samplecompare)
+        'file compare'|'files compare'|cmp|sample-compare|sample_compare|samplecompare|'file compare '*|'files compare '*|'cmp '*|'sample-compare '*|'sample_compare '*|'samplecompare '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --chunk-size --gap --ignore-holes --ignore-sparse --skip-full-hash --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -1297,7 +1297,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W czkawka -- "$cur"))
             return 0
             ;;
-        'file hash'|'files hash'|hash|hash-file|hash_file|hashfile|sample-hash|sample_hash|samplehash)
+        'file hash'|'files hash'|hash|hash-file|hash_file|hashfile|sample-hash|sample_hash|samplehash|'file hash '*|'files hash '*|'hash '*|'hash-file '*|'hash_file '*|'hashfile '*|'sample-hash '*|'sample_hash '*|'samplehash '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --chunk-size --gap --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -1306,7 +1306,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'file media-compare'|'files media-compare'|media-compare|media_compare|mediacompare)
+        'file media-compare'|'files media-compare'|media-compare|media_compare|mediacompare|'file media-compare '*|'files media-compare '*|'media-compare '*|'media_compare '*|'mediacompare '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1315,7 +1315,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'file media-hash'|'files media-hash'|media-hash|media_hash|mediahash)
+        'file media-hash'|'files media-hash'|media-hash|media_hash|mediahash|'file media-hash '*|'files media-hash '*|'media-hash '*|'media_hash '*|'mediahash '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1324,7 +1324,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'file normalize'|'files normalize'|christen)
+        'file normalize'|'files normalize'|christen|'file normalize '*|'files normalize '*|'christen '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --dot-space --case-insensitive --lowercase-folders --mojibake --dedupe-parts --dedupe --force -f --run -r --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --exclude -E --from-json --json' -- "$cur"))
                 return 0
@@ -1333,7 +1333,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'file similar'|'files similar'|similar-files|similar_files|similarfiles)
+        'file similar'|'files similar'|similar-files|similar_files|similarfiles|'file similar '*|'files similar '*|'similar-files '*|'similar_files '*|'similarfiles '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --cluster-sort --cluster -C -cs --clusters --n-clusters --wordllama --tfidf --print-groups --groups -g --move-groups --processed --no-processed --type --no-type --sizes --size -S --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --time-deleted --small --reverse --only-duplicates --only-originals --full-path --estimated-duplicates --dupes --durations-delta --duration-delta --sizes-delta --size-delta --filter-content --content-similarity --content --content-threshold --similarity-threshold --content-chunk-size --sample-chunk-size --content-samples --sample-count --filter-names --filter-sizes --filter-durations --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -1342,7 +1342,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'filesystem list'|'filesystem ls'|'fs list'|'fs ls'|'filesystems list'|'filesystems ls'|files-info|files_info|filesinfo)
+        'filesystem list'|'filesystem ls'|'fs list'|'fs ls'|'filesystems list'|'filesystems ls'|files-info|files_info|filesinfo|'filesystem list '*|'filesystem ls '*|'fs list '*|'fs ls '*|'filesystems list '*|'filesystems ls '*|'files-info '*|'files_info '*|'filesinfo '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --processed --no-processed --type --no-type --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -1367,7 +1367,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W mergerfs -- "$cur"))
             return 0
             ;;
-        'folder large'|'folders large'|big-dirs|big_dirs|bigdirs|large-folders|large_folders|largefolders)
+        'folder large'|'folders large'|big-dirs|big_dirs|bigdirs|large-folders|large_folders|largefolders|'folder large '*|'folders large '*|'big-dirs '*|'big_dirs '*|'bigdirs '*|'large-folders '*|'large_folders '*|'largefolders '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --processed --no-processed --type --no-type --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --cluster-sort --cluster -C -cs --clusters --n-clusters --wordllama --tfidf --print-groups --groups -g --move-groups --big-dirs --bigdirs -B --episode --episodic --solo --sort-groups-by --sort-groups --sort-by --depth -D --parents --folder-sizes --foldersizes -FS --file-counts --files-counts --files --counts --episodes -FC --folder-counts --folders-counts --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
@@ -1384,7 +1384,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'list ls' -- "$cur"))
             return 0
             ;;
-        'folder organize'|'folders organize'|organize|organize-folders|organize_folders|organizefolders)
+        'folder organize'|'folders organize'|organize|organize-folders|organize_folders|organizefolders|'folder organize '*|'folders organize '*|'organize '*|'organize-folders '*|'organize_folders '*|'organizefolders '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1419,7 +1419,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'folder scatter'|'folders scatter'|scatter)
+        'folder scatter'|'folders scatter'|scatter|'folder scatter '*|'folders scatter '*|'scatter '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit -L -l -queue --queue --max-files-per-folder --max-files-per-directory --policy --group --sort --targets --srcmounts -m --consolidate --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -1428,7 +1428,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'folder similar'|'folders similar'|similar-folders|similar_folders|similarfolders)
+        'folder similar'|'folders similar'|similar-folders|similar_folders|similarfolders|'folder similar '*|'folders similar '*|'similar-folders '*|'similar_folders '*|'similarfolders '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --processed --no-processed --type --no-type --sizes --size -S --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --time-deleted --big-dirs --bigdirs -B --episode --episodic --solo --sort-groups-by --sort-groups --sort-by --depth -D --parents --folder-sizes --foldersizes -FS --file-counts --files-counts --files --counts --episodes -FC --folder-counts --folders-counts --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --cluster-sort --cluster -C -cs --clusters --n-clusters --wordllama --tfidf --print-groups --groups -g --move-groups --estimated-duplicates --dupes --small --reverse --only-duplicates --only-originals --full-path --total-sizes --total-durations --sizes-delta --size-delta --counts-delta --count-delta --durations-delta --duration-delta --filter-names --filter-sizes --filter-durations --filter-counts --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -1437,7 +1437,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'help search'|'helps search'|search-help|search_help|searchhelp)
+        'help search'|'helps search'|search-help|search_help|searchhelp|'help search '*|'helps search '*|'search-help '*|'search_help '*|'searchhelp '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1446,7 +1446,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'image convert'|'images convert'|image-convert|image_convert|imageconvert)
+        'image convert'|'images convert'|image-convert|image_convert|imageconvert|'image convert '*|'images convert '*|'image-convert '*|'image_convert '*|'imageconvert '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1477,7 +1477,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W cluster -- "$cur"))
             return 0
             ;;
-        'json remove-nulls'|'jsons remove-nulls'|remove-nulls|remove_nulls|removenulls)
+        'json remove-nulls'|'jsons remove-nulls'|remove-nulls|remove_nulls|removenulls|'json remove-nulls '*|'jsons remove-nulls '*|'remove-nulls '*|'remove_nulls '*|'removenulls '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --indent' -- "$cur"))
                 return 0
@@ -1486,7 +1486,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'json rename-keys'|'jsons rename-keys'|json-keys-rename|json_keys_rename|jsonkeysrename)
+        'json rename-keys'|'jsons rename-keys'|json-keys-rename|json_keys_rename|jsonkeysrename|'json rename-keys '*|'jsons rename-keys '*|'json-keys-rename '*|'json_keys_rename '*|'jsonkeysrename '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1495,7 +1495,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'links download'|'link download'|links-download|links_download|linksdownload)
+        'links download'|'link download'|links-download|links_download|linksdownload|'links download '*|'link download '*|'links-download '*|'links_download '*|'linksdownload '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1523,14 +1523,14 @@ _lb_complete() {
                     ;;
             esac
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --no-sanitize --url-encode --extra --extractor-config --download-archive --extract-audio-ext --ignore-errors --ignoreerrors -i --safe --direct --retry-delay --download-retries --max-download-retries --download-attempts --max-download-attempts --http-download-retries --download-chunk-size --ignore-size --force --prefix --auto --video --audio --image --images --text --filesystem --fs --media-type --subs --auto-subs --autosubs --subtitle-languages --subtitle-language --sl --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --recursive --mirror --crawl -R --webcache --wayback --webcache-source --webcache-limit --webcache-from --webcache-to --webcache-filter --same-domain --live --small --photos --drawings --gifs --process --file-over-file --file-over-folder --folder-over-file --destination-file-symlinks --destination-folder-symlinks --skip-open --clean-path --no-clean-path --delete-unplayable --delete-no-video --delete-no-audio --delete-larger --no-delete-larger --delete-original --no-delete-original --max-video-height --max-height --max-video-width --max-width --max-width-buffer --max-height-buffer --always-split --force-split --split-longer-than --min-split-segment --keyframes --video-only --audio-only --no-preserve-video --max-image-height --max-image-width --preset --crf --check-corrupt --check-corruption --chunk-size --gap --delete-corrupt --delete-corruption --full-scan-if-corrupt --full-scan-if-corruption --full-scan --audio-scan --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --no-sanitize --url-encode --extra --extractor-config --download-archive --extract-audio-ext --ignore-errors --ignoreerrors -i --safe --direct --retry-delay --download-retries --max-download-retries --download-attempts --max-download-attempts --http-download-retries --download-chunk-size --ignore-size --force --prefix --auto --video --audio --image --images --text --filesystem --fs --media-type --subs --auto-subs --autosubs --subtitle-languages --subtitle-language --sl --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --recursive --mirror --crawl -R --webcache --wayback --webcache-source --webcache-limit --webcache-from --webcache-to --webcache-filter --same-domain --live --small --photos --drawings --gifs --process --file-over-file --file-over-folder --folder-over-file --destination-file-symlinks --destination-folder-symlinks --skip-open --clean-path --no-clean-path --delete-unplayable --delete-no-video --delete-no-audio --delete-larger --no-delete-larger --delete-original --no-delete-original --max-video-height --max-height --max-video-width --max-width --max-width-buffer --max-height-buffer --always-split --force-split --split-longer-than --min-split-segment --keyframes --video-only --audio-only --no-preserve-video --max-image-height --max-image-width --preset --crf --check-corrupt --check-corruption --chunk-size --gap --delete-corrupt --delete-corruption --full-scan-if-corrupt --full-scan-if-corruption --full-scan --audio-scan --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'links extract'|'link extract'|extract-links|extract_links|extractlinks|links_extract)
+        'links extract'|'link extract'|extract-links|extract_links|extractlinks|links_extract|'links extract '*|'link extract '*|'extract-links '*|'extract_links '*|'extractlinks '*|'links_extract '*)
             case "$prev" in
                 --webcache-source)
                     COMPREPLY=($(compgen -W 'ia cc' -- "$cur"))
@@ -1538,14 +1538,14 @@ _lb_complete() {
                     ;;
             esac
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --no-sanitize --url-encode --extra --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --recursive --mirror --crawl -R --webcache --wayback --webcache-source --webcache-limit --webcache-from --webcache-to --webcache-filter --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --no-sanitize --url-encode --extra --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --recursive --mirror --crawl -R --webcache --wayback --webcache-source --webcache-limit --webcache-from --webcache-to --webcache-filter --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'links open'|'link open'|links-open|links_open|linksopen|open-links|open_links|openlinks)
+        'links open'|'link open'|links-open|links_open|linksopen|open-links|open_links|openlinks|'links open '*|'link open '*|'links-open '*|'links_open '*|'linksopen '*|'open-links '*|'open_links '*|'openlinks '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --path --title --title-prefix --prefix --category -c --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --cluster-sort --cluster -C -cs --clusters --n-clusters --wordllama --tfidf --print-groups --groups -g --move-groups --regex-sort -rs --regexs -re --word-sorts -ws -wu --line-sorts -ls -lu --compat --preprocess --no-preprocess --related -R --browser --max-same-domain --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -1554,7 +1554,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'play audio'|'plays audio'|listen|lt|tl|tubelisten)
+        'play audio'|'plays audio'|listen|lt|tl|tubelisten|'play audio '*|'plays audio '*|'listen '*|'lt '*|'tl '*|'tubelisten '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1581,7 +1581,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'play images'|'plays images'|look|see|view)
+        'play images'|'plays images'|look|see|view|'play images '*|'plays images '*|'look '*|'see '*|'view '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1608,7 +1608,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'play media'|'plays media'|media|open)
+        'play media'|'plays media'|media|open|'play media '*|'plays media '*|'media '*|'open '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1635,7 +1635,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'play text'|'plays text'|books|read)
+        'play text'|'plays text'|books|read|'play text '*|'plays text '*|'books '*|'read '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1662,7 +1662,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'play video'|'plays video'|entries|tubewatch|tw|watch|wt)
+        'play video'|'plays video'|entries|tubewatch|tw|watch|wt|'play video '*|'plays video '*|'entries '*|'tubewatch '*|'tw '*|'watch '*|'wt '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1689,7 +1689,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'playback next'|'playbacks next'|next|playback-next|playback_next|playbacknext)
+        'playback next'|'playbacks next'|next|playback-next|playback_next|playbacknext|'playback next '*|'playbacks next '*|'next '*|'playback-next '*|'playback_next '*|'playbacknext '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --override-trash --override-rm --trash-cmd --delete-files --trash --rm --mpv-socket --chromecast-device --cast-to -t --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1698,7 +1698,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'playback now'|'playbacks now'|now|playback-now|playback_now|playbacknow)
+        'playback now'|'playbacks now'|now|playback-now|playback_now|playbacknow|'playback now '*|'playbacks now '*|'now '*|'playback-now '*|'playback_now '*|'playbacknow '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --mpv-socket --chromecast-device --cast-to -t --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1707,7 +1707,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'playback pause'|'playbacks pause'|pause|playback-pause|playback_pause|playbackpause)
+        'playback pause'|'playbacks pause'|pause|playback-pause|playback_pause|playbackpause|'playback pause '*|'playbacks pause '*|'pause '*|'playback-pause '*|'playback_pause '*|'playbackpause '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --mpv-socket --chromecast-device --cast-to -t --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1716,7 +1716,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'playback seek'|'playbacks seek'|playback-seek|playback_seek|playbackseek|seek)
+        'playback seek'|'playbacks seek'|playback-seek|playback_seek|playbackseek|seek|'playback seek '*|'playbacks seek '*|'playback-seek '*|'playback_seek '*|'playbackseek '*|'seek '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --mpv-socket --chromecast-device --cast-to -t --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1725,7 +1725,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'playback stop'|'playbacks stop'|playback-stop|playback_stop|playbackstop|stop)
+        'playback stop'|'playbacks stop'|playback-stop|playback_stop|playbackstop|stop|'playback stop '*|'playbacks stop '*|'playback-stop '*|'playback_stop '*|'playbackstop '*|'stop '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --mpv-socket --chromecast-device --cast-to -t --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1734,7 +1734,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'shrink audio'|'shrinks audio'|audio-process|audio_process|audioprocess|process-audio|process_audio|processaudio)
+        'shrink audio'|'shrinks audio'|audio-process|audio_process|audioprocess|process-audio|process_audio|processaudio|'shrink audio '*|'shrinks audio '*|'audio-process '*|'audio_process '*|'audioprocess '*|'process-audio '*|'process_audio '*|'processaudio '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1761,7 +1761,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'shrink image'|'shrinks image'|image-process|image_process|imageprocess|process-image|process_image|processimage)
+        'shrink image'|'shrinks image'|image-process|image_process|imageprocess|process-image|process_image|processimage|'shrink image '*|'shrinks image '*|'image-process '*|'image_process '*|'imageprocess '*|'process-image '*|'process_image '*|'processimage '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1788,7 +1788,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'shrink media'|'shrinks media'|process-media|process_media|processmedia)
+        'shrink media'|'shrinks media'|process-media|process_media|processmedia|'shrink media '*|'shrinks media '*|'process-media '*|'process_media '*|'processmedia '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1815,7 +1815,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'shrink table'|'shrinks table'|process-table|process_table|processtable)
+        'shrink table'|'shrinks table'|process-table|process_table|processtable|'shrink table '*|'shrinks table '*|'process-table '*|'process_table '*|'processtable '*)
             case "$prev" in
                 --compression)
                     COMPREPLY=($(compgen -W 'brotli gzip lz4 snappy zstd' -- "$cur"))
@@ -1846,7 +1846,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'shrink text'|'shrinks text'|process-text|process_text|processtext|text-process|text_process|textprocess)
+        'shrink text'|'shrinks text'|process-text|process_text|processtext|text-process|text_process|textprocess|'shrink text '*|'shrinks text '*|'process-text '*|'process_text '*|'processtext '*|'text-process '*|'text_process '*|'textprocess '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1873,7 +1873,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'shrink video'|'shrinks video'|process-ffmpeg|process-video|process_ffmpeg|process_video|processffmpeg|processvideo|video-process|video_process|videoprocess)
+        'shrink video'|'shrinks video'|process-ffmpeg|process-video|process_ffmpeg|process_video|processffmpeg|processvideo|video-process|video_process|videoprocess|'shrink video '*|'shrinks video '*|'process-ffmpeg '*|'process-video '*|'process_ffmpeg '*|'process_video '*|'processffmpeg '*|'processvideo '*|'video-process '*|'video_process '*|'videoprocess '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -1900,7 +1900,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'table analyze'|'table explore'|'tables analyze'|'tables explore'|eda|preview)
+        'table analyze'|'table explore'|'tables analyze'|'tables explore'|eda|preview|'table analyze '*|'table explore '*|'tables analyze '*|'tables explore '*|'eda '*|'preview '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --groupby --group-by -g --mimetype --filetype --file-type --type --encoding --table-name --table -t --table-index --table-rename --rename-table --as-table-name --skip-headers --ignore-headers --start-row --skiprows --end-row --nrows --limit -L --join-tables --no-join-tables --concat --no-concat --transpose --repl -r --sort -u --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -1909,7 +1909,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'table columns'|'tables columns'|columns)
+        'table columns'|'tables columns'|columns|'table columns '*|'tables columns '*|'columns '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --mimetype --filetype --file-type --type --encoding --table-name --table -t --table-index --table-rename --rename-table --as-table-name --skip-headers --ignore-headers --start-row --skiprows --end-row --nrows --limit -L --join-tables --no-join-tables --concat --no-concat --transpose --repl -r --sort -u --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -1922,7 +1922,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'csv json' -- "$cur"))
             return 0
             ;;
-        'table diff'|'tables diff'|diff|incremental-diff|incremental_diff|incrementaldiff)
+        'table diff'|'tables diff'|diff|incremental-diff|incremental_diff|incrementaldiff|'table diff '*|'tables diff '*|'diff '*|'incremental-diff '*|'incremental_diff '*|'incrementaldiff '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --mimetype1 --filetype1 --encoding1 --mimetype2 --filetype2 --encoding2 --table1-name --table1 -t1 --table2-name --table2 -t2 --table1-index --table2-index --start-row --skiprows --batch-size --batch-rows --join-keys --id-columns --join-tables --no-join-tables --concat --no-concat --transpose --sort -u --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -1931,7 +1931,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'table markdown'|'tables markdown'|markdown-tables|markdown_tables|markdowntables)
+        'table markdown'|'tables markdown'|markdown-tables|markdown_tables|markdowntables|'table markdown '*|'tables markdown '*|'markdown-tables '*|'markdown_tables '*|'markdowntables '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --mimetype --filetype --file-type --type --encoding --table-name --table -t --table-index --table-rename --rename-table --as-table-name --skip-headers --ignore-headers --start-row --skiprows --end-row --nrows --limit -L --join-tables --no-join-tables --concat --no-concat --transpose --repl -r --sort -u --to-parquet --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -1940,7 +1940,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'table plot'|'tables plot'|chart|graph|plot|plots)
+        'table plot'|'tables plot'|chart|graph|plot|plots|'table plot '*|'tables plot '*|'chart '*|'graph '*|'plot '*|'plots '*)
             case "$prev" in
                 --agg)
                     COMPREPLY=($(compgen -W 'count sum mean median min max' -- "$cur"))
@@ -1975,7 +1975,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'table rank'|'tables rank'|mcda|mcdm|rank)
+        'table rank'|'tables rank'|mcda|mcdm|rank|'table rank '*|'tables rank '*|'mcda '*|'mcdm '*|'rank '*)
             case "$prev" in
                 --mcda-method)
                     COMPREPLY=($(compgen -W 'TOPSIS MABAC BORDA PAIRWISE COMET' -- "$cur"))
@@ -1990,7 +1990,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'tabs open'|'tab open'|open_tabs|tabs-open|tabs_open|tabsopen|tb)
+        'tabs open'|'tab open'|open_tabs|tabs-open|tabs_open|tabsopen|tb|'tabs open '*|'tab open '*|'open_tabs '*|'tabs-open '*|'tabs_open '*|'tabsopen '*|'tb '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --max-same-domain --browser --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -1999,7 +1999,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'tabs shuffle'|'tab shuffle'|tabs-shuffle|tabs_shuffle|tabsshuffle)
+        'tabs shuffle'|'tab shuffle'|tabs-shuffle|tabs_shuffle|tabsshuffle|'tabs shuffle '*|'tab shuffle '*|'tabs-shuffle '*|'tabs_shuffle '*|'tabsshuffle '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --days -d --frequency -f --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -2008,7 +2008,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text border'|'texts border'|border)
+        'text border'|'texts border'|border|'text border '*|'texts border '*|'border '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --char --padding' -- "$cur"))
                 return 0
@@ -2017,7 +2017,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text clean'|'texts clean'|clean)
+        'text clean'|'texts clean'|clean|'text clean '*|'texts clean '*|'clean '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --strip-chars --min-blank-lines' -- "$cur"))
                 return 0
@@ -2026,7 +2026,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text combinations'|'texts combinations'|combinations|combos)
+        'text combinations'|'texts combinations'|combinations|combos|'text combinations '*|'texts combinations '*|'combinations '*|'combos '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -2035,7 +2035,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text convert'|'texts convert')
+        'text convert'|'texts convert'|'text convert '*|'texts convert '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -2062,7 +2062,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text dates'|'texts dates'|date|dates)
+        'text dates'|'texts dates'|date|dates|'text dates '*|'texts dates '*|'date '*|'dates '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --from-unix --unix -u --from-timezone --from-tz -fz --month-day-year -m-d-y --day-month-year -d-m-y --year-month-day -y-m-d --year-day-month -y-d-m --to-date-only --date-only --date -d --to-time-only --time-only --time -t --to-unix -U --to-timezone --to-tz -tz --print-timezone -TZ --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -2075,16 +2075,16 @@ _lb_complete() {
             COMPREPLY=($(compgen -W links -- "$cur"))
             return 0
             ;;
-        'text extract'|'texts extract'|extract-text|extract_text|extracttext|text_extract)
+        'text extract'|'texts extract'|extract-text|extract_text|extracttext|text_extract|'text extract '*|'texts extract '*|'extract-text '*|'extract_text '*|'extracttext '*|'text_extract '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --local-html --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --filter-links --download --save --write --selectors --select --separator --sep --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --local-html --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --filter-links --download --save --write --selectors --select --separator --sep --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
             COMPREPLY=()
             return 0
             ;;
-        'text group'|'texts group'|group-lines|group_lines|grouplines)
+        'text group'|'texts group'|group-lines|group_lines|grouplines|'text group '*|'texts group '*|'group-lines '*|'group_lines '*|'grouplines '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -2093,7 +2093,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text interleave'|'texts interleave'|interleave-lines|interleave_lines|interleavelines)
+        'text interleave'|'texts interleave'|interleave-lines|interleave_lines|interleavelines|'text interleave '*|'texts interleave '*|'interleave-lines '*|'interleave_lines '*|'interleavelines '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -2110,7 +2110,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'links markdown' -- "$cur"))
             return 0
             ;;
-        'text nouns'|'texts nouns'|noun|nouns)
+        'text nouns'|'texts nouns'|noun|nouns|'text nouns '*|'texts nouns '*|'noun '*|'nouns '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --html-strip --strip-html --unique -u --all -a --prepend --append --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -2123,7 +2123,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'regex cluster' -- "$cur"))
             return 0
             ;;
-        'text times'|'texts times'|time|times)
+        'text times'|'texts times'|time|times|'text times '*|'texts times '*|'time '*|'times '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --from-unix --unix -u --from-timezone --from-tz -fz --month-day-year -m-d-y --day-month-year -d-m-y --year-month-day -y-m-d --year-day-month -y-d-m --to-date-only --date-only --date -d --to-time-only --time-only --time -t --to-unix -U --to-timezone --to-tz -tz --print-timezone -TZ --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -2132,7 +2132,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'text timestamps'|'texts timestamps'|datetime|timestamp|timestamps)
+        'text timestamps'|'texts timestamps'|datetime|timestamp|timestamps|'text timestamps '*|'texts timestamps '*|'datetime '*|'timestamp '*|'timestamps '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --from-unix --unix -u --from-timezone --from-tz -fz --month-day-year -m-d-y --day-month-year -d-m-y --year-month-day -y-m-d --year-day-month -y-d-m --to-date-only --date-only --date -d --to-time-only --time-only --time -t --to-unix -U --to-timezone --to-tz -tz --print-timezone -TZ --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -2141,7 +2141,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent allocate'|'torrents allocate'|allocate-torrents|allocate_torrents|allocatetorrents)
+        'torrent allocate'|'torrents allocate'|allocate-torrents|allocate_torrents|allocatetorrents|'torrent allocate '*|'torrents allocate '*|'allocate-torrents '*|'allocate_torrents '*|'allocatetorrents '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --hosts --exclude-disks --include-disks --min-free-space --max-io-rate --hide-unallocated --hide-unallocatable --host --port --username --password --download-drive --prefix --download-prefix --temp-drive --temp-prefix --tracker-dirnames --no-tracker-dirnames --stop --pause --force-start --no-force-start --delete-torrent --no-delete-torrent --scan --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -2150,7 +2150,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent audit'|'torrents audit'|torrent-audit|torrent_audit|torrentaudit)
+        'torrent audit'|'torrents audit'|torrent-audit|torrent_audit|torrentaudit|'torrent audit '*|'torrents audit '*|'torrent-audit '*|'torrent_audit '*|'torrentaudit '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --host --port --username --password --exclude --dirs --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
@@ -2159,7 +2159,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent dump'|'torrents dump'|torrent-dump|torrent_dump|torrentdump|torrents-dump|torrents_dump|torrentsdump)
+        'torrent dump'|'torrents dump'|torrent-dump|torrent_dump|torrentdump|torrents-dump|torrents_dump|torrentsdump|'torrent dump '*|'torrents dump '*|'torrent-dump '*|'torrent_dump '*|'torrentdump '*|'torrents-dump '*|'torrents_dump '*|'torrentsdump '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --trackers --from-json --json' -- "$cur"))
                 return 0
@@ -2168,7 +2168,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent info'|'torrents info'|torrent-info|torrent_info|torrentinfo|torrents-info|torrents_info|torrentsinfo)
+        'torrent info'|'torrents info'|torrent-info|torrent_info|torrentinfo|torrents-info|torrents_info|torrentsinfo|'torrent info '*|'torrents info '*|'torrent-info '*|'torrent_info '*|'torrentinfo '*|'torrents-info '*|'torrents_info '*|'torrentsinfo '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -2207,7 +2207,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent match'|'torrents match'|torrent-match|torrent_match|torrentmatch)
+        'torrent match'|'torrents match'|torrent-match|torrent_match|torrentmatch|'torrent match '*|'torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --threads --min-pieces --add --add-to-qbittorrent --start --skip-checking --host --port --username --password' -- "$cur"))
                 return 0
@@ -2216,7 +2216,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent remaining'|'torrents remaining'|torrent-remaining|torrent_remaining|torrentremaining|torrents-remaining|torrents_remaining|torrentsremaining)
+        'torrent remaining'|'torrents remaining'|torrent-remaining|torrent_remaining|torrentremaining|torrents-remaining|torrents_remaining|torrentsremaining|'torrent remaining '*|'torrents remaining '*|'torrent-remaining '*|'torrent_remaining '*|'torrentremaining '*|'torrents-remaining '*|'torrents_remaining '*|'torrentsremaining '*)
             case "$prev" in
                 --path-search)
                     COMPREPLY=($(compgen -W 'status download save both' -- "$cur"))
@@ -2231,7 +2231,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent start'|'torrents start'|torrent-start|torrent_start|torrents-start|torrents_start|torrentsstart|torrentstart)
+        'torrent start'|'torrents start'|torrent-start|torrent_start|torrents-start|torrents_start|torrentsstart|torrentstart|'torrent start '*|'torrents start '*|'torrent-start '*|'torrent_start '*|'torrents-start '*|'torrents_start '*|'torrentsstart '*|'torrentstart '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --host --port --username --password --download-drive --prefix --download-prefix --temp-drive --temp-prefix --tracker-dirnames --no-tracker-dirnames --stop --pause --force-start --no-force-start --delete-torrent --no-delete-torrent --scan --override-trash --override-rm --trash-cmd --delete-files --trash --rm --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -2240,7 +2240,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'video concat'|'videos concat'|video-concat|video_concat|videoconcat)
+        'video concat'|'videos concat'|video-concat|video_concat|videoconcat|'video concat '*|'videos concat '*|'video-concat '*|'video_concat '*|'videoconcat '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -2271,7 +2271,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'slideshow images' -- "$cur"))
             return 0
             ;;
-        'video detect'|'videos detect'|detect)
+        'video detect'|'videos detect'|detect|'video detect '*|'videos detect '*|'detect '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --still-image --static-image --image --freeze-frame --black --no-black --black-detect-duration --blank --no-blank --blank-detect-duration --fps --resolution --width --height --aspect-ratio --samples --threshold --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
@@ -2288,7 +2288,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W extract -- "$cur"))
             return 0
             ;;
-        captions|caption|sc|search|search-captions|search_captions|searchcaptions)
+        captions|caption|sc|search|search-captions|search_captions|searchcaptions|'captions '*|'caption '*|'sc '*|'search '*|'search-captions '*|'search_captions '*|'searchcaptions '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --crop --zoom --stretch --fit --fill --loop --fullscreen --no-fullscreen --fs --no-fs --pause --start -vs --end -ve --volume --mute -M --mpv-socket --auto-seek --override-player --player --ignore-errors --ignoreerrors -i --prefetch --prefix --folders --folder --folder-glob --folderglob --exit-code-confirm --gui --keep-dir --keepdir --post-action --action -k --open --play --overlap --table --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
                 return 0
@@ -2313,7 +2313,7 @@ _lb_complete() {
             COMPREPLY=($(compgen -W 'convert adjust pdf' -- "$cur"))
             return 0
             ;;
-        download|downloads|dl)
+        download|downloads|dl|'download '*|'downloads '*|'dl '*)
             case "$prev" in
                 --destination-file-symlinks)
                     COMPREPLY=($(compgen -W 'as-is follow replace' -- "$cur"))
@@ -2337,7 +2337,7 @@ _lb_complete() {
                     ;;
             esac
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --no-sanitize --url-encode --extra --extractor-config --download-archive --extract-audio-ext --ignore-errors --ignoreerrors -i --safe --direct --retry-delay --download-retries --max-download-retries --download-attempts --max-download-attempts --http-download-retries --download-chunk-size --ignore-size --force --prefix --auto --video --audio --image --images --text --filesystem --fs --media-type --subs --auto-subs --autosubs --subtitle-languages --subtitle-language --sl --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --same-domain --live --small --photos --drawings --gifs --process --file-over-file --file-over-folder --folder-over-file --destination-file-symlinks --destination-folder-symlinks --skip-open --clean-path --no-clean-path --delete-unplayable --delete-no-video --delete-no-audio --delete-larger --no-delete-larger --delete-original --no-delete-original --max-video-height --max-height --max-video-width --max-width --max-width-buffer --max-height-buffer --always-split --force-split --split-longer-than --min-split-segment --keyframes --video-only --audio-only --no-preserve-video --max-image-height --max-image-width --preset --crf --check-corrupt --check-corruption --chunk-size --gap --delete-corrupt --delete-corruption --full-scan-if-corrupt --full-scan-if-corruption --full-scan --audio-scan --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --limit --queue -n -l -L --offset --sort -u --random -r --playlists --where -w --fts --no-fts --include --search -s --exclude -E --exact --flexible-search --or --flex --no-url-encode-search --online-media-only --online --local-media-only --local --sizes --size -S --bitrates -b --hide-deleted --no-hide-deleted --only-deleted --deleted --time-created --created-within --created-before --time-modified --modified-within --changed-within --modified-before --changed-before --deleted-within --deleted-before --time-deleted --downloaded-within --downloaded-before --portrait --no-video -vn --no-audio -an --no-subtitles --no-subtitle --no-subs --nosubs -sn --subtitles --subtitle -sy --played-within --played-before --partial -P --previous --recent --duration -d --duration-from-size --no-sanitize --url-encode --extra --extractor-config --download-archive --extract-audio-ext --ignore-errors --ignoreerrors -i --safe --direct --retry-delay --download-retries --max-download-retries --download-attempts --max-download-attempts --http-download-retries --download-chunk-size --ignore-size --force --prefix --auto --video --audio --image --images --text --filesystem --fs --media-type --subs --auto-subs --autosubs --subtitle-languages --subtitle-language --sl --cookies-from-browser --cookies --allow-insecure --allow-untrusted --disable-tls --http-retries --http-max-retries --retries --http-max-redirects --max-redirects --redirects --sleep-requests --sleep-interval --min-sleep-interval --max-sleep-interval --selenium --js --firefox --chrome --scroll --manual --headless --host-display --auto-pager --autopager --poke --user-data-dir --path-include --include-path --text-include --include-text --after-include --include-after --before-include --include-before --path-exclude --exclude-path --text-exclude --exclude-text --after-exclude --exclude-after --before-exclude --exclude-before --strict-include --strict-exclude --case-sensitive --url-encode-filters --encode-filters --url-renames --url-replaces --local-html --href --url --src --data-src --srcset --data-srcset --same-domain --live --small --photos --drawings --gifs --process --file-over-file --file-over-folder --folder-over-file --destination-file-symlinks --destination-folder-symlinks --skip-open --clean-path --no-clean-path --delete-unplayable --delete-no-video --delete-no-audio --delete-larger --no-delete-larger --delete-original --no-delete-original --max-video-height --max-height --max-video-width --max-width --max-width-buffer --max-height-buffer --always-split --force-split --split-longer-than --min-split-segment --keyframes --video-only --audio-only --no-preserve-video --max-image-height --max-image-width --preset --crf --check-corrupt --check-corruption --chunk-size --gap --delete-corrupt --delete-corruption --full-scan-if-corrupt --full-scan-if-corruption --full-scan --audio-scan --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
