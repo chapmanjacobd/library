@@ -72,7 +72,7 @@ def parse_args() -> argparse.Namespace:
     arggroups.database_optional(parser)
     arggroups.paths_or_stdin(parser, required=False)
     args = parser.parse_intermixed_args()
-    arggroups.database_paths_post(args)
+    arggroups.database_paths_post(args, default_paths=None if args.from_json else ["."])
     arggroups.args_post(args, parser)
 
     arggroups.files_post(args)
@@ -254,8 +254,8 @@ def collect_media(args) -> list[dict]:
     if args.database:
         media = list(args.db.query(*sqlgroups.fs_sql(args, args.limit)))
     else:
-        if getattr(args, "hide_deleted", False):
-            args.paths = file_utils.filter_deleted(args.paths)
+        if getattr(args, "hide_deleted", False) and not args.from_json:
+            args.paths = file_utils.filter_deleted(args.paths or [])
         media = shell_utils.gen_d(args)
 
         media = filter_engine.filter_items_by_criteria(args, media)

@@ -132,6 +132,14 @@ def test_links_download_reports_no_paths_instead_of_crashing(caplog):
     assert "No paths passed in" in caplog.text
 
 
+def test_play_without_db_reports_no_paths_instead_of_crashing(mock_stdin, caplog):
+    with mock_stdin(""), pytest.raises(SystemExit) as exc_info:
+        lb(["play", "media"])
+
+    assert exc_info.value.code == 1
+    assert "No paths passed in" in caplog.text
+
+
 def test_database_download_positional_is_the_database(monkeypatch):
     monkeypatch.setattr("sys.argv", ["database-download", v_db, "--print"])
 

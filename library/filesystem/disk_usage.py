@@ -55,7 +55,7 @@ def parse_args(defaults_override=None):
     arggroups.paths_or_stdin(parser, required=False)
     parser.set_defaults(**(defaults_override or {}))
     args = parser.parse_intermixed_args()
-    arggroups.database_paths_post(args)
+    arggroups.database_paths_post(args, default_paths=None if args.from_json else ["."])
     arggroups.args_post(args, parser)
 
     arggroups.files_post(args)
@@ -323,13 +323,14 @@ def get_data(args) -> list[dict]:
         if args.exclude_dirs:
             media = [m for m in media if not is_in_excluded_dir(m["path"], args.exclude_dirs)]
     else:
-        if any([args.group_by_size, args.group_by_extensions, args.group_by_mimetypes]):
-            args.paths = [os.path.realpath(s) for s in args.paths]
+        # `--from-json` paths are JSON documents, not filesystem entries to resolve or existence-check
+        if any([args.group_by_size, args.group_by_extensions, args.group_by_mimetypes]) and not args.from_json:
+            args.paths = [os.path.realpath(s) for s in args.paths or []]
+
+        if args.hide_deleted and not args.from_json:
+            args.paths = file_utils.filter_deleted(args.paths or [])
 
         media = shell_utils.gen_d(args)
-        if args.hide_deleted:
-            args.paths = file_utils.filter_deleted(args.paths)
-
         media = filter_engine.filter_items_by_criteria(args, media)
         media = [d if "size" in d else file_utils.get_file_stats(d) for d in media]
 

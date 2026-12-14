@@ -2966,7 +2966,8 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
     $ library folder large -h
     usage: library folder large [PATH ...] [--db DATABASE] [--limit (4000)] [--depth (0)] [--sort-groups-by deleted | played]
 
-    See what folders take up space
+    See what folders take up space. Without --db, paths are scanned directly. With no paths
+    the current directory is scanned.
 
         library folder large ./video/
 
@@ -3296,6 +3297,13 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
     $ library filesystem usage -h
     usage: library filesystem usage [--db DATABASE] [PATH / SUBSTRING SEARCH] [--sort-groups-by (priority) | path | size | count] [--depth DEPTH] [--exclude-dir DIRECTORY ...]
 
+    Without --db, paths are scanned directly. With no paths the current directory is scanned.
+
+        library filesystem usage
+        library filesystem usage /mnt/media/
+
+    With --db, the positional arguments filter the database by path substring instead.
+
     To aggregate to high level folders use --parents and --depth
 
         library filesystem usage --db d7.db --parents -D=-4 --file-counts=+20000
@@ -3360,6 +3368,13 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
 
     $ library filesystem usage extensions -h
     usage: library filesystem usage extensions [--db DATABASE] [PATH / SUBSTRING SEARCH] [--sort-groups-by (priority) | path | size | count] [--depth DEPTH] [--exclude-dir DIRECTORY ...]
+
+    Without --db, paths are scanned directly. With no paths the current directory is scanned.
+
+        library filesystem usage
+        library filesystem usage /mnt/media/
+
+    With --db, the positional arguments filter the database by path substring instead.
 
     To aggregate to high level folders use --parents and --depth
 
@@ -3426,6 +3441,13 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
     $ library filesystem usage mimetypes -h
     usage: library filesystem usage mimetypes [--db DATABASE] [PATH / SUBSTRING SEARCH] [--sort-groups-by (priority) | path | size | count] [--depth DEPTH] [--exclude-dir DIRECTORY ...]
 
+    Without --db, paths are scanned directly. With no paths the current directory is scanned.
+
+        library filesystem usage
+        library filesystem usage /mnt/media/
+
+    With --db, the positional arguments filter the database by path substring instead.
+
     To aggregate to high level folders use --parents and --depth
 
         library filesystem usage --db d7.db --parents -D=-4 --file-counts=+20000
@@ -3490,6 +3512,13 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
 
     $ library filesystem usage sizes -h
     usage: library filesystem usage sizes [--db DATABASE] [PATH / SUBSTRING SEARCH] [--sort-groups-by (priority) | path | size | count] [--depth DEPTH] [--exclude-dir DIRECTORY ...]
+
+    Without --db, paths are scanned directly. With no paths the current directory is scanned.
+
+        library filesystem usage
+        library filesystem usage /mnt/media/
+
+    With --db, the positional arguments filter the database by path substring instead.
 
     To aggregate to high level folders use --parents and --depth
 

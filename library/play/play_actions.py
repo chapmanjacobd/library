@@ -351,6 +351,8 @@ def _collect_playqueue_media(args, filter_engine_obj, timer):
         media = _get_database_media(args, filter_engine_obj)
         log.debug("query: %s", timer.elapsed())
     else:
+        if not args.paths:
+            processes.exit_error("No paths passed in")
         media = file_or_folder_media(args, args.paths)
         log.debug("file_or_folder_media: %s", timer.elapsed())
     return media

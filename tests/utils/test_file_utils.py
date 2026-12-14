@@ -35,6 +35,18 @@ def test_filter_deleted(tmp_path):
     assert len(filtered) == 1
 
 
+def test_filter_deleted_keeps_relative_paths(tmp_path, monkeypatch):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "file.txt").touch()
+    monkeypatch.chdir(tmp_path)
+
+    assert file_utils.filter_deleted(["."]) == ["."]
+    assert file_utils.filter_deleted(["data"]) == ["data"]
+    assert file_utils.filter_deleted(["data/file.txt"]) == ["data/file.txt"]
+    assert file_utils.filter_deleted(["missing"]) == []
+    assert file_utils.filter_deleted(["data/missing.txt"]) == []
+
+
 def test_get_file_stats(tmp_path):
     f = tmp_path / "test.txt"
     f.write_text("hello")

@@ -26,7 +26,7 @@ def parse_args(defaults_override=None):
     arggroups.paths_or_stdin(parser, required=False)
     parser.set_defaults(**(defaults_override or {}))
     args = parser.parse_intermixed_args()
-    arggroups.database_paths_post(args)
+    arggroups.database_paths_post(args, default_paths=None if args.from_json else ["."])
     arggroups.args_post(args, parser)
 
     arggroups.files_post(args)
@@ -39,8 +39,9 @@ def get_data(args) -> list[dict]:
     filter_engine_obj = filter_engine.FilterEngine(args)
 
     def fs_gen(args):
-        if args.hide_deleted:
-            args.paths = [p for p in args.paths if os.path.exists(p)]
+        # `--from-json` paths are JSON documents, not filesystem entries to existence-check
+        if args.hide_deleted and not args.from_json:
+            args.paths = [p for p in args.paths or [] if os.path.exists(p)]
         return shell_utils.gen_d(args)
 
     files = filter_engine_obj.get_filtered_data(

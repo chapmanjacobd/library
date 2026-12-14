@@ -1,4 +1,4 @@
-import argparse, functools, importlib.util, os, random, re, sqlite3, textwrap, typing
+import argparse, functools, importlib.util, os, random, re, sqlite3, sys, textwrap, typing
 from pathlib import Path
 from shutil import which
 
@@ -291,12 +291,16 @@ def paths_or_stdin(parent_parser, required=True, destination=False):
         )
 
 
-def database_paths_post(args):
+def database_paths_post(args, default_paths: list[str] | None = None) -> None:
     if args.database:
         args.include.extend(args.paths or [])
         args.paths = []
     elif not args.paths:
-        args.paths = argparse_utils.read_stdin(getattr(args, "prog", None))
+        # Only consume stdin when it is redirected; an interactive command with a
+        # path default should not block waiting for paths the user expects to default instead.
+        if sys.stdin is not None and not sys.stdin.isatty():
+            args.paths = argparse_utils.read_stdin(getattr(args, "prog", None))
+        args.paths = args.paths or default_paths
 
 
 def add_processed_filter(parent_parser):

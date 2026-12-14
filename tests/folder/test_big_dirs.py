@@ -1,5 +1,8 @@
+import json
+
 import pytest
 
+from library.__main__ import library as lb
 from library.folder import big_dirs
 from library.utils.objects import NoneSpace
 
@@ -137,6 +140,18 @@ def test_group_media_by_depth_counts_each_file_once():
     assert folders[0]["size"] == 30
     assert folders[0]["exists"] == 2
     assert folders[0]["folders"] == 1
+
+
+def test_big_dirs_without_db_scans_relative_path(tmp_path, monkeypatch, capsys):
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "a.txt").write_bytes(b"x")
+    monkeypatch.chdir(tmp_path)
+
+    lb(["folder", "large", "data", "--to-json"])
+
+    rows = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+    assert [row["path"] for row in rows] == ["data/"]
 
 
 def test_group_media_by_depth_recomputes_medians():

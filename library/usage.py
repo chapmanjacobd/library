@@ -697,7 +697,8 @@ gallery_update = """library database update gallery DATABASE
 
 big_dirs = """library folder large [PATH ...] [--db DATABASE] [--limit (4000)] [--depth (0)] [--sort-groups-by deleted | played]
 
-    See what folders take up space
+    See what folders take up space. Without --db, paths are scanned directly. With no paths
+    the current directory is scanned.
 
         library folder large ./video/
 
@@ -733,6 +734,13 @@ big_dirs = """library folder large [PATH ...] [--db DATABASE] [--limit (4000)] [
 """
 
 disk_usage = """library filesystem usage [--db DATABASE] [PATH / SUBSTRING SEARCH] [--sort-groups-by (priority) | path | size | count] [--depth DEPTH] [--exclude-dir DIRECTORY ...]
+
+    Without --db, paths are scanned directly. With no paths the current directory is scanned.
+
+        library filesystem usage
+        library filesystem usage /mnt/media/
+
+    With --db, the positional arguments filter the database by path substring instead.
 
     To aggregate to high level folders use --parents and --depth
 

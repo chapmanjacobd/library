@@ -1,4 +1,5 @@
 import errno, mimetypes, os
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from functools import wraps
@@ -506,12 +507,14 @@ def read_file_to_dataframes(
     return dfs
 
 
-def filter_deleted(paths):
+def filter_deleted(paths: Iterable[str]) -> list[str]:
     deleted_paths = set()
 
     existing_paths = []
     for p in paths:
-        parent_path = os.path.dirname(p)
+        # `os.path.dirname(".")` and `os.path.dirname("dir")` are empty, which is
+        # not a valid path to check. Their parent is the current directory.
+        parent_path = os.path.dirname(p) or os.curdir
 
         if parent_path in deleted_paths:
             continue

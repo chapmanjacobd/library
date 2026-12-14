@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -97,6 +98,54 @@ def test_folder_stats_refreshes_after_media_change(temp_db):
 
     folder_stats.refresh_if_needed(args.db)
     assert args.db.pop("SELECT total_size FROM folder_stats WHERE parent = ?", ["/root/a"]) == 9
+
+
+def test_disk_usage_scans_relative_path_without_db(tmp_path, monkeypatch, capsys):
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "f1.txt").write_bytes(b"x" * 5)
+    (data / "f2.bin").write_bytes(b"x" * 7)
+    monkeypatch.chdir(tmp_path)
+
+    lb(["fs", "usage", "data", "--to-json"])
+
+    rows = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+    assert {Path(row["path"]) for row in rows} == {Path("data/f1.txt"), Path("data/f2.bin")}
+
+
+def test_disk_usage_defaults_to_current_directory(tmp_path, monkeypatch, capsys, mock_stdin):
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "f1.txt").write_bytes(b"x" * 5)
+    monkeypatch.chdir(tmp_path)
+
+    with mock_stdin(""):
+        lb(["fs", "usage", "--to-json"])
+
+    rows = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+    assert {Path(row["path"]) for row in rows} == {Path("data/f1.txt")}
+
+
+def test_disk_usage_reads_json_rows_without_db(tmp_path, capsys, mock_stdin):
+    path = tmp_path / "a.txt"
+    path.write_bytes(b"123")
+
+    with mock_stdin(json.dumps({"path": str(path), "size": 3}) + "\n"):
+        lb(["fs", "usage", "--from-json", "--to-json"])
+
+    rows = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+    assert [row["path"] for row in rows] == [str(path)]
+
+
+def test_disk_usage_groups_json_rows_by_extension(tmp_path, capsys, mock_stdin):
+    path = tmp_path / "a.txt"
+    path.write_text("abc")
+
+    with mock_stdin(json.dumps({"path": str(path), "size": 3}) + "\n"):
+        lb(["fs", "usage", "--from-json", "--group-by-extensions", "--to-json"])
+
+    rows = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+    assert [row["path"] for row in rows] == ["txt"]
 
 
 def test_extensions_sort_by_size_then_count():
