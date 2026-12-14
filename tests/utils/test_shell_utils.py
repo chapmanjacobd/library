@@ -13,6 +13,15 @@ def test_rename_move_file_simulate(capsys):
     assert "mv src dst" in captured.out
 
 
+def test_rglob_progress_does_not_write_stdout(tmp_path, monkeypatch, capsys):
+    (tmp_path / "a.txt").touch()
+    monkeypatch.setattr(shell_utils.consts, "PYTEST_RUNNING", False)
+
+    shell_utils.rglob(tmp_path, quiet=False)
+
+    assert capsys.readouterr().out == ""
+
+
 @patch("shutil.move")
 def test_rename_move_file_success(mock_move):
     shell_utils.rename_move_file("src", "dst")

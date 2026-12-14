@@ -169,9 +169,9 @@ def rglob(
                 f"[{base_dir_print}] {scan_stats(len(files), len(filtered_files), len(folders), len(filtered_folders))}"
             )
 
-    if not consts.PYTEST_RUNNING and not quiet:
-        print(
-            f"\r[{base_dir_print}] {scan_stats(len(files), len(filtered_files), len(folders), len(filtered_folders))}"
+    if not quiet:
+        printing.print_overwrite(
+            f"[{base_dir_print}] {scan_stats(len(files), len(filtered_files), len(folders), len(filtered_folders))}"
         )
 
     filtered_extensions = Counter(Path(s).suffix for s in filtered_files)
