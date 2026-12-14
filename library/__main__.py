@@ -273,6 +273,7 @@ NESTED_GROUP_ALIASES = {
 NESTED_COMMAND_ALIASES = {
     "fs": "filesystem",
     "ls": "list",
+    "du": "usage",
     "explore": "analyze",
     "web": "open-directory",
 }

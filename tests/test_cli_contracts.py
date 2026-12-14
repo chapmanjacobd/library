@@ -309,6 +309,19 @@ def test_nested_alias_dispatches_with_canonical_program(monkeypatch):
     assert called == [("library filesystem list", ["--db", "files.db"])]
 
 
+def test_fs_du_alias_dispatches_to_disk_usage(monkeypatch):
+    called = []
+
+    def record_call():
+        called.append((sys.argv[0], sys.argv[1:]))
+
+    monkeypatch.setattr("library.filesystem.disk_usage.disk_usage", record_call)
+
+    lb(["fs", "du", "--db", "files.db"])
+
+    assert called == [("library filesystem usage", ["--db", "files.db"])]
+
+
 @pytest.mark.parametrize("command", [["open-directory"], ["web"]])
 def test_database_directory_command_dispatches_with_canonical_program(monkeypatch, command):
     called = []
@@ -590,6 +603,8 @@ def test_db_and_fs_are_resource_group_aliases():
     assert nested_target(["fs", "free", "mounts"]) == ("disk-free", 3)
     assert nested_target(["filesystem", "list"]) == ("filesystem", 2)
     assert nested_target(["fs", "usage"]) == ("disk-usage", 2)
+    assert nested_target(["fs", "du"]) == ("disk-usage", 2)
+    assert nested_target(["filesystem", "du"]) == ("disk-usage", 2)
 
 
 def test_download_block_is_nested_under_download():

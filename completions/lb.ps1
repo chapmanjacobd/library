@@ -730,45 +730,69 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'mountusage *' { 'filesystem mounts stats'; break }
         'mu *' { 'filesystem mounts stats'; break }
         'filesystem usage extensions' { 'filesystem usage extensions'; break }
+        'filesystem du extensions' { 'filesystem usage extensions'; break }
         'fs usage extensions' { 'filesystem usage extensions'; break }
+        'fs du extensions' { 'filesystem usage extensions'; break }
         'filesystems usage extensions' { 'filesystem usage extensions'; break }
+        'filesystems du extensions' { 'filesystem usage extensions'; break }
         'extensions' { 'filesystem usage extensions'; break }
         'exts' { 'filesystem usage extensions'; break }
         'filesystem usage extensions *' { 'filesystem usage extensions'; break }
+        'filesystem du extensions *' { 'filesystem usage extensions'; break }
         'fs usage extensions *' { 'filesystem usage extensions'; break }
+        'fs du extensions *' { 'filesystem usage extensions'; break }
         'filesystems usage extensions *' { 'filesystem usage extensions'; break }
+        'filesystems du extensions *' { 'filesystem usage extensions'; break }
         'extensions *' { 'filesystem usage extensions'; break }
         'exts *' { 'filesystem usage extensions'; break }
         'filesystem usage mimetypes' { 'filesystem usage mimetypes'; break }
+        'filesystem du mimetypes' { 'filesystem usage mimetypes'; break }
         'fs usage mimetypes' { 'filesystem usage mimetypes'; break }
+        'fs du mimetypes' { 'filesystem usage mimetypes'; break }
         'filesystems usage mimetypes' { 'filesystem usage mimetypes'; break }
+        'filesystems du mimetypes' { 'filesystem usage mimetypes'; break }
         'mimetypes' { 'filesystem usage mimetypes'; break }
         'types' { 'filesystem usage mimetypes'; break }
         'filesystem usage mimetypes *' { 'filesystem usage mimetypes'; break }
+        'filesystem du mimetypes *' { 'filesystem usage mimetypes'; break }
         'fs usage mimetypes *' { 'filesystem usage mimetypes'; break }
+        'fs du mimetypes *' { 'filesystem usage mimetypes'; break }
         'filesystems usage mimetypes *' { 'filesystem usage mimetypes'; break }
+        'filesystems du mimetypes *' { 'filesystem usage mimetypes'; break }
         'mimetypes *' { 'filesystem usage mimetypes'; break }
         'types *' { 'filesystem usage mimetypes'; break }
         'filesystem usage modified' { 'filesystem usage modified'; break }
+        'filesystem du modified' { 'filesystem usage modified'; break }
         'fs usage modified' { 'filesystem usage modified'; break }
+        'fs du modified' { 'filesystem usage modified'; break }
         'filesystems usage modified' { 'filesystem usage modified'; break }
+        'filesystems du modified' { 'filesystem usage modified'; break }
         'modified-hist' { 'filesystem usage modified'; break }
         'modified_hist' { 'filesystem usage modified'; break }
         'modifiedhist' { 'filesystem usage modified'; break }
         'filesystem usage modified *' { 'filesystem usage modified'; break }
+        'filesystem du modified *' { 'filesystem usage modified'; break }
         'fs usage modified *' { 'filesystem usage modified'; break }
+        'fs du modified *' { 'filesystem usage modified'; break }
         'filesystems usage modified *' { 'filesystem usage modified'; break }
+        'filesystems du modified *' { 'filesystem usage modified'; break }
         'modified-hist *' { 'filesystem usage modified'; break }
         'modified_hist *' { 'filesystem usage modified'; break }
         'modifiedhist *' { 'filesystem usage modified'; break }
         'filesystem usage sizes' { 'filesystem usage sizes'; break }
+        'filesystem du sizes' { 'filesystem usage sizes'; break }
         'fs usage sizes' { 'filesystem usage sizes'; break }
+        'fs du sizes' { 'filesystem usage sizes'; break }
         'filesystems usage sizes' { 'filesystem usage sizes'; break }
+        'filesystems du sizes' { 'filesystem usage sizes'; break }
         'size' { 'filesystem usage sizes'; break }
         'sizes' { 'filesystem usage sizes'; break }
         'filesystem usage sizes *' { 'filesystem usage sizes'; break }
+        'filesystem du sizes *' { 'filesystem usage sizes'; break }
         'fs usage sizes *' { 'filesystem usage sizes'; break }
+        'fs du sizes *' { 'filesystem usage sizes'; break }
         'filesystems usage sizes *' { 'filesystem usage sizes'; break }
+        'filesystems du sizes *' { 'filesystem usage sizes'; break }
         'size *' { 'filesystem usage sizes'; break }
         'sizes *' { 'filesystem usage sizes'; break }
         'folder copy mergerfs' { 'folder copy mergerfs'; break }
@@ -1283,8 +1307,11 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'fs mounts' { 'filesystem mounts'; break }
         'filesystems mounts' { 'filesystem mounts'; break }
         'filesystem usage' { 'filesystem usage'; break }
+        'filesystem du' { 'filesystem usage'; break }
         'fs usage' { 'filesystem usage'; break }
+        'fs du' { 'filesystem usage'; break }
         'filesystems usage' { 'filesystem usage'; break }
+        'filesystems du' { 'filesystem usage'; break }
         'disk-usage' { 'filesystem usage'; break }
         'disk_usage' { 'filesystem usage'; break }
         'diskusage' { 'filesystem usage'; break }
@@ -2957,7 +2984,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-Completion @('dedupe', 'normalize', 'hash', 'compare', 'similar', 'case-conflicts', 'media-hash', 'media-compare', 'check')
         }
         'filesystem' {
-            New-Completion @('list', 'ls', 'usage', 'mounts')
+            New-Completion @('list', 'ls', 'usage', 'du', 'mounts')
         }
         'folder' {
             New-Completion @('merge', 'copy', 'move', 'large', 'scatter', 'similar', 'organize')
