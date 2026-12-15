@@ -20,7 +20,17 @@ def clamp_index(arr, idx):
     return arr[min(max(idx, 0), len(arr) - 1)]
 
 
+PYTEST_RUNNING = "pytest" in sys.modules
+
+
 def argparse_log() -> logging.Logger:
+    logger = logging.getLogger("library")
+    if PYTEST_RUNNING:
+        # Leave pytest's capture and caplog handling in charge of test output.
+        logger.addHandler(logging.NullHandler())
+        logger.setLevel(logging.WARNING)
+        return logger
+
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--verbose", "-v", action="count", default=0)
     parser.add_argument("--no-pdb", action="store_true")
@@ -49,7 +59,6 @@ def argparse_log() -> logging.Logger:
     else:
         logging.basicConfig(format="%(message)s")
 
-    logger = logging.getLogger("library")
     logger.setLevel(clamp_index(log_levels, args.verbose))
     return logger
 
