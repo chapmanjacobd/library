@@ -390,7 +390,8 @@ def auto_mcda(args, alternatives, minimize_cols, df=None):
         method_names = ["TOPSIS", "MABAC"]
         votes = []
         for ranking_method in methods:
-            pref = ranking_method(alternatives_np, weights, goal_directions)
+            # Inputs are normalized above; pymcdm's validation warns on valid dominant/dominated alternatives.
+            pref = ranking_method(alternatives_np, weights, goal_directions, validation=False)
             votes.append(pref)
         if pairwise_enabled:
             votes.append(pairwise_rank(raw_alternatives_np, weights, goal_directions))
