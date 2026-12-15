@@ -278,6 +278,9 @@ def get_playlist_metadata(args, playlist_path):
         if added_media_count > 1:
             printing.print_overwrite(f"[{playlist_path}] Added {added_media_count} media")
 
+    if added_media_count > 1:
+        printing.print_overwrite_end()
+
     if added_media_count == 0:
         from rich import inspect
 

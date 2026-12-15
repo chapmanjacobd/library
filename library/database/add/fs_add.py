@@ -345,7 +345,7 @@ def _process_chunks(args, path, new_files, n_jobs):
                 )
 
             extract_chunk(args, iterables.conform([results.get(file_path) for file_path in chunk_paths]))
-        print()
+        printing.print_overwrite_end()
     finally:
         if thread_pool is not None:
             thread_pool.shutdown()

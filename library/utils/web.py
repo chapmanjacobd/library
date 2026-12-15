@@ -1387,7 +1387,7 @@ def download_internet_archive(args, url: str) -> str | None:
         raise RuntimeError(msg) from excinfo
     finally:
         if progress_started:
-            print(file=sys.stderr)
+            printing.print_overwrite_end()
 
     if errors:
         access_message = " (access-restricted-item=true; item may require a loan)" if access_restricted else ""

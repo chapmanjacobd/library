@@ -70,4 +70,5 @@ def pushshift_extract(args=None) -> None:
             save_data(args, reddit_posts, media)
 
     save_data(args, reddit_posts, media)
+    printing.print_overwrite_end()
     print("\n")

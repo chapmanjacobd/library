@@ -279,6 +279,7 @@ def spider(args, paths: list):
             f"Pages to scan {len(paths)} link scan: {new_media_count} new [{len(known_paths)} known]"
         )
 
+    printing.print_overwrite_end()
     return new_media_count
 
 
@@ -302,7 +303,7 @@ def _web_add_without_extract(args):
             add_media(args, [consolidate_media(args, path)])
             media_new.add(path)
         printing.print_overwrite(f"Link import: {len(media_new)} new [{len(media_known)} known]")
-    print()
+    printing.print_overwrite_end()
 
 
 def _web_add_spider(args):

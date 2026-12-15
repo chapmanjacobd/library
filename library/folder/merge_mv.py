@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from library import usage
 from library.folder import filter_src
 from library.folder.filter_src import process_time_filters, track_moved
-from library.utils import arggroups, argparse_utils, devices, path_utils, processes, shell_utils
+from library.utils import arggroups, argparse_utils, devices, path_utils, printing, processes, shell_utils
 from library.utils.consts import SC
 from library.utils.log_utils import log
 from library.utils.shell_utils import rglob_gen
@@ -381,6 +381,8 @@ def mmv_folders(args, mv_fn, sources, destination, shortcut_allowed=False):
             )
         ):
             f.result()
+    if args.verbose > 0 and not args.simulate:
+        printing.print_overwrite_end()
 
 
 def merge_mv(defaults_override=None):

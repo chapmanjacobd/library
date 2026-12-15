@@ -206,6 +206,7 @@ def torrents_add():
                 _save_torrent_info(args, torrent_info, known_hashes, idx, num_paths, start_time)
 
     if num_paths > 0:
+        printing.print_overwrite_end()
         print("Extracted metadata from", num_paths, "files")
 
         if not args.db["media"].detect_fts():

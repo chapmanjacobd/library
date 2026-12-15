@@ -69,6 +69,19 @@ def test_print_overwrite_uses_output_stream(monkeypatch):
     assert output.getvalue().endswith("progress\033[K")
 
 
+def test_print_overwrite_end_uses_output_stream(monkeypatch):
+    class TTYBuffer(io.StringIO):
+        def isatty(self):
+            return True
+
+    output = TTYBuffer()
+    monkeypatch.setattr(consts, "PYTEST_RUNNING", False)
+
+    printing.print_overwrite_end(output)
+
+    assert output.getvalue() == "\n"
+
+
 class SecondsToHHMMSSTestCase(unittest.TestCase):
     def test_positive_seconds(self):
         assert printing.seconds_to_hhmmss(1) == "    0:01"

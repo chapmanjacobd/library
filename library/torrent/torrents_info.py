@@ -992,12 +992,12 @@ def _apply_tracker_actions(args, qbt_client, torrents):
         for index, torrent in enumerate(torrents):
             printing.print_overwrite("Adding tracker", index + 1, "of", len(torrents), args.add_tracker)
             qbt_client.torrents_add_trackers(torrent.hash, args.add_tracker)
-        print()
+        printing.print_overwrite_end()
     if args.remove_tracker:
         for index, torrent in enumerate(torrents):
             printing.print_overwrite("Removing tracker", index + 1, "of", len(torrents), args.remove_tracker)
             qbt_client.torrents_remove_trackers(torrent.hash, args.remove_tracker)
-        print()
+        printing.print_overwrite_end()
 
 
 def _export_torrents(args, qbt_client, torrents):
@@ -1017,7 +1017,7 @@ def _export_torrents(args, qbt_client, torrents):
                 log.warning("Unable to export %s (%s): %s", torrent.name, torrent.hash, exc)
                 continue
             (export_path / file_name).write_bytes(torrent_file)
-        print()
+        printing.print_overwrite_end()
 
 
 def _delete_torrents(args, qbt_client, torrents, torrent_hashes):

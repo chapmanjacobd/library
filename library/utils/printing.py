@@ -28,6 +28,13 @@ def print_overwrite(*text, **kwargs):
         print("\r" + text, end="\033[K", **kwargs)
 
 
+def print_overwrite_end(file=None):
+    file = sys.stderr if file is None else file
+    if consts.PYTEST_RUNNING or not file.isatty():
+        return
+    print(file=file)
+
+
 class MultilineOverwriteConsole:
     def __init__(self, stream=None):
         self.stream = stream or sys.stdout

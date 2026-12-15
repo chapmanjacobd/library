@@ -1,4 +1,4 @@
-import json, random, sys, time
+import json, random, time
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 import requests
@@ -286,7 +286,7 @@ def _scan_page(args, page_path, page_count):
             else:
                 page_new[link] = objects.merge_dict_values_str(page_new.get(link) or {}, link_dict)
             printing.print_overwrite(f"Page {page_count} link scan: {len(page_new)} new [{len(page_known)} known]")
-        print(file=sys.stderr)
+        printing.print_overwrite_end()
         if (
             not args.recursive
             and not (args.backfill_pages or args.fixed_pages)
@@ -378,7 +378,7 @@ def _add_titles(args):
         d["title"] = web.get_title(args, url)
         add_media(args, [d])
         printing.print_overwrite(f"Link import: {len(media_new)} new [{len(media_known)} known]")
-    print()
+    printing.print_overwrite_end()
 
 
 def _add_without_extract(args):
@@ -393,7 +393,7 @@ def _add_without_extract(args):
             add_media(args, [path])
             media_new.add(path)
         printing.print_overwrite(f"Link import: {len(media_new)} new [{len(media_known)} known]")
-    print()
+    printing.print_overwrite_end()
 
 
 def _add_extracted(args):

@@ -1,5 +1,5 @@
 import functools
-import json, re, subprocess, sys
+import json, re, subprocess
 from copy import deepcopy
 from pathlib import Path
 from subprocess import CalledProcessError
@@ -215,11 +215,11 @@ def _extract_playlist_info(ydl, yt_dlp, args, playlist_path, count_before_extrac
         return False
     except error_type:
         if state.added_media_count > count_before_extract:
-            sys.stderr.write("\n")
+            printing.print_overwrite_end()
         db_playlists.log_problem(args, playlist_path)
     else:
         if state.added_media_count > count_before_extract:
-            sys.stderr.write("\n")
+            printing.print_overwrite_end()
         if not playlist:
             if args.safe:
                 log.error("DownloadError skipping %s", playlist_path)
@@ -596,7 +596,7 @@ def get_extra_metadata(args, playlist_path, playlist_dl_opts=None) -> list[dict]
 
             current_video_count += 1
             printing.print_overwrite(f"[{playlist_path}] {current_video_count} of {len(videos)} extra metadata fetched")
-        print()
+        printing.print_overwrite_end()
 
 
 def get_video_metadata(args, playlist_path) -> dict | None:
