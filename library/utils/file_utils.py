@@ -498,9 +498,8 @@ def read_file_to_dataframes(
     if transpose:
 
         def transpose_df(df):
-            df.loc[-1] = df.columns
-            df = df.sort_index().reset_index(drop=True).T
-            return df
+            header = pd.DataFrame([df.columns], columns=df.columns)
+            return pd.concat([header, df], ignore_index=True).T
 
         dfs = [NDF(t.df_name, transpose_df(t.df)) for t in dfs]
 
