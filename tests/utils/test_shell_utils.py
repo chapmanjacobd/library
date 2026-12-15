@@ -19,7 +19,19 @@ def test_rglob_progress_does_not_write_stdout(tmp_path, monkeypatch, capsys):
 
     shell_utils.rglob(tmp_path, quiet=False)
 
-    assert capsys.readouterr().out == ""
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""
+
+
+def test_rglob_progress_ends_with_newline(tmp_path, monkeypatch, capsys):
+    (tmp_path / "a.txt").touch()
+    monkeypatch.setattr(shell_utils.consts, "PYTEST_RUNNING", False)
+    monkeypatch.setattr("sys.stderr.isatty", lambda: True)
+
+    shell_utils.rglob(tmp_path, quiet=False)
+
+    assert capsys.readouterr().err.endswith("\n")
 
 
 @patch("shutil.move")

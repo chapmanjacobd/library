@@ -1,4 +1,4 @@
-import errno, os, shlex, shutil, tempfile
+import errno, os, shlex, shutil, sys, tempfile
 from collections import Counter
 from collections.abc import Iterable
 from fnmatch import fnmatch
@@ -173,6 +173,8 @@ def rglob(
         printing.print_overwrite(
             f"[{base_dir_print}] {scan_stats(len(files), len(filtered_files), len(folders), len(filtered_folders))}"
         )
+        if not consts.PYTEST_RUNNING and sys.stderr.isatty():
+            print(file=sys.stderr)
 
     filtered_extensions = Counter(Path(s).suffix for s in filtered_files)
     log.info("Filtered extensions: %s", filtered_extensions)
