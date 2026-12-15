@@ -219,6 +219,9 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 [tool.pytest.ini_options]
 addopts = "--ignore=tests/data"
 testpaths = ["tests"]
+filterwarnings = [
+  "ignore:ssl.OP_NO_SSL.*options are deprecated:DeprecationWarning:urllib3.util.ssl_",
+]
 
 [tool.pyright]
 exclude = [
