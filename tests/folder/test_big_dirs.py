@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 
@@ -151,7 +152,7 @@ def test_big_dirs_without_db_scans_relative_path(tmp_path, monkeypatch, capsys):
     lb(["folder", "large", "data", "--to-json"])
 
     rows = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
-    assert [row["path"] for row in rows] == ["data/"]
+    assert [row["path"] for row in rows] == [os.path.join("data", "")]
 
 
 def test_group_media_by_depth_recomputes_medians():
