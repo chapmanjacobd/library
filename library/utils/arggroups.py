@@ -3107,6 +3107,11 @@ def torrents_start(parser):
     parser.add_argument("--stop", "--pause", action="store_true", default=False, help="Add torrent stopped")
     parser.add_argument("--force-start", action=argparse.BooleanOptionalAction, help="Add torrent force-started")
     parser.add_argument(
+        "--remap",
+        action="store_true",
+        help="Match existing files by size, recheck, and start only after reverting failed matches (requires --scan)",
+    )
+    parser.add_argument(
         "--delete-torrent", action=argparse.BooleanOptionalAction, default=True, help="Delete torrent file after adding"
     )
     parser.add_argument(

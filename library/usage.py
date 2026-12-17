@@ -2317,7 +2317,7 @@ torrents_add = """library database add torrents DATABASE PATH ...
 """
 
 
-torrents_start = """library torrent start [--prefix /mnt/d/] [--scan] PATH ...
+torrents_start = """library torrent start [--prefix /mnt/d/] [--scan] [--remap] PATH ...
 
     Start torrent files in qBittorrent-nox
 
@@ -2330,6 +2330,11 @@ torrents_start = """library torrent start [--prefix /mnt/d/] [--scan] PATH ...
     so qBittorrent hash-scans and moves any incomplete data into place. Torrents with
     no file matches are logged, skipped, and their .torrent files are left in place.
     --scan overrides the --tracker-dirnames layout when choosing save paths.
+
+    Use --remap with --scan to match existing files with different names by size.
+    The torrent is added stopped, remapped, rechecked, and started only after the
+    check completes. Same-size files with incorrect content are reverted to their
+    original torrent paths before the final start.
 """
 
 torrents_dump = """library torrent dump [--trackers] PATH ...

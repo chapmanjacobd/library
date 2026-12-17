@@ -20,6 +20,8 @@ def parse_args():
 
     arggroups.paths_or_stdin(parser)
     args = parser.parse_args()
+    if args.remap and not args.scan:
+        parser.error("--remap requires --scan")
     arggroups.args_post(args, parser)
     return args
 
@@ -120,7 +122,7 @@ def scan_torrent_location(torrent, roots, max_depth=3):
     return None, None
 
 
-def torrent_paths(args, torrent, temp_prefix, download_prefix):
+def torrent_paths_with_location(args, torrent, temp_prefix, download_prefix):
     if args.scan:
         roots = [temp_prefix, download_prefix]
         if args.tracker_dirnames:
@@ -129,16 +131,16 @@ def torrent_paths(args, torrent, temp_prefix, download_prefix):
                 roots += [temp_prefix / tracker, download_prefix / tracker]
         root, location = scan_torrent_location(torrent, roots)
         if not location:
-            return None, None
+            return None, None, None
         log.debug("Found files for %s at %s (root %s)", torrent.name(), location, root)
 
         if root == temp_prefix or temp_prefix in root.parents:
             # files live under the temp/downloading prefix: keep them as the temp path,
             # and let the download prefix be the final save path
-            return download_prefix, location
+            return download_prefix, location, location
         # files live under the download/seeding prefix: use them as the final save path,
         # and the temp prefix as where any incomplete data would go
-        return location, temp_prefix
+        return location, temp_prefix, location
 
     download_path = download_prefix
     temp_path = temp_prefix
@@ -147,6 +149,13 @@ def torrent_paths(args, torrent, temp_prefix, download_prefix):
         if tracker:
             download_path /= tracker
             temp_path /= tracker
+    return download_path, temp_path, None
+
+
+def torrent_paths(args, torrent, temp_prefix, download_prefix):
+    download_path, temp_path, _location = torrent_paths_with_location(
+        args, torrent, temp_prefix, download_prefix
+    )
     return download_path, temp_path
 
 
@@ -175,7 +184,9 @@ def _expand_torrent_paths(paths):
 
 def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
     torrent = torrent_decode(path)
-    download_path, temp_path = torrent_paths(args, torrent, temp_prefix, download_prefix)
+    download_path, temp_path, remap_path = torrent_paths_with_location(
+        args, torrent, temp_prefix, download_prefix
+    )
     if download_path is None:
         log.warning(
             "Skipping %s: no file matches under %s or %s (torrent file left in place)",
@@ -190,16 +201,89 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         save_path=download_path,
         tags=["library"],
         use_auto_torrent_management=False,
-        is_stopped=args.stop,
+        is_stopped=args.stop or args.remap,
         add_to_top_of_queue=False,
     )
     info_hash = wait_torrent_loaded(qbt_client, torrent)
+    if info_hash and args.remap:
+        if remap_path is None:
+            raise ValueError("Unable to determine an existing file location for --remap")
+        remap_and_check(qbt_client, info_hash, remap_path)
     if info_hash and not args.stop:
         qbt_client.torrents_start(info_hash)
     if info_hash and args.force_start is not None:
         qbt_client.torrents_set_force_start(args.force_start, torrent_hashes=info_hash)
     if args.delete_torrent:
         trash(args, path)
+
+
+def _wait_for_recheck(qbt_client, info_hash, max_attempts=900):
+    for _attempt in range(max_attempts):
+        torrents = qbt_client.torrents_info(torrent_hashes=info_hash)
+        if not torrents:
+            message = f"Torrent disappeared during recheck: {info_hash}"
+            raise ValueError(message)
+        state = str(getattr(torrents[0], "state", "")).casefold()
+        if "checking" not in state:
+            return
+        sleep(1)
+    message = f"Timed out waiting for torrent recheck: {info_hash}"
+    raise TimeoutError(message)
+
+
+def remap_and_check(qbt_client, info_hash, search_path):
+    from library.torrent import torrent_remap
+
+    torrent_files = [
+        torrent_remap.TorrentFile(index=int(file.index), name=str(file.name), size=int(file.size))
+        for file in qbt_client.torrents_files(torrent_hash=info_hash)
+    ]
+    result = torrent_remap.match_torrent_files(
+        torrent_files,
+        torrent_remap.scan_files(search_path),
+        search_path,
+        same_extension=True,
+    )
+
+    for match in result.ambiguous:
+        log.warning("Not remapping ambiguous file %s", match.torrent_file.name)
+    for torrent_file in result.unmatched:
+        log.warning("No same-size file found for %s", torrent_file.name)
+
+    for rename in result.renames:
+        print(f"Remapping {rename.old_path} -> {rename.new_path}")
+        qbt_client.torrents_rename_file(
+            torrent_hash=info_hash,
+            old_path=rename.old_path,
+            new_file_name=rename.new_path,
+        )
+
+    print("Checking torrent before starting")
+    qbt_client.torrents_recheck(torrent_hashes=[info_hash])
+    _wait_for_recheck(qbt_client, info_hash)
+
+    files_by_index = {
+        int(file.index): file for file in qbt_client.torrents_files(torrent_hash=info_hash)
+    }
+    failed = [
+        rename
+        for rename in result.renames
+        if float(getattr(files_by_index.get(rename.index), "progress", 0)) < 1
+    ]
+    if not failed:
+        return
+
+    for rename in failed:
+        print(f"Reverting failed remap {rename.new_path} -> {rename.old_path}")
+        qbt_client.torrents_rename_file(
+            torrent_hash=info_hash,
+            old_path=rename.new_path,
+            new_file_name=rename.old_path,
+        )
+
+    print("Checking torrent after reverting failed remaps")
+    qbt_client.torrents_recheck(torrent_hashes=[info_hash])
+    _wait_for_recheck(qbt_client, info_hash)
 
 
 def torrents_start():

@@ -1,3 +1,4 @@
+from pathlib import Path
 import sys
 from types import ModuleType, SimpleNamespace
 
@@ -12,7 +13,8 @@ def test_start_qbittorrent_allows_unauthenticated_api(monkeypatch):
         def __init__(self, **_kwargs):
             pass
 
-        def auth_log_in(self):
+        @staticmethod
+        def auth_log_in():
             raise LoginFailedError
 
     qbittorrentapi = ModuleType("qbittorrentapi")
@@ -29,3 +31,88 @@ def test_start_qbittorrent_allows_unauthenticated_api(monkeypatch):
     args = SimpleNamespace(host="localhost", port=8080, username=None, password=None)
 
     assert isinstance(torrents_start.start_qBittorrent(args), Client)
+
+
+def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, tmp_path: Path):
+    candidate = tmp_path / "renamed.mkv"
+    candidate.write_bytes(b"abc")
+
+    class FakeQBit:
+        def __init__(self):
+            self.file = SimpleNamespace(index=0, name="video.mkv", size=3, progress=0)
+            self.states = iter(["checkingDL", "downloading", "checkingDL", "missingFiles"])
+            self.calls = []
+
+        def torrents_files(self, *, torrent_hash):
+            assert torrent_hash == "hash"
+            return [self.file]
+
+        def torrents_rename_file(self, **kwargs):
+            self.calls.append(("rename", kwargs))
+            self.file.name = kwargs["new_file_name"]
+
+        def torrents_recheck(self, **kwargs):
+            self.calls.append(("recheck", kwargs))
+
+        def torrents_info(self, **kwargs):
+            self.calls.append(("info", kwargs))
+            return [SimpleNamespace(state=next(self.states))]
+
+    monkeypatch.setattr(torrents_start, "sleep", lambda _seconds: None)
+    qbt_client = FakeQBit()
+
+    torrents_start.remap_and_check(qbt_client, "hash", tmp_path)
+
+    assert [kind for kind, _kwargs in qbt_client.calls if kind in {"rename", "recheck"}] == [
+        "rename",
+        "recheck",
+        "rename",
+        "recheck",
+    ]
+    assert qbt_client.calls[0][1]["new_file_name"] == "renamed.mkv"
+    reverted = [kwargs for kind, kwargs in qbt_client.calls if kind == "rename"][1]
+    assert reverted["old_path"] == "renamed.mkv"
+    assert reverted["new_file_name"] == "video.mkv"
+
+
+def test_start_torrent_remaps_before_starting(monkeypatch, tmp_path: Path):
+    torrent = SimpleNamespace(name=lambda: "Example")
+    events = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**kwargs):
+            events.append(("add", kwargs))
+
+        @staticmethod
+        def torrents_start(info_hash):
+            events.append(("start", info_hash))
+
+        @staticmethod
+        def torrents_set_force_start(force_start, **kwargs):
+            events.append(("force-start", force_start, kwargs))
+
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda _path: torrent)
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), tmp_path),
+    )
+    monkeypatch.setattr(torrents_start, "wait_torrent_loaded", lambda *_args: "hash")
+    monkeypatch.setattr(torrents_start, "remap_and_check", lambda *_args: events.append(("remap",)))
+
+    args = SimpleNamespace(
+        scan=True,
+        remap=True,
+        stop=False,
+        force_start=None,
+        delete_torrent=False,
+        tracker_dirnames=False,
+    )
+
+    torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
+    )
+
+    assert [event[0] for event in events] == ["add", "remap", "start"]
+    assert events[0][1]["is_stopped"] is True
