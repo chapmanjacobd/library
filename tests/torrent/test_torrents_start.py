@@ -33,6 +33,20 @@ def test_start_qbittorrent_allows_unauthenticated_api(monkeypatch):
     assert isinstance(torrents_start.start_qBittorrent(args), Client)
 
 
+def test_scan_torrent_location_finds_renamed_files_by_size(tmp_path: Path):
+    root = tmp_path / "downloading"
+    location = root / "actual"
+    location.mkdir(parents=True)
+    (location / "renamed.mkv").write_bytes(b"abc")
+
+    torrent = SimpleNamespace(
+        num_files=lambda: 1,
+        files=lambda: [SimpleNamespace(path="video.mkv", size=3)],
+    )
+
+    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, location)
+
+
 def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, tmp_path: Path):
     candidate = tmp_path / "renamed.mkv"
     candidate.write_bytes(b"abc")

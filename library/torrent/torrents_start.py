@@ -104,10 +104,55 @@ def start_qBittorrent(args):
     return qbt_client
 
 
-def scan_torrent_location(torrent, roots, max_depth=3):
+def _scan_torrent_location_by_size(torrent_files, roots, max_depth):
+    from library.torrent import torrent_remap
+
+    remap_files = [
+        torrent_remap.TorrentFile(index=index, name=str(file.path), size=int(file.size))
+        for index, file in enumerate(torrent_files)
+    ]
+    expected_sizes = {file.size for file in remap_files}
+    for raw_root in roots:
+        root = Path(raw_root)
+        if not root.is_dir():
+            continue
+
+        candidates = []
+        for dirpath, dirnames, filenames in os.walk(root):
+            depth = len(Path(dirpath).relative_to(root).parts)
+            if depth > max_depth:
+                dirnames[:] = []
+                continue
+            if any(
+                (Path(dirpath) / filename).stat().st_size in expected_sizes
+                for filename in filenames
+                if (Path(dirpath) / filename).is_file()
+            ):
+                candidates.append(Path(dirpath))
+
+        best_location = None
+        best_match_count = 0
+        for candidate in candidates:
+            result = torrent_remap.match_torrent_files(
+                remap_files,
+                torrent_remap.scan_files(candidate),
+                candidate,
+                same_extension=True,
+            )
+            if result.matched_count > best_match_count:
+                best_location = candidate
+                best_match_count = result.matched_count
+        if best_location is not None:
+            return root, best_location
+
+    return None, None
+
+
+def scan_torrent_location(torrent, roots, max_depth=3, *, allow_size_match=False):
     if torrent.num_files() == 0:
         return None, None
-    first_file = Path(next(iter(torrent.files())).path)
+    torrent_files = list(torrent.files())
+    first_file = Path(torrent_files[0].path)
     for raw_root in roots:
         root = Path(raw_root)
         if not root.is_dir():
@@ -119,6 +164,9 @@ def scan_torrent_location(torrent, roots, max_depth=3):
                 continue
             if (Path(dirpath) / first_file).exists():
                 return root, Path(dirpath)
+
+    if allow_size_match:
+        return _scan_torrent_location_by_size(torrent_files, roots, max_depth)
     return None, None
 
 
@@ -129,7 +177,7 @@ def torrent_paths_with_location(args, torrent, temp_prefix, download_prefix):
             tracker = get_tracker_domain(torrent)
             if tracker:
                 roots += [temp_prefix / tracker, download_prefix / tracker]
-        root, location = scan_torrent_location(torrent, roots)
+        root, location = scan_torrent_location(torrent, roots, allow_size_match=args.remap)
         if not location:
             return None, None, None
         log.debug("Found files for %s at %s (root %s)", torrent.name(), location, root)
