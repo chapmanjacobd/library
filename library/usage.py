@@ -2352,6 +2352,20 @@ torrent_match = """library torrent match TORRENT_DIRECTORY SEARCH_DIRECTORY ...
     Use --min-pieces to require more than one matching piece.
 """
 
+torrent_remap = """library torrent remap SEARCH_DIRECTORY [TORRENT_SEARCH ...]
+
+    Match existing files to torrents already loaded in qBittorrent by size and
+    print the file-path renames that would make qBittorrent use them. Matching
+    is one-to-one; ambiguous and unmatched files are never changed.
+
+        library torrent remap /mnt/d/library/ --all --simulate
+        library torrent remap /mnt/d/library/ Ubuntu --check
+
+    Use --no-same-extension to allow different file extensions. Changes are
+    confirmed before they are applied unless --yes is provided. Use --all to
+    explicitly process every torrent.
+"""
+
 torrent_audit = """library torrent audit [--exclude PATH ...]
 
     Audit qBittorrent's referenced files against the filesystem. Report files

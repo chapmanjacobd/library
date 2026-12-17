@@ -158,6 +158,7 @@ COMMANDS = (
     CommandSpec('torrent remaining', 'torrents-remaining', ('torrent-remaining',), 'library.torrent.torrents_remaining.torrents_remaining'),
     CommandSpec('torrent dump', 'torrents-dump', ('torrent-dump',), 'library.torrent.torrents_dump.torrents_dump'),
     CommandSpec('torrent match', 'torrent-match', (), 'library.torrent.torrent_match.torrent_match'),
+    CommandSpec('torrent remap', 'torrent-remap', (), 'library.torrent.torrent_remap.torrent_remap'),
     CommandSpec('torrent audit', 'torrent-audit', (), 'library.torrent.torrent_audit.torrent_audit'),
     CommandSpec('database update filesystem', 'fs-update', ('filesystem-update', 'xu'), 'library.database.add.fs_add.fs_update'),
     CommandSpec('database update video', 'tube-update', ('dlupdate', 'tu'), 'library.database.add.tube_add.tube_update'),

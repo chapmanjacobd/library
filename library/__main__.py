@@ -185,6 +185,7 @@ progs = {
         "torrent remaining": "Overview of torrents by mountpoint (qBittorrent-nox)",
         "torrent dump": "Print torrent file info",
         "torrent match": "Match files on disk against torrent piece hashes",
+        "torrent remap": "Remap qBittorrent file paths to existing files",
         "torrent audit": "Find qBittorrent duplicate and orphan files",
     },
     "Database updating subcommands": {

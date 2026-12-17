@@ -641,8 +641,9 @@ def test_new_feature_commands_route_to_canonical_targets(command, target):
     assert nested_target(command) == (target, len(command))
 
 
-def test_torrent_match_and_audit_are_nested_under_torrent():
+def test_torrent_commands_are_nested_under_torrent():
     assert nested_target(["torrent", "match"]) == ("torrent-match", 2)
+    assert nested_target(["torrent", "remap"]) == ("torrent-remap", 2)
     assert nested_target(["torrent", "audit"]) == ("torrent-audit", 2)
 
 

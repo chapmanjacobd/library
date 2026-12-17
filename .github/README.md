@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.3.4; 146 subcommands)
+    library (v4.3.4; 147 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -477,6 +477,8 @@ flat commands are now only reachable through a group (for example
     │ torrent dump           │ Print torrent file info                               │
     ├────────────────────────┼───────────────────────────────────────────────────────┤
     │ torrent match          │ Match files on disk against torrent piece hashes      │
+    ├────────────────────────┼───────────────────────────────────────────────────────┤
+    │ torrent remap          │ Remap qBittorrent file paths to existing files        │
     ├────────────────────────┼───────────────────────────────────────────────────────┤
     │ torrent audit          │ Find qBittorrent duplicate and orphan files           │
     ╰────────────────────────┴───────────────────────────────────────────────────────╯
@@ -4999,6 +5001,27 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
         library torrent match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
 
     Use --min-pieces to require more than one matching piece.
+
+
+</details>
+
+###### torrent remap
+
+<details><summary>Remap qBittorrent file paths to existing files</summary>
+
+    $ library torrent remap -h
+    usage: library torrent remap SEARCH_DIRECTORY [TORRENT_SEARCH ...]
+
+    Match existing files to torrents already loaded in qBittorrent by size and
+    print the file-path renames that would make qBittorrent use them. Matching
+    is one-to-one; ambiguous and unmatched files are never changed.
+
+        library torrent remap /mnt/d/library/ --all --simulate
+        library torrent remap /mnt/d/library/ Ubuntu --check
+
+    Use --no-same-extension to allow different file extensions. Changes are
+    confirmed before they are applied unless --yes is provided. Use --all to
+    explicitly process every torrent.
 
 
 </details>

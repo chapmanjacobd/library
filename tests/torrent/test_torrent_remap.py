@@ -1,0 +1,137 @@
+from pathlib import Path
+from types import SimpleNamespace
+
+from library.torrent import torrent_remap
+
+
+def test_match_torrent_files_prefers_exact_relative_path(tmp_path: Path):
+    root = tmp_path / "library"
+    expected = root / "Series" / "episode.mkv"
+    other = root / "Other" / "episode.mkv"
+    expected.parent.mkdir(parents=True)
+    other.parent.mkdir(parents=True)
+    expected.write_bytes(b"x" * 10)
+    other.write_bytes(b"x" * 10)
+
+    result = torrent_remap.match_torrent_files(
+        [torrent_remap.TorrentFile(index=0, name="Series/episode.mkv", size=10)],
+        torrent_remap.scan_files(root),
+        root,
+        same_extension=True,
+    )
+
+    assert result.matched_count == 1
+    assert result.renames == []
+    assert result.unmatched == []
+    assert result.ambiguous == []
+
+
+def test_match_torrent_files_creates_relative_rename_for_unique_size(tmp_path: Path):
+    root = tmp_path / "library"
+    candidate = root / "renamed.mkv"
+    candidate.parent.mkdir(parents=True)
+    candidate.write_bytes(b"x" * 10)
+
+    result = torrent_remap.match_torrent_files(
+        [torrent_remap.TorrentFile(index=3, name="episode.mkv", size=10)],
+        torrent_remap.scan_files(root),
+        root,
+        same_extension=True,
+    )
+
+    assert result.matched_count == 1
+    assert [(rename.old_path, rename.new_path, rename.index) for rename in result.renames] == [
+        ("episode.mkv", "renamed.mkv", 3)
+    ]
+
+
+def test_match_torrent_files_leaves_ambiguous_candidates_unselected(tmp_path: Path):
+    root = tmp_path / "library"
+    for name in ("one.mkv", "two.mkv"):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x" * 10)
+
+    result = torrent_remap.match_torrent_files(
+        [torrent_remap.TorrentFile(index=0, name="episode.mkv", size=10)],
+        torrent_remap.scan_files(root),
+        root,
+        same_extension=True,
+    )
+
+    assert result.matched_count == 0
+    assert result.renames == []
+    assert result.unmatched == []
+    assert len(result.ambiguous) == 1
+
+
+def test_match_torrent_files_does_not_reuse_disk_file(tmp_path: Path):
+    root = tmp_path / "library"
+    candidate = root / "renamed.mkv"
+    candidate.parent.mkdir(parents=True)
+    candidate.write_bytes(b"x" * 10)
+
+    result = torrent_remap.match_torrent_files(
+        [
+            torrent_remap.TorrentFile(index=0, name="one.mkv", size=10),
+            torrent_remap.TorrentFile(index=1, name="two.mkv", size=10),
+        ],
+        torrent_remap.scan_files(root),
+        root,
+        same_extension=True,
+    )
+
+    assert result.matched_count == 1
+    assert len(result.renames) == 1
+    assert len(result.unmatched) == 1
+
+
+def test_match_torrent_files_can_ignore_extensions(tmp_path: Path):
+    root = tmp_path / "library"
+    candidate = root / "episode.avi"
+    candidate.parent.mkdir(parents=True)
+    candidate.write_bytes(b"x" * 10)
+    torrent_file = torrent_remap.TorrentFile(index=0, name="episode.mkv", size=10)
+
+    same_extension = torrent_remap.match_torrent_files(
+        [torrent_file], torrent_remap.scan_files(root), root, same_extension=True
+    )
+    any_extension = torrent_remap.match_torrent_files(
+        [torrent_file], torrent_remap.scan_files(root), root, same_extension=False
+    )
+
+    assert len(same_extension.unmatched) == 1
+    assert any_extension.matched_count == 1
+
+
+def test_select_torrents_requires_explicit_scope():
+    torrents = [SimpleNamespace(hash="abc", name="Example", save_path="/downloads", content_path="/downloads/Example")]
+
+    assert torrent_remap.select_torrents(torrents, ["abc"], select_all=False) == torrents
+    assert torrent_remap.select_torrents(torrents, [], select_all=True) == torrents
+
+
+def test_apply_renames_uses_qbittorrent_api_argument_names():
+    calls = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_rename_file(**kwargs):
+            calls.append(kwargs)
+
+    torrent = SimpleNamespace(hash="abc", name="Example")
+    result = torrent_remap.MatchResult(
+        renames=[torrent_remap.RenameOperation(index=0, old_path="old.mkv", new_path="new.mkv", size=10)],
+        unmatched=[],
+        ambiguous=[],
+        matched_count=1,
+    )
+
+    assert torrent_remap.apply_renames(FakeQBit(), [(torrent, result)]) == ["abc"]
+    assert calls == [
+        {
+            "torrent_hash": "abc",
+            "old_path": "old.mkv",
+            "new_file_name": "new.mkv",
+        }
+    ]
