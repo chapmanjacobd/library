@@ -76,10 +76,18 @@ def scan_files(root: Path) -> list[DiskFile]:
         message = f"Search directory not found: {root}"
         raise FileNotFoundError(message)
     root = root.resolve()
-    return sorted(
-        (DiskFile(path=path, size=path.stat().st_size) for path in root.rglob("*") if path.is_file()),
-        key=lambda file: file.path,
-    )
+    disk_files = []
+    for path in root.rglob("*"):
+        try:
+            if not path.is_file():
+                continue
+            resolved = path.resolve()
+            resolved.relative_to(root)
+            size = resolved.stat().st_size
+        except (OSError, ValueError):
+            continue
+        disk_files.append(DiskFile(path=path, size=size))
+    return sorted(disk_files, key=lambda file: file.path)
 
 
 def _torrent_path(path: str) -> PurePosixPath:
@@ -121,13 +129,11 @@ def match_torrent_files(
         candidates_by_size.setdefault(disk_file.size, []).append(disk_file)
 
     used_files: set[DiskFile] = set()
-    renames = []
-    unmatched = []
-    ambiguous = []
-    matched_count = 0
+    torrent_paths = [_torrent_path(torrent_file.name) for torrent_file in torrent_files]
+    selected_files: list[DiskFile | None] = [None] * len(torrent_files)
 
-    for torrent_file in torrent_files:
-        torrent_path = _torrent_path(torrent_file.name)
+    def candidates_for(index: int) -> list[DiskFile]:
+        torrent_file = torrent_files[index]
         candidates = [
             disk_file
             for disk_file in candidates_by_size.get(torrent_file.size, [])
@@ -135,33 +141,54 @@ def match_torrent_files(
         ]
         if same_extension:
             candidates = [disk_file for disk_file in candidates if _same_extension(torrent_file.name, disk_file.path)]
+        return candidates
 
-        if not candidates:
-            unmatched.append(torrent_file)
-            continue
+    def select(index: int, selected: DiskFile) -> None:
+        selected_files[index] = selected
+        used_files.add(selected)
 
+    for index, torrent_path in enumerate(torrent_paths):
         relative_matches = [
             disk_file
-            for disk_file in candidates
+            for disk_file in candidates_for(index)
             if _relative_disk_path(search_root, disk_file.path) == torrent_path.as_posix()
         ]
+        if len(relative_matches) == 1:
+            select(index, relative_matches[0])
+
+    for index, torrent_path in enumerate(torrent_paths):
+        if selected_files[index] is not None:
+            continue
         basename_matches = [
             disk_file
-            for disk_file in candidates
+            for disk_file in candidates_for(index)
             if disk_file.path.name.casefold() == torrent_path.name.casefold()
         ]
+        if len(basename_matches) == 1:
+            select(index, basename_matches[0])
 
-        if len(relative_matches) == 1:
-            selected = relative_matches[0]
-        elif len(basename_matches) == 1:
-            selected = basename_matches[0]
-        elif len(candidates) == 1:
-            selected = candidates[0]
-        else:
-            ambiguous.append(AmbiguousMatch(torrent_file=torrent_file, candidates=tuple(candidates)))
+    for index in range(len(torrent_files)):
+        if selected_files[index] is not None:
+            continue
+        candidates = candidates_for(index)
+        if len(candidates) == 1:
+            select(index, candidates[0])
+
+    renames = []
+    unmatched = []
+    ambiguous = []
+    matched_count = 0
+    for index, torrent_file in enumerate(torrent_files):
+        torrent_path = torrent_paths[index]
+        selected = selected_files[index]
+        if selected is None:
+            candidates = candidates_for(index)
+            if candidates:
+                ambiguous.append(AmbiguousMatch(torrent_file=torrent_file, candidates=tuple(candidates)))
+            else:
+                unmatched.append(torrent_file)
             continue
 
-        used_files.add(selected)
         matched_count += 1
         new_path = _relative_disk_path(search_root, selected.path)
         if torrent_path.as_posix() != new_path:

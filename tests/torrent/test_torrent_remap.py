@@ -65,6 +65,45 @@ def test_match_torrent_files_leaves_ambiguous_candidates_unselected(tmp_path: Pa
     assert len(result.ambiguous) == 1
 
 
+def test_match_torrent_files_resolves_exact_matches_before_unique_sizes(tmp_path: Path):
+    root = tmp_path / "library"
+    for name in ("a.mkv", "c.mkv"):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x" * 10)
+
+    result = torrent_remap.match_torrent_files(
+        [
+            torrent_remap.TorrentFile(index=0, name="b.mkv", size=10),
+            torrent_remap.TorrentFile(index=1, name="a.mkv", size=10),
+        ],
+        torrent_remap.scan_files(root),
+        root,
+        same_extension=True,
+    )
+
+    assert result.matched_count == 2
+    assert result.ambiguous == []
+    assert result.unmatched == []
+    assert [(rename.index, rename.old_path, rename.new_path) for rename in result.renames] == [
+        (0, "b.mkv", "c.mkv")
+    ]
+
+
+def test_scan_files_skips_symlinks_outside_search_root(tmp_path: Path):
+    root = tmp_path / "library"
+    root.mkdir()
+    inside = root / "inside.mkv"
+    inside.write_bytes(b"x" * 10)
+    outside = tmp_path / "outside.mkv"
+    outside.write_bytes(b"x" * 5)
+    (root / "link.mkv").symlink_to(outside)
+
+    disk_files = torrent_remap.scan_files(root)
+
+    assert [disk_file.path.name for disk_file in disk_files] == ["inside.mkv"]
+
+
 def test_match_torrent_files_does_not_reuse_disk_file(tmp_path: Path):
     root = tmp_path / "library"
     candidate = root / "renamed.mkv"
