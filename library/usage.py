@@ -2466,7 +2466,7 @@ torrents_remaining = """library torrent remaining
 """
 
 
-allocate_torrents = """library torrent allocate
+allocate_torrents = """library torrent allocate [--match-path] [--match-size]
 
     Use a Computer DB and a Torrent DB to allocate and deplete global free space
 
@@ -2475,6 +2475,11 @@ allocate_torrents = """library torrent allocate
     Filter to specific words or tracker
 
         library torrent allocate computers.db torrents.db -s specific words or tracker
+
+    The matching options are forwarded to each remote `torrent start` command:
+
+        library torrent allocate --match-path computers.db torrents.db
+        library torrent allocate --match-path --match-size computers.db torrents.db
 """
 
 getty_add = """library database add getty DATABASE
