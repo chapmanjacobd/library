@@ -2360,8 +2360,8 @@ torrent_match = """library torrent match TORRENT_DIRECTORY SEARCH_DIRECTORY ...
 torrent_remap = """library torrent remap SEARCH_DIRECTORY [TORRENT_SEARCH ...]
 
     Match existing files to torrents already loaded in qBittorrent by size and
-    print the file-path renames that would make qBittorrent use them. Matching
-    is one-to-one; ambiguous and unmatched files are never changed.
+    print the file-path renames that would make qBittorrent use them. Files with
+    multiple matching candidates are treated as ambiguous and left unchanged.
 
         library torrent remap /mnt/d/library/ --all --simulate
         library torrent remap /mnt/d/library/ Ubuntu --check
