@@ -76,6 +76,46 @@ def test_scan_torrent_location_ignores_same_size_file_outside_torrent_directory(
     assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, root)
 
 
+def test_scan_torrent_location_ignores_only_same_size_file_outside_torrent_directory(tmp_path: Path):
+    root = tmp_path / "downloading"
+    location = root / "Show" / "S01"
+    location.mkdir(parents=True)
+    (root / "other.mkv").write_bytes(b"xyz")
+
+    torrent = SimpleNamespace(
+        num_files=lambda: 1,
+        files=lambda: [SimpleNamespace(path="Show/S01/episode.mkv", size=3)],
+    )
+
+    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (None, None)
+
+
+def test_scan_torrent_location_prefers_complete_match_in_later_root(tmp_path: Path):
+    temp_root = tmp_path / "downloading"
+    download_root = tmp_path / "seeding"
+    for root in (temp_root, download_root):
+        (root / "Show" / "S01").mkdir(parents=True)
+        (root / "Show" / "S02").mkdir(parents=True)
+
+    (temp_root / "Show" / "S01" / "noise.mkv").write_bytes(b"abc")
+
+    (download_root / "Show" / "S01" / "renamed1.mkv").write_bytes(b"abc")
+    (download_root / "Show" / "S02" / "renamed2.mkv").write_bytes(b"defg")
+
+    torrent = SimpleNamespace(
+        num_files=lambda: 2,
+        files=lambda: [
+            SimpleNamespace(path="Show/S01/episode1.mkv", size=3),
+            SimpleNamespace(path="Show/S02/episode2.mkv", size=4),
+        ],
+    )
+
+    assert torrents_start.scan_torrent_location(torrent, [temp_root, download_root], allow_size_match=True) == (
+        download_root,
+        download_root,
+    )
+
+
 def test_scan_torrent_location_matches_multi_directory_torrent(tmp_path: Path):
     root = tmp_path / "downloading"
     first = root / "Show" / "S01"
@@ -112,6 +152,43 @@ def test_remap_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path)
         def __init__(self):
             self.file = SimpleNamespace(index=0, name="video.mkv", size=3, progress=0)
             self.states = iter(["stoppedDL", "checkingDL", "downloading"])
+            self.calls = []
+
+        def torrents_files(self, *, torrent_hash):
+            assert torrent_hash == "hash"
+            return [self.file]
+
+        def torrents_rename_file(self, **kwargs):
+            self.calls.append(("rename", kwargs))
+            self.file.name = kwargs["new_path"]
+
+        def torrents_recheck(self, **kwargs):
+            self.calls.append(("recheck", kwargs))
+
+        def torrents_info(self, **kwargs):
+            self.calls.append(("info", kwargs))
+            state = next(self.states)
+            if state == "downloading":
+                self.file.progress = 1
+            return [SimpleNamespace(state=state)]
+
+    monkeypatch.setattr(torrents_start, "sleep", lambda _seconds: None)
+    qbt_client = FakeQBit()
+
+    torrents_start.remap_and_check(qbt_client, "hash", tmp_path)
+
+    assert [kind for kind, _kwargs in qbt_client.calls if kind == "rename"] == ["rename"]
+    assert [kind for kind, _kwargs in qbt_client.calls if kind == "recheck"] == ["recheck"]
+
+
+def test_remap_and_check_waits_through_delayed_recheck_start(monkeypatch, tmp_path: Path):
+    candidate = tmp_path / "renamed.mkv"
+    candidate.write_bytes(b"abc")
+
+    class FakeQBit:
+        def __init__(self):
+            self.file = SimpleNamespace(index=0, name="video.mkv", size=3, progress=0)
+            self.states = iter(["stoppedDL"] * 25 + ["checkingDL", "downloading"])
             self.calls = []
 
         def torrents_files(self, *, torrent_hash):

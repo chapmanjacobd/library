@@ -150,7 +150,16 @@ def _candidate_locations(disk_files, specs_by_size, root: Path, max_depth: int) 
 def _score_location(root: Path, candidate: Path, disk_files, remap_files):
     from library.torrent import torrent_remap
 
-    candidate_files = [disk_file for disk_file in disk_files if disk_file.path.is_relative_to(candidate)]
+    expected_parents = {
+        PurePosixPath(remap_file.name.replace("\\", "/")).parent
+        for remap_file in remap_files
+    }
+    candidate_files = [
+        disk_file
+        for disk_file in disk_files
+        if disk_file.path.is_relative_to(candidate)
+        and PurePosixPath(disk_file.path.relative_to(candidate).as_posix()).parent in expected_parents
+    ]
     result = torrent_remap.match_torrent_files(
         remap_files,
         candidate_files,
@@ -185,23 +194,23 @@ def _scan_torrent_location_by_size(torrent_files, roots, max_depth):
         )
     expected_sizes = set(specs_by_size)
 
+    best_root = None
+    best_location = None
+    best_score = None
     for raw_root in roots:
         root = Path(raw_root)
         if not root.is_dir():
             continue
         disk_files = _scan_root_disk_files(root, expected_sizes)
         locations = _candidate_locations(disk_files, specs_by_size, root, max_depth)
-        best_location = None
-        best_score = None
         for candidate in sorted(locations, key=str):
             score = _score_location(root, candidate, disk_files, remap_files)
             if score is not None and (best_score is None or score > best_score):
                 best_score = score
+                best_root = root
                 best_location = candidate
-        if best_location is not None:
-            return root, best_location
 
-    return None, None
+    return best_root, best_location
 
 
 def scan_torrent_location(torrent, roots, max_depth=3, *, allow_size_match=False):
@@ -321,7 +330,9 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         trash(args, path)
 
 
-def _wait_for_recheck(qbt_client, info_hash, max_attempts=900, start_grace_attempts=10):
+def _wait_for_recheck(qbt_client, info_hash, max_attempts=900, start_grace_attempts=600):
+    # qBittorrent may not enter a checking state immediately after torrents_recheck.
+    # Poll at 0.1s for up to ~60s before assuming a fast recheck already finished.
     saw_checking = False
     for attempt in range(max_attempts):
         torrents = qbt_client.torrents_info(torrent_hashes=info_hash)
