@@ -116,75 +116,77 @@ def _same_extension(torrent_name: str, disk_path: Path) -> bool:
     return PurePosixPath(torrent_name).suffix.casefold() == disk_path.suffix.casefold()
 
 
-def match_torrent_files(
-    torrent_files: list[TorrentFile],
-    disk_files: list[DiskFile],
-    search_root: Path,
+def _eligible_candidates(
+    torrent_file: TorrentFile,
+    candidates_by_size: dict[int, list[DiskFile]],
+    used_files: set[DiskFile],
     *,
     same_extension: bool,
-) -> MatchResult:
-    search_root = search_root.expanduser().resolve()
-    candidates_by_size: dict[int, list[DiskFile]] = {}
-    for disk_file in disk_files:
-        candidates_by_size.setdefault(disk_file.size, []).append(disk_file)
-
-    used_files: set[DiskFile] = set()
-    torrent_paths = [_torrent_path(torrent_file.name) for torrent_file in torrent_files]
-    selected_files: list[DiskFile | None] = [None] * len(torrent_files)
-
-    def candidates_for(index: int) -> list[DiskFile]:
-        torrent_file = torrent_files[index]
-        candidates = [
-            disk_file
-            for disk_file in candidates_by_size.get(torrent_file.size, [])
-            if disk_file not in used_files
-        ]
-        if same_extension:
-            candidates = [disk_file for disk_file in candidates if _same_extension(torrent_file.name, disk_file.path)]
+) -> list[DiskFile]:
+    candidates = [
+        disk_file for disk_file in candidates_by_size.get(torrent_file.size, []) if disk_file not in used_files
+    ]
+    if not same_extension:
         return candidates
+    return [disk_file for disk_file in candidates if _same_extension(torrent_file.name, disk_file.path)]
 
-    def select(index: int, selected: DiskFile) -> None:
-        selected_files[index] = selected
-        used_files.add(selected)
 
-    for index, torrent_path in enumerate(torrent_paths):
-        relative_matches = [
-            disk_file
-            for disk_file in candidates_for(index)
-            if _relative_disk_path(search_root, disk_file.path) == torrent_path.as_posix()
-        ]
-        if len(relative_matches) == 1:
-            select(index, relative_matches[0])
+def _is_exact_relative_match(search_root: Path, torrent_path: PurePosixPath, disk_file: DiskFile) -> bool:
+    return _relative_disk_path(search_root, disk_file.path) == torrent_path.as_posix()
 
-    for index, torrent_path in enumerate(torrent_paths):
+
+def _is_parent_relative_match(search_root: Path, torrent_path: PurePosixPath, disk_file: DiskFile) -> bool:
+    return PurePosixPath(_relative_disk_path(search_root, disk_file.path)).parent == torrent_path.parent
+
+
+def _is_basename_match(_search_root: Path, torrent_path: PurePosixPath, disk_file: DiskFile) -> bool:
+    return disk_file.path.name.casefold() == torrent_path.name.casefold()
+
+
+def _select_matching_files(
+    torrent_paths: list[PurePosixPath],
+    selected_files: list[DiskFile | None],
+    used_files: set[DiskFile],
+    *,
+    candidates_for,
+    search_root: Path,
+    matcher,
+) -> None:
+    for index in range(len(torrent_paths)):
         if selected_files[index] is not None:
             continue
-        parent_matches = [
+        matches = [
             disk_file
             for disk_file in candidates_for(index)
-            if PurePosixPath(_relative_disk_path(search_root, disk_file.path)).parent == torrent_path.parent
+            if matcher(search_root, torrent_paths[index], disk_file)
         ]
-        if len(parent_matches) == 1:
-            select(index, parent_matches[0])
+        if len(matches) == 1:
+            selected_files[index] = matches[0]
+            used_files.add(matches[0])
 
-    for index, torrent_path in enumerate(torrent_paths):
-        if selected_files[index] is not None:
-            continue
-        basename_matches = [
-            disk_file
-            for disk_file in candidates_for(index)
-            if disk_file.path.name.casefold() == torrent_path.name.casefold()
-        ]
-        if len(basename_matches) == 1:
-            select(index, basename_matches[0])
 
+def _select_unique_by_size(
+    torrent_files: list[TorrentFile],
+    selected_files: list[DiskFile | None],
+    used_files: set[DiskFile],
+    candidates_for,
+) -> None:
     for index in range(len(torrent_files)):
         if selected_files[index] is not None:
             continue
         candidates = candidates_for(index)
         if len(candidates) == 1:
-            select(index, candidates[0])
+            selected_files[index] = candidates[0]
+            used_files.add(candidates[0])
 
+
+def _build_match_result(
+    torrent_files: list[TorrentFile],
+    torrent_paths: list[PurePosixPath],
+    selected_files: list[DiskFile | None],
+    candidates_for,
+    search_root: Path,
+) -> MatchResult:
     renames = []
     unmatched = []
     ambiguous = []
@@ -211,13 +213,49 @@ def match_torrent_files(
                     size=torrent_file.size,
                 )
             )
-
     return MatchResult(
         renames=renames,
         unmatched=unmatched,
         ambiguous=ambiguous,
         matched_count=matched_count,
     )
+
+
+def match_torrent_files(
+    torrent_files: list[TorrentFile],
+    disk_files: list[DiskFile],
+    search_root: Path,
+    *,
+    same_extension: bool,
+) -> MatchResult:
+    search_root = search_root.expanduser().resolve()
+    candidates_by_size: dict[int, list[DiskFile]] = {}
+    for disk_file in disk_files:
+        candidates_by_size.setdefault(disk_file.size, []).append(disk_file)
+
+    used_files: set[DiskFile] = set()
+    torrent_paths = [_torrent_path(torrent_file.name) for torrent_file in torrent_files]
+    selected_files: list[DiskFile | None] = [None] * len(torrent_files)
+
+    def candidates_for(index: int) -> list[DiskFile]:
+        return _eligible_candidates(
+            torrent_files[index],
+            candidates_by_size,
+            used_files,
+            same_extension=same_extension,
+        )
+
+    for matcher in (_is_exact_relative_match, _is_parent_relative_match, _is_basename_match):
+        _select_matching_files(
+            torrent_paths,
+            selected_files,
+            used_files,
+            candidates_for=candidates_for,
+            search_root=search_root,
+            matcher=matcher,
+        )
+    _select_unique_by_size(torrent_files, selected_files, used_files, candidates_for)
+    return _build_match_result(torrent_files, torrent_paths, selected_files, candidates_for, search_root)
 
 
 def select_torrents(torrents, queries: list[str], *, select_all: bool):

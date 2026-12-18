@@ -115,6 +115,7 @@ def test_remap_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path)
             self.calls = []
 
         def torrents_files(self, *, torrent_hash):
+            assert torrent_hash == "hash"
             return [self.file]
 
         def torrents_rename_file(self, **kwargs):
@@ -125,6 +126,7 @@ def test_remap_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path)
             self.calls.append(("recheck", kwargs))
 
         def torrents_info(self, **kwargs):
+            self.calls.append(("info", kwargs))
             state = next(self.states)
             if state == "downloading":
                 self.file.progress = 1
