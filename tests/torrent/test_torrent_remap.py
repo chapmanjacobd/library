@@ -173,6 +173,27 @@ def test_select_torrents_requires_explicit_scope():
     assert torrent_remap.select_torrents(torrents, [], select_all=True) == torrents
 
 
+def test_torrent_remap_can_process_all_torrents(monkeypatch, tmp_path: Path, capsys):
+    torrent = SimpleNamespace(hash="abc", name="Example")
+    args = SimpleNamespace(
+        search_directory=tmp_path,
+        torrent_search=[],
+        all=True,
+        same_extension=True,
+    )
+    qbt_client = SimpleNamespace(
+        torrents_info=lambda: [torrent],
+        torrents_files=lambda **_kwargs: [],
+    )
+    monkeypatch.setattr(torrent_remap, "parse_args", lambda: args)
+    monkeypatch.setattr(torrent_remap, "scan_files", lambda _root: [])
+    monkeypatch.setattr(torrent_remap.torrents_start, "start_qBittorrent", lambda _args: qbt_client)
+
+    torrent_remap.torrent_remap()
+
+    assert "No renames needed." in capsys.readouterr().out
+
+
 def test_apply_renames_uses_qbittorrent_api_argument_names():
     calls = []
 

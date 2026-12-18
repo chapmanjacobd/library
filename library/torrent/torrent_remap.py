@@ -313,7 +313,7 @@ def torrent_remap() -> None:
     search_root = args.search_directory.expanduser().resolve()
     disk_files = scan_files(search_root)
     qbt_client = torrents_start.start_qBittorrent(args)
-    torrents = select_torrents(qbt_client.torrents_info(), args.torrent_search, args.all)
+    torrents = select_torrents(qbt_client.torrents_info(), args.torrent_search, select_all=args.all)
     if not torrents:
         raise ValueError("No torrents matched the requested search")
 
