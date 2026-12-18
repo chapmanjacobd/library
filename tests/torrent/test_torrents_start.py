@@ -47,6 +47,14 @@ def test_scan_torrent_location_finds_renamed_files_by_size(tmp_path: Path):
     assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, location)
 
 
+def test_remap_implies_scan(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr("sys.argv", ["torrent-start", "--remap", str(tmp_path / "example.torrent")])
+
+    args = torrents_start.parse_args()
+
+    assert args.scan is True
+
+
 def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, tmp_path: Path):
     candidate = tmp_path / "renamed.mkv"
     candidate.write_bytes(b"abc")

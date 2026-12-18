@@ -2331,7 +2331,7 @@ torrents_start = """library torrent start [--prefix /mnt/d/] [--scan] [--remap] 
     no file matches are logged, skipped, and their .torrent files are left in place.
     --scan overrides the --tracker-dirnames layout when choosing save paths.
 
-    Use --remap with --scan to match existing files with different names by size.
+    Use --remap to locate and match existing files with different names by size.
     The torrent is added stopped, remapped, rechecked, and started only after the
     check completes. Same-size files with incorrect content are reverted to their
     original torrent paths before the final start.

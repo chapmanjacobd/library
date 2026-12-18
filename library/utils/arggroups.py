@@ -3109,7 +3109,7 @@ def torrents_start(parser):
     parser.add_argument(
         "--remap",
         action="store_true",
-        help="Match existing files by size, recheck, and start only after reverting failed matches (requires --scan)",
+        help="Locate and match existing files by size, recheck, and start only after reverting failed matches",
     )
     parser.add_argument(
         "--delete-torrent", action=argparse.BooleanOptionalAction, default=True, help="Delete torrent file after adding"

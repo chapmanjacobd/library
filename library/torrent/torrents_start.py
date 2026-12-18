@@ -20,8 +20,8 @@ def parse_args():
 
     arggroups.paths_or_stdin(parser)
     args = parser.parse_args()
-    if args.remap and not args.scan:
-        parser.error("--remap requires --scan")
+    if args.remap:
+        args.scan = True
     arggroups.args_post(args, parser)
     return args
 
