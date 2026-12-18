@@ -33,7 +33,7 @@ def test_start_qbittorrent_allows_unauthenticated_api(monkeypatch):
     assert isinstance(torrents_start.start_qBittorrent(args), Client)
 
 
-def test_scan_torrent_location_finds_renamed_files_by_size(tmp_path: Path):
+def test_match_torrent_location_finds_renamed_files_by_size(tmp_path: Path):
     root = tmp_path / "downloading"
     location = root / "actual"
     location.mkdir(parents=True)
@@ -44,10 +44,25 @@ def test_scan_torrent_location_finds_renamed_files_by_size(tmp_path: Path):
         files=lambda: [SimpleNamespace(path="video.mkv", size=3)],
     )
 
-    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, location)
+    assert torrents_start.match_torrent_location(torrent, [root], match_size=True) == (root, location)
 
 
-def test_scan_torrent_location_preserves_nested_torrent_path(tmp_path: Path):
+def test_match_torrent_location_requires_both_path_and_size_when_requested(tmp_path: Path):
+    root = tmp_path / "downloading"
+    location = root / "actual"
+    location.mkdir(parents=True)
+    (location / "video.mkv").write_bytes(b"wrong")
+
+    torrent = SimpleNamespace(
+        num_files=lambda: 1,
+        files=lambda: [SimpleNamespace(path="video.mkv", size=3)],
+    )
+
+    assert torrents_start.match_torrent_location(torrent, [root], match_path=True) == (root, location)
+    assert torrents_start.match_torrent_location(torrent, [root], match_path=True, match_size=True) == (None, None)
+
+
+def test_match_torrent_location_preserves_nested_torrent_path(tmp_path: Path):
     root = tmp_path / "downloading"
     location = root / "Show" / "S01"
     location.mkdir(parents=True)
@@ -58,10 +73,10 @@ def test_scan_torrent_location_preserves_nested_torrent_path(tmp_path: Path):
         files=lambda: [SimpleNamespace(path="Show/S01/episode.mkv", size=3)],
     )
 
-    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, root)
+    assert torrents_start.match_torrent_location(torrent, [root], match_size=True) == (root, root)
 
 
-def test_scan_torrent_location_ignores_same_size_file_outside_torrent_directory(tmp_path: Path):
+def test_match_torrent_location_ignores_same_size_file_outside_torrent_directory(tmp_path: Path):
     root = tmp_path / "downloading"
     location = root / "Show" / "S01"
     location.mkdir(parents=True)
@@ -73,10 +88,10 @@ def test_scan_torrent_location_ignores_same_size_file_outside_torrent_directory(
         files=lambda: [SimpleNamespace(path="Show/S01/episode.mkv", size=3)],
     )
 
-    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, root)
+    assert torrents_start.match_torrent_location(torrent, [root], match_size=True) == (root, root)
 
 
-def test_scan_torrent_location_ignores_only_same_size_file_outside_torrent_directory(tmp_path: Path):
+def test_match_torrent_location_ignores_only_same_size_file_outside_torrent_directory(tmp_path: Path):
     root = tmp_path / "downloading"
     location = root / "Show" / "S01"
     location.mkdir(parents=True)
@@ -87,10 +102,10 @@ def test_scan_torrent_location_ignores_only_same_size_file_outside_torrent_direc
         files=lambda: [SimpleNamespace(path="Show/S01/episode.mkv", size=3)],
     )
 
-    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (None, None)
+    assert torrents_start.match_torrent_location(torrent, [root], match_size=True) == (None, None)
 
 
-def test_scan_torrent_location_prefers_complete_match_in_later_root(tmp_path: Path):
+def test_match_torrent_location_prefers_complete_match_in_later_root(tmp_path: Path):
     temp_root = tmp_path / "downloading"
     download_root = tmp_path / "seeding"
     for root in (temp_root, download_root):
@@ -110,13 +125,13 @@ def test_scan_torrent_location_prefers_complete_match_in_later_root(tmp_path: Pa
         ],
     )
 
-    assert torrents_start.scan_torrent_location(torrent, [temp_root, download_root], allow_size_match=True) == (
+    assert torrents_start.match_torrent_location(torrent, [temp_root, download_root], match_size=True) == (
         download_root,
         download_root,
     )
 
 
-def test_scan_torrent_location_matches_multi_directory_torrent(tmp_path: Path):
+def test_match_torrent_location_matches_multi_directory_torrent(tmp_path: Path):
     root = tmp_path / "downloading"
     first = root / "Show" / "S01"
     second = root / "Show" / "S02"
@@ -133,18 +148,22 @@ def test_scan_torrent_location_matches_multi_directory_torrent(tmp_path: Path):
         ],
     )
 
-    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, root)
+    assert torrents_start.match_torrent_location(torrent, [root], match_size=True) == (root, root)
 
 
-def test_remap_implies_scan(monkeypatch, tmp_path: Path):
-    monkeypatch.setattr("sys.argv", ["torrent-start", "--remap", str(tmp_path / "example.torrent")])
+def test_match_options_are_independent(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(
+        "sys.argv",
+        ["torrent-start", "--match-path", "--match-size", str(tmp_path / "example.torrent")],
+    )
 
     args = torrents_start.parse_args()
 
-    assert args.scan is True
+    assert args.match_path is True
+    assert args.match_size is True
 
 
-def test_remap_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path):
+def test_match_files_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path):
     candidate = tmp_path / "renamed.mkv"
     candidate.write_bytes(b"abc")
 
@@ -175,13 +194,13 @@ def test_remap_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path)
     monkeypatch.setattr(torrents_start, "sleep", lambda _seconds: None)
     qbt_client = FakeQBit()
 
-    torrents_start.remap_and_check(qbt_client, "hash", tmp_path)
+    torrents_start.match_files_and_check(qbt_client, "hash", tmp_path)
 
     assert [kind for kind, _kwargs in qbt_client.calls if kind == "rename"] == ["rename"]
     assert [kind for kind, _kwargs in qbt_client.calls if kind == "recheck"] == ["recheck"]
 
 
-def test_remap_and_check_waits_through_delayed_recheck_start(monkeypatch, tmp_path: Path):
+def test_match_files_and_check_waits_through_delayed_recheck_start(monkeypatch, tmp_path: Path):
     candidate = tmp_path / "renamed.mkv"
     candidate.write_bytes(b"abc")
 
@@ -212,13 +231,13 @@ def test_remap_and_check_waits_through_delayed_recheck_start(monkeypatch, tmp_pa
     monkeypatch.setattr(torrents_start, "sleep", lambda _seconds: None)
     qbt_client = FakeQBit()
 
-    torrents_start.remap_and_check(qbt_client, "hash", tmp_path)
+    torrents_start.match_files_and_check(qbt_client, "hash", tmp_path)
 
     assert [kind for kind, _kwargs in qbt_client.calls if kind == "rename"] == ["rename"]
     assert [kind for kind, _kwargs in qbt_client.calls if kind == "recheck"] == ["recheck"]
 
 
-def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, tmp_path: Path):
+def test_match_files_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, tmp_path: Path):
     candidate = tmp_path / "renamed.mkv"
     candidate.write_bytes(b"abc")
 
@@ -246,7 +265,7 @@ def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, 
     monkeypatch.setattr(torrents_start, "sleep", lambda _seconds: None)
     qbt_client = FakeQBit()
 
-    torrents_start.remap_and_check(qbt_client, "hash", tmp_path)
+    torrents_start.match_files_and_check(qbt_client, "hash", tmp_path)
 
     assert [kind for kind, _kwargs in qbt_client.calls if kind in {"rename", "recheck"}] == [
         "rename",
@@ -260,7 +279,7 @@ def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, 
     assert reverted["new_path"] == "video.mkv"
 
 
-def test_start_torrent_remaps_before_starting(monkeypatch, tmp_path: Path):
+def test_start_torrent_matches_files_before_starting(monkeypatch, tmp_path: Path):
     torrent = SimpleNamespace(name=lambda: "Example")
     events = []
 
@@ -284,11 +303,11 @@ def test_start_torrent_remaps_before_starting(monkeypatch, tmp_path: Path):
         lambda *_args: (Path("/save"), Path("/temp"), tmp_path),
     )
     monkeypatch.setattr(torrents_start, "wait_torrent_loaded", lambda *_args: "hash")
-    monkeypatch.setattr(torrents_start, "remap_and_check", lambda *_args: events.append(("remap",)))
+    monkeypatch.setattr(torrents_start, "match_files_and_check", lambda *_args: events.append(("match-files",)))
 
     args = SimpleNamespace(
-        scan=True,
-        remap=True,
+        match_path=True,
+        match_size=True,
         stop=False,
         force_start=None,
         delete_torrent=False,
@@ -299,5 +318,5 @@ def test_start_torrent_remaps_before_starting(monkeypatch, tmp_path: Path):
         args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
     )
 
-    assert [event[0] for event in events] == ["add", "remap", "start"]
+    assert [event[0] for event in events] == ["add", "match-files", "start"]
     assert events[0][1]["is_stopped"] is True

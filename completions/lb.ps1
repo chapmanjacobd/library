@@ -1896,6 +1896,16 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'torrent-match *' { 'torrent match'; break }
         'torrent_match *' { 'torrent match'; break }
         'torrentmatch *' { 'torrent match'; break }
+        'torrent match-files' { 'torrent match-files'; break }
+        'torrents match-files' { 'torrent match-files'; break }
+        'torrent-match-files' { 'torrent match-files'; break }
+        'torrent_match_files' { 'torrent match-files'; break }
+        'torrentmatchfiles' { 'torrent match-files'; break }
+        'torrent match-files *' { 'torrent match-files'; break }
+        'torrents match-files *' { 'torrent match-files'; break }
+        'torrent-match-files *' { 'torrent match-files'; break }
+        'torrent_match_files *' { 'torrent match-files'; break }
+        'torrentmatchfiles *' { 'torrent match-files'; break }
         'torrent remaining' { 'torrent remaining'; break }
         'torrents remaining' { 'torrent remaining'; break }
         'torrent-remaining' { 'torrent remaining'; break }
@@ -2893,7 +2903,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'torrent allocate' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--hosts', '--exclude-disks', '--include-disks', '--min-free-space', '--max-io-rate', '--hide-unallocated', '--hide-unallocatable', '--host', '--port', '--username', '--password', '--download-drive', '--prefix', '--download-prefix', '--temp-drive', '--temp-prefix', '--tracker-dirnames', '--no-tracker-dirnames', '--stop', '--pause', '--force-start', '--no-force-start', '--delete-torrent', '--no-delete-torrent', '--scan', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--hosts', '--exclude-disks', '--include-disks', '--min-free-space', '--max-io-rate', '--hide-unallocated', '--hide-unallocatable', '--host', '--port', '--username', '--password', '--download-drive', '--prefix', '--download-prefix', '--temp-drive', '--temp-prefix', '--tracker-dirnames', '--no-tracker-dirnames', '--stop', '--pause', '--force-start', '--no-force-start', '--match-size', '--delete-torrent', '--no-delete-torrent', '--match-path', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
             New-FileCompletion
         }
         'torrent audit' {
@@ -2921,6 +2931,10 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--threads', '--min-pieces', '--add', '--add-to-qbittorrent', '--start', '--skip-checking', '--host', '--port', '--username', '--password'); return }
             New-FileCompletion
         }
+        'torrent match-files' {
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--all', '--same-extension', '--no-same-extension', '--same-ext', '--no-same-ext', '--check', '--recheck', '--host', '--port', '--username', '--password', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
+            New-FileCompletion
+        }
         'torrent remaining' {
             switch -Exact ($prev) {
                 '--path-search' { New-Completion @('status', 'download', 'save', 'both'); return }
@@ -2929,7 +2943,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'torrent start' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--download-drive', '--prefix', '--download-prefix', '--temp-drive', '--temp-prefix', '--tracker-dirnames', '--no-tracker-dirnames', '--stop', '--pause', '--force-start', '--no-force-start', '--delete-torrent', '--no-delete-torrent', '--scan', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--download-drive', '--prefix', '--download-prefix', '--temp-drive', '--temp-prefix', '--tracker-dirnames', '--no-tracker-dirnames', '--stop', '--pause', '--force-start', '--no-force-start', '--match-size', '--delete-torrent', '--no-delete-torrent', '--match-path', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'video concat' {
@@ -3020,7 +3034,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-Completion @('border', 'clean', 'group', 'interleave', 'markdown', 'sort', 'extract', 'expand', 'combinations', 'nouns', 'timestamps', 'dates', 'times', 'convert')
         }
         'torrent' {
-            New-Completion @('allocate', 'info', 'start', 'remaining', 'dump', 'match', 'audit')
+            New-Completion @('allocate', 'info', 'start', 'remaining', 'dump', 'match', 'match-files', 'audit')
         }
         'video' {
             New-Completion @('extract', 'detect', 'create', 'concat')

@@ -643,7 +643,7 @@ def test_new_feature_commands_route_to_canonical_targets(command, target):
 
 def test_torrent_commands_are_nested_under_torrent():
     assert nested_target(["torrent", "match"]) == ("torrent-match", 2)
-    assert nested_target(["torrent", "remap"]) == ("torrent-remap", 2)
+    assert nested_target(["torrent", "match-files"]) == ("torrent-match-files", 2)
     assert nested_target(["torrent", "audit"]) == ("torrent-audit", 2)
 
 

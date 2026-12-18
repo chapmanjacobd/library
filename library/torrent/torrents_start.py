@@ -20,8 +20,6 @@ def parse_args():
 
     arggroups.paths_or_stdin(parser)
     args = parser.parse_args()
-    if args.remap:
-        args.scan = True
     arggroups.args_post(args, parser)
     return args
 
@@ -105,7 +103,7 @@ def start_qBittorrent(args):
 
 
 def _scan_root_disk_files(root: Path, expected_sizes: set[int]):
-    from library.torrent import torrent_remap
+    from library.torrent import torrent_match_files
 
     resolved_root = root.resolve()
     disk_files = []
@@ -121,7 +119,7 @@ def _scan_root_disk_files(root: Path, expected_sizes: set[int]):
             except (OSError, ValueError):
                 continue
             if size in expected_sizes:
-                disk_files.append(torrent_remap.DiskFile(path=path, size=size))
+                disk_files.append(torrent_match_files.DiskFile(path=path, size=size))
     return disk_files
 
 
@@ -147,12 +145,12 @@ def _candidate_locations(disk_files, specs_by_size, root: Path, max_depth: int) 
     return locations
 
 
-def _score_location(root: Path, candidate: Path, disk_files, remap_files):
-    from library.torrent import torrent_remap
+def _score_location(root: Path, candidate: Path, disk_files, match_files):
+    from library.torrent import torrent_match_files
 
     expected_parents = {
-        PurePosixPath(remap_file.name.replace("\\", "/")).parent
-        for remap_file in remap_files
+        PurePosixPath(match_file.name.replace("\\", "/")).parent
+        for match_file in match_files
     }
     candidate_files = [
         disk_file
@@ -160,8 +158,8 @@ def _score_location(root: Path, candidate: Path, disk_files, remap_files):
         if disk_file.path.is_relative_to(candidate)
         and PurePosixPath(disk_file.path.relative_to(candidate).as_posix()).parent in expected_parents
     ]
-    result = torrent_remap.match_torrent_files(
-        remap_files,
+    result = torrent_match_files.match_torrent_files(
+        match_files,
         candidate_files,
         candidate,
         same_extension=True,
@@ -176,18 +174,18 @@ def _score_location(root: Path, candidate: Path, disk_files, remap_files):
     return (result.matched_count, aligned, len(candidate.relative_to(root).parts))
 
 
-def _scan_torrent_location_by_size(torrent_files, roots, max_depth):
-    from library.torrent import torrent_remap
+def _match_torrent_location_by_size(torrent_files, roots, max_depth):
+    from library.torrent import torrent_match_files
 
-    remap_files = [
-        torrent_remap.TorrentFile(index=index, name=str(file.path), size=int(file.size))
+    match_files = [
+        torrent_match_files.TorrentFile(index=index, name=str(file.path), size=int(file.size))
         for index, file in enumerate(torrent_files)
     ]
-    if not remap_files:
+    if not match_files:
         return None, None
 
     specs_by_size: dict[int, list[tuple[int, str]]] = {}
-    for file in remap_files:
+    for file in match_files:
         torrent_path = PurePosixPath(file.name.replace("\\", "/"))
         specs_by_size.setdefault(file.size, []).append(
             (len(torrent_path.parent.parts), torrent_path.suffix.casefold())
@@ -204,7 +202,7 @@ def _scan_torrent_location_by_size(torrent_files, roots, max_depth):
         disk_files = _scan_root_disk_files(root, expected_sizes)
         locations = _candidate_locations(disk_files, specs_by_size, root, max_depth)
         for candidate in sorted(locations, key=str):
-            score = _score_location(root, candidate, disk_files, remap_files)
+            score = _score_location(root, candidate, disk_files, match_files)
             if score is not None and (best_score is None or score > best_score):
                 best_score = score
                 best_root = root
@@ -213,11 +211,8 @@ def _scan_torrent_location_by_size(torrent_files, roots, max_depth):
     return best_root, best_location
 
 
-def scan_torrent_location(torrent, roots, max_depth=3, *, allow_size_match=False):
-    if torrent.num_files() == 0:
-        return None, None
-    torrent_files = list(torrent.files())
-    first_file = Path(torrent_files[0].path)
+def _match_torrent_location_by_path(torrent_files, roots, max_depth):
+    first_file = _torrent_relative_path(torrent_files[0].path)
     for raw_root in roots:
         root = Path(raw_root)
         if not root.is_dir():
@@ -229,20 +224,53 @@ def scan_torrent_location(torrent, roots, max_depth=3, *, allow_size_match=False
                 continue
             if (Path(dirpath) / first_file).exists():
                 return root, Path(dirpath)
+    return None, None
 
-    if allow_size_match:
-        return _scan_torrent_location_by_size(torrent_files, roots, max_depth)
+
+def _torrent_relative_path(path) -> Path:
+    return Path(*PurePosixPath(str(path).replace("\\", "/")).parts)
+
+
+def _location_matches_paths_and_sizes(torrent_files, location):
+    for torrent_file in torrent_files:
+        path = location / _torrent_relative_path(torrent_file.path)
+        try:
+            if not path.is_file() or path.stat().st_size != int(torrent_file.size):
+                return False
+        except OSError:
+            return False
+    return True
+
+
+def match_torrent_location(torrent, roots, max_depth=3, *, match_path=False, match_size=False):
+    if torrent.num_files() == 0:
+        return None, None
+    torrent_files = list(torrent.files())
+    if match_path:
+        path_match = _match_torrent_location_by_path(torrent_files, roots, max_depth)
+        if not match_size:
+            return path_match
+        if path_match[1] is not None and _location_matches_paths_and_sizes(torrent_files, path_match[1]):
+            return path_match
+        return None, None
+    if match_size:
+        return _match_torrent_location_by_size(torrent_files, roots, max_depth)
     return None, None
 
 
 def torrent_paths_with_location(args, torrent, temp_prefix, download_prefix):
-    if args.scan:
+    if args.match_path or args.match_size:
         roots = [temp_prefix, download_prefix]
         if args.tracker_dirnames:
             tracker = get_tracker_domain(torrent)
             if tracker:
                 roots += [temp_prefix / tracker, download_prefix / tracker]
-        root, location = scan_torrent_location(torrent, roots, allow_size_match=args.remap)
+        root, location = match_torrent_location(
+            torrent,
+            roots,
+            match_path=args.match_path,
+            match_size=args.match_size,
+        )
         if not location:
             return None, None, None
         log.debug("Found files for %s at %s (root %s)", torrent.name(), location, root)
@@ -297,7 +325,7 @@ def _expand_torrent_paths(paths):
 
 def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
     torrent = torrent_decode(path)
-    download_path, temp_path, remap_path = torrent_paths_with_location(
+    download_path, temp_path, existing_location = torrent_paths_with_location(
         args, torrent, temp_prefix, download_prefix
     )
     if download_path is None:
@@ -314,14 +342,14 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         save_path=download_path,
         tags=["library"],
         use_auto_torrent_management=False,
-        is_stopped=args.stop or args.remap,
+        is_stopped=args.stop or args.match_size,
         add_to_top_of_queue=False,
     )
     info_hash = wait_torrent_loaded(qbt_client, torrent)
-    if info_hash and args.remap:
-        if remap_path is None:
-            raise ValueError("Unable to determine an existing file location for --remap")
-        remap_and_check(qbt_client, info_hash, remap_path)
+    if info_hash and args.match_size:
+        if existing_location is None:
+            raise ValueError("Unable to determine an existing file location for --match-size")
+        match_files_and_check(qbt_client, info_hash, existing_location)
     if info_hash and not args.stop:
         qbt_client.torrents_start(info_hash)
     if info_hash and args.force_start is not None:
@@ -349,27 +377,27 @@ def _wait_for_recheck(qbt_client, info_hash, max_attempts=900, start_grace_attem
     raise TimeoutError(message)
 
 
-def remap_and_check(qbt_client, info_hash, search_path):
-    from library.torrent import torrent_remap
+def match_files_and_check(qbt_client, info_hash, search_path):
+    from library.torrent import torrent_match_files
 
     torrent_files = [
-        torrent_remap.TorrentFile(index=int(file.index), name=str(file.name), size=int(file.size))
+        torrent_match_files.TorrentFile(index=int(file.index), name=str(file.name), size=int(file.size))
         for file in qbt_client.torrents_files(torrent_hash=info_hash)
     ]
-    result = torrent_remap.match_torrent_files(
+    result = torrent_match_files.match_torrent_files(
         torrent_files,
-        torrent_remap.scan_files(search_path),
+        torrent_match_files.scan_files(search_path),
         search_path,
         same_extension=True,
     )
 
     for match in result.ambiguous:
-        log.warning("Not remapping ambiguous file %s", match.torrent_file.name)
+        log.warning("Not matching ambiguous file %s", match.torrent_file.name)
     for torrent_file in result.unmatched:
         log.warning("No same-size file found for %s", torrent_file.name)
 
     for rename in result.renames:
-        print(f"Remapping {rename.old_path} -> {rename.new_path}")
+        print(f"Matching {rename.old_path} -> {rename.new_path}")
         qbt_client.torrents_rename_file(
             torrent_hash=info_hash,
             old_path=rename.old_path,
@@ -392,7 +420,7 @@ def remap_and_check(qbt_client, info_hash, search_path):
         return
 
     for rename in failed:
-        print(f"Reverting failed remap {rename.new_path} -> {rename.old_path}")
+        print(f"Reverting failed file match {rename.new_path} -> {rename.old_path}")
         qbt_client.torrents_rename_file(
             torrent_hash=info_hash,
             old_path=rename.new_path,

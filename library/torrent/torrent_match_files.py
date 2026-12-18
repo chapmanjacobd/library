@@ -43,14 +43,14 @@ class MatchResult:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse_utils.ArgumentParser(usage=usage.torrent_remap)
+    parser = argparse_utils.ArgumentParser(usage=usage.torrent_match_files)
     parser.add_argument("search_directory", type=Path, help="Directory containing the existing files")
     parser.add_argument(
         "torrent_search",
         nargs="*",
         help="Substring to match against torrent hashes, names, and paths",
     )
-    parser.add_argument("--all", action="store_true", help="Remap all torrents; requires no search terms")
+    parser.add_argument("--all", action="store_true", help="Match all torrents; requires no search terms")
     parser.add_argument(
         "--same-extension",
         "--same-ext",
@@ -58,7 +58,7 @@ def parse_args() -> argparse.Namespace:
         default=True,
         help="Only match files with the same extension (default: enabled)",
     )
-    parser.add_argument("--check", "--recheck", action="store_true", help="Recheck torrents after renaming")
+    parser.add_argument("--check", "--recheck", action="store_true", help="Recheck torrents after matching files")
     arggroups.qBittorrent(parser)
     arggroups.debug(parser)
     args = parser.parse_args()
@@ -293,7 +293,7 @@ def _print_result(torrent, result: MatchResult, search_root: Path) -> None:
         print(f"  [UNMATCHED] {torrent_file.name} ({strings.file_size(torrent_file.size)})")
 
 
-def apply_renames(qbt_client, plans) -> list[str]:
+def apply_matches(qbt_client, plans) -> list[str]:
     changed_hashes = []
     for torrent, result in plans:
         for rename in result.renames:
@@ -308,7 +308,7 @@ def apply_renames(qbt_client, plans) -> list[str]:
     return changed_hashes
 
 
-def torrent_remap() -> None:
+def torrent_match_files() -> None:
     args = parse_args()
     search_root = args.search_directory.expanduser().resolve()
     disk_files = scan_files(search_root)
@@ -342,7 +342,7 @@ def torrent_remap() -> None:
         print("No changes made.")
         return
 
-    changed_hashes = apply_renames(qbt_client, plans)
+    changed_hashes = apply_matches(qbt_client, plans)
 
     if args.check:
         print(f"Rechecking {len(changed_hashes)} torrent(s)")

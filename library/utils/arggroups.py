@@ -3107,18 +3107,18 @@ def torrents_start(parser):
     parser.add_argument("--stop", "--pause", action="store_true", default=False, help="Add torrent stopped")
     parser.add_argument("--force-start", action=argparse.BooleanOptionalAction, help="Add torrent force-started")
     parser.add_argument(
-        "--remap",
+        "--match-size",
         action="store_true",
-        help="Locate and match existing files by size, recheck, and start only after reverting failed matches",
+        help="Match existing files by size, update qBittorrent paths, recheck, and start only after reverting failed matches",
     )
     parser.add_argument(
         "--delete-torrent", action=argparse.BooleanOptionalAction, default=True, help="Delete torrent file after adding"
     )
     parser.add_argument(
-        "--scan",
+        "--match-path",
         action="store_true",
-        help="Scan the temp/download drives (and their prefixes) to find where each torrent's files are, "
-        "and set both the temp and download paths to that location (overrides --tracker-dirnames)",
+        help="Match existing files by torrent-relative paths under the temp/download drives (and their prefixes), "
+        "then set both paths to that location (overrides --tracker-dirnames)",
     )
 
 

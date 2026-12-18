@@ -2317,24 +2317,26 @@ torrents_add = """library database add torrents DATABASE PATH ...
 """
 
 
-torrents_start = """library torrent start [--prefix /mnt/d/] [--scan] [--remap] PATH ...
+torrents_start = """library torrent start [--prefix /mnt/d/] [--match-path] [--match-size] PATH ...
 
     Start torrent files in qBittorrent-nox
 
     By default the temp/download paths are derived from the configured drives and
-    prefixes (and optional tracker subdirectories). With --scan, the temp and download
-    drive prefixes are searched to locate each torrent's files on disk. If
-    --tracker-dirnames is also set, the tracker subdirectories of each prefix are
-    searched as well. Files found under the temp/downloading prefix are used as the
-    download_path (temp), and files under the download/seeding prefix as the save_path,
-    so qBittorrent hash-scans and moves any incomplete data into place. Torrents with
-    no file matches are logged, skipped, and their .torrent files are left in place.
-    --scan overrides the --tracker-dirnames layout when choosing save paths.
+    prefixes (and optional tracker subdirectories).
 
-    Use --remap to locate and match existing files with different names by size.
-    The torrent is added stopped, remapped, rechecked, and started only after the
-    check completes. Same-size files with incorrect content are reverted to their
-    original torrent paths before the final start.
+    --match-path searches those prefixes for the torrent's expected relative file
+    paths and uses the matching directory for the temp/download paths. If
+    --tracker-dirnames is also set, the tracker subdirectories are searched as
+    well. This overrides the --tracker-dirnames layout when choosing save paths.
+
+    --match-size searches for same-size files even when their names differ. The
+    torrent is added stopped, qBittorrent paths are updated, and the torrent is
+    rechecked before starting. Same-size files with incorrect content are
+    reverted to their original torrent paths.
+
+    When both options are provided, the existing files must satisfy both the
+    expected paths and the expected sizes. Torrents with no match are logged,
+    skipped, and their .torrent files are left in place.
 """
 
 torrents_dump = """library torrent dump [--trackers] PATH ...
@@ -2357,14 +2359,15 @@ torrent_match = """library torrent match TORRENT_DIRECTORY SEARCH_DIRECTORY ...
     Use --min-pieces to require more than one matching piece.
 """
 
-torrent_remap = """library torrent remap SEARCH_DIRECTORY [TORRENT_SEARCH ...]
+torrent_match_files = """library torrent match-files SEARCH_DIRECTORY [TORRENT_SEARCH ...]
 
-    Match existing files to torrents already loaded in qBittorrent by size and
-    print the file-path renames that would make qBittorrent use them. Files with
-    multiple matching candidates are treated as ambiguous and left unchanged.
+    Match files in SEARCH_DIRECTORY to torrents already loaded in qBittorrent by
+    size and print the file-path changes that would make qBittorrent use them.
+    Files with multiple matching candidates are treated as ambiguous and left
+    unchanged.
 
-        library torrent remap /mnt/d/library/ --all --simulate
-        library torrent remap /mnt/d/library/ Ubuntu --check
+        library torrent match-files /mnt/d/library/ --all --simulate
+        library torrent match-files /mnt/d/library/ Ubuntu --check
 
     Use --no-same-extension to allow different file extensions. Changes are
     confirmed before they are applied unless --yes is provided. Use --all to
