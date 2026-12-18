@@ -303,7 +303,7 @@ def remap_and_check(qbt_client, info_hash, search_path):
         qbt_client.torrents_rename_file(
             torrent_hash=info_hash,
             old_path=rename.old_path,
-            new_file_name=rename.new_path,
+            new_path=rename.new_path,
         )
 
     print("Checking torrent before starting")
@@ -326,7 +326,7 @@ def remap_and_check(qbt_client, info_hash, search_path):
         qbt_client.torrents_rename_file(
             torrent_hash=info_hash,
             old_path=rename.new_path,
-            new_file_name=rename.old_path,
+            new_path=rename.old_path,
         )
 
     print("Checking torrent after reverting failed remaps")

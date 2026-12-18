@@ -132,6 +132,6 @@ def test_apply_renames_uses_qbittorrent_api_argument_names():
         {
             "torrent_hash": "abc",
             "old_path": "old.mkv",
-            "new_file_name": "new.mkv",
+            "new_path": "new.mkv",
         }
     ]

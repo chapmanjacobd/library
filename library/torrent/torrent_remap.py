@@ -225,7 +225,7 @@ def apply_renames(qbt_client, plans) -> list[str]:
             qbt_client.torrents_rename_file(
                 torrent_hash=torrent.hash,
                 old_path=rename.old_path,
-                new_file_name=rename.new_path,
+                new_path=rename.new_path,
             )
             if torrent.hash not in changed_hashes:
                 changed_hashes.append(torrent.hash)

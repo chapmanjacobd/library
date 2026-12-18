@@ -71,7 +71,7 @@ def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, 
 
         def torrents_rename_file(self, **kwargs):
             self.calls.append(("rename", kwargs))
-            self.file.name = kwargs["new_file_name"]
+            self.file.name = kwargs["new_path"]
 
         def torrents_recheck(self, **kwargs):
             self.calls.append(("recheck", kwargs))
@@ -91,10 +91,10 @@ def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, 
         "rename",
         "recheck",
     ]
-    assert qbt_client.calls[0][1]["new_file_name"] == "renamed.mkv"
+    assert qbt_client.calls[0][1]["new_path"] == "renamed.mkv"
     reverted = [kwargs for kind, kwargs in qbt_client.calls if kind == "rename"][1]
     assert reverted["old_path"] == "renamed.mkv"
-    assert reverted["new_file_name"] == "video.mkv"
+    assert reverted["new_path"] == "video.mkv"
 
 
 def test_start_torrent_remaps_before_starting(monkeypatch, tmp_path: Path):
