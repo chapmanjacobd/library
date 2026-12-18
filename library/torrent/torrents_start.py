@@ -1,5 +1,5 @@
 import getpass, os, shutil, time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from time import sleep
 
 from library import usage
@@ -111,37 +111,74 @@ def _scan_torrent_location_by_size(torrent_files, roots, max_depth):
         torrent_remap.TorrentFile(index=index, name=str(file.path), size=int(file.size))
         for index, file in enumerate(torrent_files)
     ]
-    expected_sizes = {file.size for file in remap_files}
+    if not remap_files:
+        return None, None
+
+    specs_by_size: dict[int, list[tuple[int, str]]] = {}
+    for file in remap_files:
+        torrent_path = PurePosixPath(file.name.replace("\\", "/"))
+        specs_by_size.setdefault(file.size, []).append(
+            (len(torrent_path.parent.parts), torrent_path.suffix.casefold())
+        )
+    expected_sizes = set(specs_by_size)
+
     for raw_root in roots:
         root = Path(raw_root)
         if not root.is_dir():
             continue
 
-        candidates = []
-        for dirpath, dirnames, filenames in os.walk(root):
-            depth = len(Path(dirpath).relative_to(root).parts)
-            if depth > max_depth:
-                dirnames[:] = []
-                continue
-            if any(
-                (Path(dirpath) / filename).stat().st_size in expected_sizes
-                for filename in filenames
-                if (Path(dirpath) / filename).is_file()
-            ):
-                candidates.append(Path(dirpath))
+        disk_files = []
+        candidate_locations = set()
+        for dirpath, _dirnames, filenames in os.walk(root):
+            for filename in filenames:
+                path = Path(dirpath) / filename
+                try:
+                    if not path.is_file():
+                        continue
+                    resolved = path.resolve()
+                    resolved.relative_to(root.resolve())
+                    size = resolved.stat().st_size
+                except (OSError, ValueError):
+                    continue
+                if size not in expected_sizes:
+                    continue
+                disk_files.append(torrent_remap.DiskFile(path=path, size=size))
+
+                suffix = path.suffix.casefold()
+                for parent_depth, torrent_suffix in specs_by_size[size]:
+                    if suffix != torrent_suffix:
+                        continue
+                    candidate = path.parent
+                    for _ in range(parent_depth):
+                        if candidate == root:
+                            break
+                        candidate = candidate.parent
+                    relative = candidate.relative_to(root)
+                    if len(relative.parts) <= max_depth:
+                        candidate_locations.add(candidate)
 
         best_location = None
-        best_match_count = 0
-        for candidate in candidates:
+        best_score = None
+        for candidate in sorted(candidate_locations, key=str):
+            candidate_files = [disk_file for disk_file in disk_files if disk_file.path.is_relative_to(candidate)]
             result = torrent_remap.match_torrent_files(
                 remap_files,
-                torrent_remap.scan_files(candidate),
+                candidate_files,
                 candidate,
                 same_extension=True,
             )
-            if result.matched_count > best_match_count:
+            if result.matched_count == 0:
+                continue
+            aligned = sum(
+                1
+                for rename in result.renames
+                if PurePosixPath(rename.old_path).parent == PurePosixPath(rename.new_path).parent
+            )
+            score = (result.matched_count, aligned, len(candidate.relative_to(root).parts))
+            if best_score is None or score > best_score:
+                best_score = score
                 best_location = candidate
-                best_match_count = result.matched_count
+
         if best_location is not None:
             return root, best_location
 

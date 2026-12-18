@@ -47,6 +47,40 @@ def test_scan_torrent_location_finds_renamed_files_by_size(tmp_path: Path):
     assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, location)
 
 
+def test_scan_torrent_location_preserves_nested_torrent_path(tmp_path: Path):
+    root = tmp_path / "downloading"
+    location = root / "Show" / "S01"
+    location.mkdir(parents=True)
+    (location / "renamed.mkv").write_bytes(b"abc")
+
+    torrent = SimpleNamespace(
+        num_files=lambda: 1,
+        files=lambda: [SimpleNamespace(path="Show/S01/episode.mkv", size=3)],
+    )
+
+    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, root)
+
+
+def test_scan_torrent_location_matches_multi_directory_torrent(tmp_path: Path):
+    root = tmp_path / "downloading"
+    first = root / "Show" / "S01"
+    second = root / "Show" / "S02"
+    first.mkdir(parents=True)
+    second.mkdir(parents=True)
+    (first / "renamed1.mkv").write_bytes(b"abc")
+    (second / "renamed2.mkv").write_bytes(b"defg")
+
+    torrent = SimpleNamespace(
+        num_files=lambda: 2,
+        files=lambda: [
+            SimpleNamespace(path="Show/S01/episode1.mkv", size=3),
+            SimpleNamespace(path="Show/S02/episode2.mkv", size=4),
+        ],
+    )
+
+    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, root)
+
+
 def test_remap_implies_scan(monkeypatch, tmp_path: Path):
     monkeypatch.setattr("sys.argv", ["torrent-start", "--remap", str(tmp_path / "example.torrent")])
 
