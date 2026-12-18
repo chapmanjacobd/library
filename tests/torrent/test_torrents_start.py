@@ -89,6 +89,41 @@ def test_remap_implies_scan(monkeypatch, tmp_path: Path):
     assert args.scan is True
 
 
+def test_remap_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path):
+    candidate = tmp_path / "renamed.mkv"
+    candidate.write_bytes(b"abc")
+
+    class FakeQBit:
+        def __init__(self):
+            self.file = SimpleNamespace(index=0, name="video.mkv", size=3, progress=0)
+            self.states = iter(["stoppedDL", "checkingDL", "downloading"])
+            self.calls = []
+
+        def torrents_files(self, *, torrent_hash):
+            return [self.file]
+
+        def torrents_rename_file(self, **kwargs):
+            self.calls.append(("rename", kwargs))
+            self.file.name = kwargs["new_path"]
+
+        def torrents_recheck(self, **kwargs):
+            self.calls.append(("recheck", kwargs))
+
+        def torrents_info(self, **kwargs):
+            state = next(self.states)
+            if state == "downloading":
+                self.file.progress = 1
+            return [SimpleNamespace(state=state)]
+
+    monkeypatch.setattr(torrents_start, "sleep", lambda _seconds: None)
+    qbt_client = FakeQBit()
+
+    torrents_start.remap_and_check(qbt_client, "hash", tmp_path)
+
+    assert [kind for kind, _kwargs in qbt_client.calls if kind == "rename"] == ["rename"]
+    assert [kind for kind, _kwargs in qbt_client.calls if kind == "recheck"] == ["recheck"]
+
+
 def test_remap_and_check_reverts_same_size_file_with_wrong_content(monkeypatch, tmp_path: Path):
     candidate = tmp_path / "renamed.mkv"
     candidate.write_bytes(b"abc")

@@ -302,16 +302,19 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         trash(args, path)
 
 
-def _wait_for_recheck(qbt_client, info_hash, max_attempts=900):
-    for _attempt in range(max_attempts):
+def _wait_for_recheck(qbt_client, info_hash, max_attempts=900, start_grace_attempts=10):
+    saw_checking = False
+    for attempt in range(max_attempts):
         torrents = qbt_client.torrents_info(torrent_hashes=info_hash)
         if not torrents:
             message = f"Torrent disappeared during recheck: {info_hash}"
             raise ValueError(message)
         state = str(getattr(torrents[0], "state", "")).casefold()
-        if "checking" not in state:
+        if "checking" in state:
+            saw_checking = True
+        elif saw_checking or attempt >= start_grace_attempts:
             return
-        sleep(1)
+        sleep(1 if saw_checking else 0.1)
     message = f"Timed out waiting for torrent recheck: {info_hash}"
     raise TimeoutError(message)
 
