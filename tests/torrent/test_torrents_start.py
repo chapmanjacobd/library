@@ -61,6 +61,21 @@ def test_scan_torrent_location_preserves_nested_torrent_path(tmp_path: Path):
     assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, root)
 
 
+def test_scan_torrent_location_ignores_same_size_file_outside_torrent_directory(tmp_path: Path):
+    root = tmp_path / "downloading"
+    location = root / "Show" / "S01"
+    location.mkdir(parents=True)
+    (location / "renamed.mkv").write_bytes(b"abc")
+    (root / "other.mkv").write_bytes(b"xyz")
+
+    torrent = SimpleNamespace(
+        num_files=lambda: 1,
+        files=lambda: [SimpleNamespace(path="Show/S01/episode.mkv", size=3)],
+    )
+
+    assert torrents_start.scan_torrent_location(torrent, [root], allow_size_match=True) == (root, root)
+
+
 def test_scan_torrent_location_matches_multi_directory_torrent(tmp_path: Path):
     root = tmp_path / "downloading"
     first = root / "Show" / "S01"

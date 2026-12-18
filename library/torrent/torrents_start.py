@@ -127,6 +127,7 @@ def _scan_torrent_location_by_size(torrent_files, roots, max_depth):
         if not root.is_dir():
             continue
 
+        resolved_root = root.resolve()
         disk_files = []
         candidate_locations = set()
         for dirpath, _dirnames, filenames in os.walk(root):
@@ -136,7 +137,7 @@ def _scan_torrent_location_by_size(torrent_files, roots, max_depth):
                     if not path.is_file():
                         continue
                     resolved = path.resolve()
-                    resolved.relative_to(root.resolve())
+                    resolved.relative_to(resolved_root)
                     size = resolved.stat().st_size
                 except (OSError, ValueError):
                     continue

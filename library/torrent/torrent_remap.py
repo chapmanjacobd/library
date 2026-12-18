@@ -159,6 +159,17 @@ def match_torrent_files(
     for index, torrent_path in enumerate(torrent_paths):
         if selected_files[index] is not None:
             continue
+        parent_matches = [
+            disk_file
+            for disk_file in candidates_for(index)
+            if PurePosixPath(_relative_disk_path(search_root, disk_file.path)).parent == torrent_path.parent
+        ]
+        if len(parent_matches) == 1:
+            select(index, parent_matches[0])
+
+    for index, torrent_path in enumerate(torrent_paths):
+        if selected_files[index] is not None:
+            continue
         basename_matches = [
             disk_file
             for disk_file in candidates_for(index)

@@ -26,6 +26,29 @@ def test_match_torrent_files_prefers_exact_relative_path(tmp_path: Path):
     assert result.ambiguous == []
 
 
+def test_match_torrent_files_prefers_same_parent_directory(tmp_path: Path):
+    root = tmp_path / "library"
+    expected = root / "Show" / "S01" / "renamed.mkv"
+    other = root / "Other" / "renamed.mkv"
+    expected.parent.mkdir(parents=True)
+    other.parent.mkdir(parents=True)
+    expected.write_bytes(b"x" * 10)
+    other.write_bytes(b"x" * 10)
+
+    result = torrent_remap.match_torrent_files(
+        [torrent_remap.TorrentFile(index=0, name="Show/S01/episode.mkv", size=10)],
+        torrent_remap.scan_files(root),
+        root,
+        same_extension=True,
+    )
+
+    assert result.matched_count == 1
+    assert result.ambiguous == []
+    assert [(rename.old_path, rename.new_path) for rename in result.renames] == [
+        ("Show/S01/episode.mkv", "Show/S01/renamed.mkv")
+    ]
+
+
 def test_match_torrent_files_creates_relative_rename_for_unique_size(tmp_path: Path):
     root = tmp_path / "library"
     candidate = root / "renamed.mkv"
