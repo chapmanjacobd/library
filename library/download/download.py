@@ -328,7 +328,37 @@ def _skip_download_state(args, media, m_columns):
     return False
 
 
+def _is_subtitle_retry(media, m_columns):
+    return (
+        "time_subtitle_downloaded" in m_columns
+        and media.get("time_subtitle_downloaded") == 0
+        and (media.get("time_downloaded") or 0) > 0
+        and not str(media.get("path") or "").startswith(("http://", "https://"))
+        and str(media.get("webpath") or "").startswith(("http://", "https://"))
+    )
+
+
+def _download_subtitle_retry(args, media):
+    if getattr(args, "profile", None) not in (None, DBType.auto, DBType.video):
+        return
+    if media.get("time_deleted"):
+        log.info("Subtitle retry row was marked deleted. Skipping %s", media.get("path"))
+        return
+    webpath = media.get("webpath") or media.get("path")
+    if getattr(args, "blocklist_rules", None) and sql_utils.is_blocked_dict_like_sql(
+        {"path": webpath}, args.blocklist_rules
+    ):
+        return
+    if getattr(args, "safe", False) and not safe_supported(args, webpath):
+        log.info("Skipping unsupported URL (safe_mode) %s", webpath)
+        return
+    tube_backend.download_subtitles(args, media)
+
+
 def _download_media(args, media, m_columns, backend_args_cache):
+    if _is_subtitle_retry(media, m_columns):
+        _download_subtitle_retry(args, media)
+        return
     if _should_skip_download(args, media, m_columns):
         return
     try:

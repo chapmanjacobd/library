@@ -1,4 +1,5 @@
 from library.utils import consts, db_utils, filter_engine, sql_utils
+from library.utils.consts import DBType
 
 media_select_sql = filter_engine.media_select_sql
 perf_randomize_using_ids = filter_engine.perf_randomize_using_ids
@@ -380,12 +381,59 @@ def construct_download_query(args, dl_status=False) -> tuple[str, dict]:
             args.db.register_function(is_supported, deterministic=True)
         safe_filter = True
 
+    time_modified_filter = ""
     if "time_modified" in m_columns and not dl_status:
-        args.filter_sql.append(
-            f"""and cast(STRFTIME('%s',
+        time_modified_filter = f"""cast(STRFTIME('%s',
             datetime( COALESCE(m.time_modified,0), 'unixepoch', '+{args.retry_delay}')
-            ) as int) < STRFTIME('%s', datetime()) """,
-        )
+            ) as int) < STRFTIME('%s', datetime())"""
+
+    has_subtitle_columns = (
+        "time_subtitle_downloaded" in m_columns
+        and "time_subtitle_modified" in m_columns
+        and "webpath" in m_columns
+    )
+    include_subtitle_retries = (
+        has_subtitle_columns
+        and not dl_status
+        and not getattr(args, "extract_links", False)
+        and getattr(args, "profile", None) in (None, DBType.auto, DBType.video)
+    )
+    if not dl_status:
+        video_conditions = ["COALESCE(m.time_downloaded,0) = 0", "m.path LIKE 'http%'"]
+        if "download_attempts" in m_columns:
+            video_conditions.append(f"COALESCE(m.download_attempts,0) < {args.download_retries}")
+        if time_modified_filter:
+            video_conditions.append(time_modified_filter)
+
+        if include_subtitle_retries:
+            subtitle_conditions = [
+                "COALESCE(m.time_downloaded,0) > 0",
+                "m.path NOT LIKE 'http%'",
+                "COALESCE(m.webpath,'') LIKE 'http%'",
+                "COALESCE(m.time_deleted,0) = 0",
+                "m.time_subtitle_downloaded = 0",
+                f"""cast(STRFTIME('%s',
+                    datetime( COALESCE(m.time_subtitle_modified,0), 'unixepoch', '+{args.retry_delay}')
+                    ) as int) < STRFTIME('%s', datetime())""",
+            ]
+            condition_sql = (
+                "AND (("
+                + " AND ".join(video_conditions)
+                + ") OR ("
+                + " AND ".join(subtitle_conditions)
+                + "))"
+            )
+        else:
+            condition_sql = "AND " + " AND ".join(video_conditions)
+    else:
+        condition_sql = ""
+
+    safe_filter_sql = ""
+    if safe_filter:
+        if "webpath" in m_columns:
+            safe_filter_sql = "AND (is_supported(m.path) OR is_supported(COALESCE(m.webpath, '')))"
+        else:
+            safe_filter_sql = "AND is_supported(m.path)"
 
     same_subdomain = """AND m.path like (
         SELECT '%' || SUBSTR(m.path, INSTR(m.path, '//') + 2, INSTR( SUBSTR(m.path, INSTR(m.path, '//') + 2), '/') - 1) || '%'
@@ -411,6 +459,8 @@ def construct_download_query(args, dl_status=False) -> tuple[str, dict]:
             {', m.time_modified' if 'time_modified' in m_columns else ''}
             {', m.download_attempts' if 'download_attempts' in m_columns else ''}
             {', m.time_downloaded' if 'time_downloaded' in m_columns else ''}
+            {', m.time_subtitle_downloaded' if 'time_subtitle_downloaded' in m_columns else ''}
+            {', m.time_subtitle_modified' if 'time_subtitle_modified' in m_columns else ''}
             {', m.time_deleted' if 'time_deleted' in m_columns else ''}
             {', m.error' if 'error' in m_columns and args.verbose >= consts.LOG_DEBUG else ''}
             {', p.extractor_config' if is_media_playlist and 'extractor_config' in pl_columns else ''}
@@ -418,16 +468,15 @@ def construct_download_query(args, dl_status=False) -> tuple[str, dict]:
         FROM {args.table} m
         {'LEFT JOIN playlists p on p.id = m.playlists_id' if is_media_playlist else ''}
         WHERE 1=1
-            {'and COALESCE(m.time_downloaded,0) = 0' if 'time_downloaded' in m_columns and not dl_status else ''}
-            {f'and COALESCE(m.download_attempts,0) < {args.download_retries}' if 'download_attempts' in m_columns and not dl_status else ''}
+            {condition_sql}
+            {safe_filter_sql}
             {'and COALESCE(p.time_deleted, 0) = 0' if is_media_playlist and 'time_deleted' in pl_columns and args.hide_deleted else ''}
-            {"and m.path like 'http%'" if not dl_status else ''}
             {same_subdomain if getattr(args, 'same_domain', False) else ''}
             {'AND (score IS NULL OR score > 7)' if 'score' in m_columns else ''}
             {'AND (upvote_ratio IS NULL OR upvote_ratio > 0.73)' if 'upvote_ratio' in m_columns else ''}
-            {'AND is_supported(m.path)' if safe_filter else ''}
             AND (1=1 {" ".join(args.filter_sql)})
         ORDER BY 1=1
+            {', CASE WHEN COALESCE(m.time_downloaded,0) = 0 THEN 0 ELSE 1 END' if include_subtitle_retries else ''}
             {', COALESCE(m.time_modified, 0) = 0 DESC' if 'time_modified' in m_columns else ''}
             {', m.error IS NULL DESC' if 'error' in m_columns else ''}
             {', ' + args.sort if 'sort' not in args.defaults else ''}

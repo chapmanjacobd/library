@@ -24,6 +24,8 @@ def create(args):
             time_deleted INTEGER,
             time_uploaded INTEGER,
             time_downloaded INTEGER,
+            time_subtitle_downloaded INTEGER,
+            time_subtitle_modified INTEGER,
             size INTEGER,
             duration INTEGER,
             path TEXT NOT NULL
@@ -379,6 +381,7 @@ def download_add(
     error=None,
     mark_deleted=False,
     delete_webpath_entry=None,
+    subtitles_pending: bool = False,
 ) -> None:
     if getattr(args, "simulate", False):
         print("Would update download metadata:", webpath)
@@ -424,11 +427,80 @@ def download_add(
         "time_modified": consts.now(),
         "download_attempts": info.get("download_attempts") or 0,
     }
+    if subtitles_pending:
+        entry["time_subtitle_downloaded"] = 0
+        entry["time_subtitle_modified"] = 0
     add(args, entry)
 
     if delete_webpath_entry and entry["path"] != webpath:
         with args.db.conn:
             args.db.conn.execute("DELETE from media WHERE path = ?", [webpath])
+
+
+def _ensure_subtitle_columns(args) -> None:
+    if getattr(args, "db", None) is None:
+        return
+    m_columns = db_utils.columns(args, "media")
+    if not m_columns:
+        return
+    missing = [column for column in ("time_subtitle_downloaded", "time_subtitle_modified") if column not in m_columns]
+    if not missing:
+        return
+    with db_utils.write_transaction(args.db):
+        for column in missing:
+            args.db.conn.execute(f"ALTER TABLE media ADD COLUMN {column} INTEGER")
+
+
+def update_subtitle_state(args, path, *, succeeded: bool, now: int | None = None) -> None:
+    if getattr(args, "simulate", False) or getattr(args, "db", None) is None:
+        return
+    _ensure_subtitle_columns(args)
+    attempted_at = consts.now() if now is None else now
+    with db_utils.write_transaction(args.db):
+        args.db.conn.execute(
+            """UPDATE media
+            SET time_subtitle_downloaded = ?, time_subtitle_modified = ?
+            WHERE path = ?""",
+            [attempted_at if succeeded else 0, attempted_at, str(path)],
+        )
+
+
+def refresh_subtitle_metadata(args, path) -> None:
+    if getattr(args, "simulate", False) or getattr(args, "db", None) is None:
+        return
+    fs_args = argparse.Namespace(
+        profile=DBType.video,
+        scan_subtitles=True,
+        ocr=False,
+        speech_recognition=False,
+        delete_unplayable=False,
+        check_corrupt=False,
+    )
+    try:
+        fs_tags = fs_add_metadata.extract_metadata(fs_args, str(path))
+    finally:
+        clean_up_temp_dirs()
+    if not isinstance(fs_tags, dict):
+        return
+
+    m_columns = db_utils.columns(args, "media")
+    updates = {
+        key: fs_tags[key]
+        for key in ("size", "subtitle_count", "subtitle_codecs", "language")
+        if key in fs_tags and key in m_columns
+    }
+    captions = fs_tags.get("subtitles")
+    with db_utils.write_transaction(args.db):
+        if updates:
+            assignments = ", ".join(f"{key} = ?" for key in updates)
+            args.db.conn.execute(
+                f"UPDATE media SET {assignments} WHERE path = ?",
+                [*updates.values(), str(path)],
+            )
+        if isinstance(captions, list) and captions:
+            media_id = args.db.pop("select id from media where path = ?", [str(path)])
+            if media_id is not None:
+                args.db["captions"].insert_all([{**d, "media_id": media_id} for d in captions], alter=True)
 
 
 def _media_sort_key(sort_key):

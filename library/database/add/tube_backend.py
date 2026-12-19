@@ -491,11 +491,13 @@ def get_playlist_metadata(
         ]
 
 
-def yt_subs_config(args):
-    if args.subs:
+def yt_subs_config(args, *, retry=False):
+    if getattr(args, "subs", False):
         return {"writesubtitles": True, "writeautomaticsub": True}
-    elif args.auto_subs:
+    elif getattr(args, "auto_subs", False):
         return {"writesubtitles": False, "writeautomaticsub": True}
+    if retry:
+        return {"writesubtitles": True, "writeautomaticsub": True}
     return {}
 
 
@@ -739,14 +741,12 @@ def yt_cli_to_api(yt_dlp, opts) -> dict:
     return diff
 
 
-def _build_download_options(args, m, yt_dlp, ydl_log):
-    ignoreerrors = bool(m.get("time_modified") and m.get("time_modified") > 0)
+def _base_download_func_opts(args, ydl_log, outtmpl, *, skip_download=False):
     func_opts = {
-        "ignoreerrors": ignoreerrors,
         "extractor_args": {"youtubetab": {"skip": ["authcheck"]}, "youtube": {"skip": ["hls", "dash"]}},
         "check_formats": "selected",
         "logger": _DownloadLogger(ydl_log),
-        "skip_download": False,
+        "skip_download": skip_download,
         "postprocessors": [{"key": "FFmpegMetadata"}],
         "extract_flat": False,
         "lazy_playlist": True,
@@ -760,10 +760,7 @@ def _build_download_options(args, m, yt_dlp, ydl_log):
             "http": lambda n: 0.08 * (2**n),
             "fragment": lambda n: 0.04 * (2**n),
         },
-        "outtmpl": {
-            "default": _download_output_dir(args, "%(id).220B.%(ext)s"),
-            "chapter": _download_output_dir(args, "%(id).220B.%(section_number)03d.%(ext)s"),
-        },
+        "outtmpl": outtmpl,
         "outtmpl_na_placeholder": "",
     }
     if args.verbose >= consts.LOG_DEBUG:
@@ -772,19 +769,105 @@ def _build_download_options(args, m, yt_dlp, ydl_log):
                 f"downloading {d.get('_percent_str')} {d.get('_speed_str')} {d.get('downloaded_bytes')} bytes"
             )
         ]
-    if args.profile != DBType.audio:
+    return func_opts
+
+
+_SUBTITLE_EXTRA_ARG_KEYS = {
+    "writesubtitles",
+    "writeautomaticsub",
+    "allsubtitles",
+    "subtitleslangs",
+    "subtitlesformat",
+    "convertsubtitles",
+    "embedsubtitles",
+    "listsubtitles",
+}
+
+
+def _build_download_options(args, m, yt_dlp, ydl_log, *, include_subtitles=False):
+    ignoreerrors = bool(m.get("time_modified") and m.get("time_modified") > 0)
+    func_opts = _base_download_func_opts(
+        args,
+        ydl_log,
+        {
+            "default": _download_output_dir(args, "%(id).220B.%(ext)s"),
+            "chapter": _download_output_dir(args, "%(id).220B.%(section_number)03d.%(ext)s"),
+        },
+    )
+    func_opts["ignoreerrors"] = ignoreerrors
+    if include_subtitles and args.profile != DBType.audio:
         func_opts["subtitlesformat"] = "srt/best"
-        func_opts["subtitleslangs"] = args.subtitle_languages
+        func_opts["subtitleslangs"] = getattr(args, "subtitle_languages", None)
         func_opts |= yt_subs_config(args)
         func_opts["postprocessors"].append({"key": "FFmpegEmbedSubtitle"})
 
     extra_args = yt_cli_to_api(yt_dlp, getattr(args, "unk", []))
+    if not include_subtitles:
+        extra_args = {k: v for k, v in extra_args.items() if k not in _SUBTITLE_EXTRA_ARG_KEYS}
+        if "postprocessors" in extra_args:
+            extra_args["postprocessors"] = [
+                pp for pp in extra_args["postprocessors"] if pp.get("key") != "FFmpegEmbedSubtitle"
+            ]
     ydl_opts = tube_opts(
         args,
         func_opts=func_opts | extra_args,
         playlist_opts=m.get("extractor_config", "{}"),
     )
     return ydl_opts, extra_args
+
+
+_SUBTITLE_FETCH_IGNORED_EXTRA_ARGS = {
+    "outtmpl",
+    "paths",
+    "postprocessors",
+    "skip_download",
+    "ignoreerrors",
+    "download_archive",
+    "writesubtitles",
+    "writeautomaticsub",
+    "subtitleslangs",
+    "subtitlesformat",
+    "convertsubtitles",
+    "writethumbnail",
+    "write_all_thumbnails",
+    "writedescription",
+    "writeinfojson",
+    "writeannotations",
+    "writelink",
+    "writeurllink",
+    "keepvideo",
+}
+
+
+def _build_subtitle_fetch_options(args, m, yt_dlp, ydl_log, *, retry=False):
+    subtitle_dir = Path(consts.SUB_TEMP_DIR)
+    subtitle_dir.mkdir(parents=True, exist_ok=True)
+    outtmpl = str(subtitle_dir / "%(id).60B.%(ext)s")
+    func_opts = _base_download_func_opts(args, ydl_log, {"default": outtmpl}, skip_download=True)
+    func_opts["ignoreerrors"] = False
+    func_opts["postprocessors"] = []
+    if args.profile != DBType.audio:
+        func_opts["subtitlesformat"] = "srt/best"
+        func_opts["subtitleslangs"] = getattr(args, "subtitle_languages", None)
+        func_opts |= yt_subs_config(args, retry=retry)
+
+    extra_args = yt_cli_to_api(yt_dlp, getattr(args, "unk", []))
+    extra_args = {k: v for k, v in extra_args.items() if k not in _SUBTITLE_FETCH_IGNORED_EXTRA_ARGS}
+    ydl_opts = tube_opts(
+        args,
+        func_opts=func_opts | extra_args,
+        playlist_opts=m.get("extractor_config", "{}"),
+    )
+    ydl_opts["ignoreerrors"] = False
+    ydl_opts["skip_download"] = True
+    ydl_opts["postprocessors"] = []
+    ydl_opts["outtmpl"] = {"default": outtmpl}
+    ydl_opts.pop("download_archive", None)
+    if args.profile != DBType.audio:
+        ydl_opts["subtitlesformat"] = "srt/best"
+        ydl_opts["subtitleslangs"] = getattr(args, "subtitle_languages", None)
+        ydl_opts.update(yt_subs_config(args, retry=retry))
+    return ydl_opts
 
 
 def _set_download_filters(args, yt_dlp, ydl_opts):
@@ -968,6 +1051,125 @@ def _save_download_archive(ydl, yt_dlp, m, info, download_archive):
             archive_file.write(archive_id + "\n")
 
 
+def _subtitle_source_url(m) -> str | None:
+    for value in (m.get("path"), m.get("webpath")):
+        if isinstance(value, str) and value.startswith(("http://", "https://")):
+            return re.sub(r"&timestamp=\d+$", "", value)
+    return None
+
+
+def _download_subtitles(args, m, local_path) -> tuple[bool, str | None]:
+    yt_dlp = load_module_level_yt_dlp()
+    ydl_log = {"error": [], "warning": [], "info": []}
+    webpath = _subtitle_source_url(m)
+    if not webpath:
+        return False, "No source URL found for subtitle retry"
+
+    local_path = str(Path(local_path).resolve())
+    ydl_opts = _build_subtitle_fetch_options(args, m, yt_dlp, ydl_log, retry=True)
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            log.debug("[yt-dlp]: Downloading subtitles %s for %s", webpath, local_path)
+            try:
+                info = ydl.extract_info(webpath, download=True)
+            except (KeyboardInterrupt, SystemExit):
+                raise
+            except Exception as excinfo:
+                error = consts.REGEX_ANSI_ESCAPE.sub("", str(excinfo))
+                log.warning("Subtitle download failed for %s: %s", local_path, error)
+                return False, error
+
+            if not info:
+                error = "yt-dlp returned no info for subtitles"
+                log.warning("Subtitle download failed for %s: %s", local_path, error)
+                return False, error
+
+            requested_subtitles = info.get("requested_subtitles") or {}
+            if not requested_subtitles:
+                return True, None
+
+            for lang, sub_info in requested_subtitles.items():
+                subtitle_path = sub_info.get("filepath")
+                if not subtitle_path or not Path(subtitle_path).exists():
+                    error = f"Subtitle file was not written for language {lang!r}"
+                    log.warning("Subtitle download failed for %s: %s", local_path, error)
+                    return False, error
+
+            try:
+                from yt_dlp.postprocessor.ffmpeg import FFmpegEmbedSubtitlePP
+
+                embed_pp = FFmpegEmbedSubtitlePP(ydl)
+                embedded_files, _ = embed_pp.run(
+                    {
+                        "ext": path_utils.ext(local_path),
+                        "filepath": local_path,
+                        "requested_subtitles": requested_subtitles,
+                    }
+                )
+            except (KeyboardInterrupt, SystemExit):
+                raise
+            except Exception as excinfo:
+                error = consts.REGEX_ANSI_ESCAPE.sub("", str(excinfo))
+                log.warning("Could not embed subtitles for %s: %s", local_path, error)
+                return False, error
+
+            embedded_paths = {str(Path(path).resolve()) for path in embedded_files if path}
+            for lang, sub_info in requested_subtitles.items():
+                subtitle_path = Path(sub_info["filepath"])
+                if str(subtitle_path.resolve()) in embedded_paths:
+                    subtitle_path.unlink(missing_ok=True)
+                else:
+                    subtitle_ext = sub_info.get("ext") or path_utils.ext(subtitle_path)
+                    sidecar_path = Path(local_path).with_name(
+                        f"{Path(local_path).stem}.{lang}.{subtitle_ext}"
+                    )
+                    shell_utils.rename_move_file(str(subtitle_path), str(sidecar_path))
+
+            return True, None
+    finally:
+        subtitle.clean_up_temp_dirs()
+
+
+def _run_subtitle_phase(args, m, local_path) -> bool:
+    try:
+        succeeded, error = _download_subtitles(args, m, local_path)
+    except Exception as excinfo:
+        succeeded, error = False, str(excinfo)
+        log.exception("Subtitle phase failed for %s", local_path)
+    if succeeded:
+        db_media.update_subtitle_state(args, local_path, succeeded=True)
+        try:
+            db_media.refresh_subtitle_metadata(args, local_path)
+        except Exception:
+            log.exception("Could not refresh subtitle metadata for %s", local_path)
+    else:
+        log.warning("Will retry subtitles later for %s: %s", local_path, error)
+        db_media.update_subtitle_state(args, local_path, succeeded=False)
+    return succeeded
+
+
+def download_subtitles(args, m) -> bool:
+    local_path = m.get("path")
+    if (
+        not local_path
+        or str(local_path).startswith(("http://", "https://"))
+        or not Path(local_path).exists()
+    ):
+        log.info("Skipping subtitle retry because the video file is missing: %s", m.get("webpath") or local_path)
+        return False
+    if (m.get("time_downloaded") or 0) <= 0:
+        log.info("Skipping subtitle retry because the video never downloaded successfully: %s", local_path)
+        return False
+    return _run_subtitle_phase(args, m, local_path)
+
+
+def _subtitles_requested(args) -> bool:
+    return (
+        getattr(args, "profile", None) != DBType.audio
+        and bool(getattr(args, "subs", False) or getattr(args, "auto_subs", False))
+    )
+
+
 def download(args, m) -> bool:
     yt_dlp = load_module_level_yt_dlp()
     ydl_log = {"error": [], "warning": [], "info": []}
@@ -990,6 +1192,11 @@ def download(args, m) -> bool:
     if download_status == DLStatus.SUCCESS and len(yt_archive) > 0 and info is not None:
         _save_download_archive(ydl, yt_dlp, m, info, download_archive)
 
+    video_downloaded = (
+        download_status == DLStatus.SUCCESS and bool(local_path) and Path(local_path).exists()
+    )
+    subtitles_pending = _subtitles_requested(args) and video_downloaded
+    download_kwargs = {"subtitles_pending": True} if subtitles_pending else {}
     db_media.download_add(
         args,
         m["path"],
@@ -997,5 +1204,8 @@ def download(args, m) -> bool:
         local_path,
         error=None if download_status == DLStatus.SUCCESS else ydl_errors_txt,
         mark_deleted=download_status == DLStatus.UNRECOVERABLE_ERROR,
+        **download_kwargs,
     )
+    if subtitles_pending:
+        _run_subtitle_phase(args, m, local_path)
     return download_status in (DLStatus.SUCCESS, DLStatus.UNRECOVERABLE_ERROR)
