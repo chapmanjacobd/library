@@ -1150,12 +1150,12 @@ def _run_subtitle_phase(args, m, local_path) -> bool:
 
 def download_subtitles(args, m) -> bool:
     local_path = m.get("path")
-    if (
-        not local_path
-        or str(local_path).startswith(("http://", "https://"))
-        or not Path(local_path).exists()
-    ):
-        log.info("Skipping subtitle retry because the video file is missing: %s", m.get("webpath") or local_path)
+    if not local_path or str(local_path).startswith(("http://", "https://")):
+        log.info("Skipping subtitle retry without a local video path: %s", m.get("webpath") or local_path)
+        return False
+    if not Path(local_path).exists():
+        log.info("Subtitle retry failed because the video file is missing: %s", local_path)
+        db_media.update_subtitle_state(args, local_path, succeeded=False)
         return False
     if (m.get("time_downloaded") or 0) <= 0:
         log.info("Skipping subtitle retry because the video never downloaded successfully: %s", local_path)

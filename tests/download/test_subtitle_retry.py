@@ -337,6 +337,30 @@ def test_failed_subtitle_attempts_share_download_attempts_and_stop_at_retry_limi
     assert local not in selected_paths()
 
 
+def test_download_subtitles_counts_missing_video_as_failed_attempt_without_network(tmp_path, monkeypatch):
+    db1 = tmp_path / "test.db"
+    db1.touch()
+    _create_media_table(str(db1))
+    missing = str(tmp_path / "gone.mp4")
+    args = _media_args(str(db1))
+    with args.db.conn:
+        args.db.conn.execute(
+            """INSERT INTO media (path, webpath, time_downloaded, download_attempts,
+            time_subtitle_downloaded, time_subtitle_modified)
+            VALUES (?, ?, 100, 0, 0, 0)""",
+            [missing, URL],
+        )
+    row = args.db.pop_dict("SELECT * FROM media WHERE path = ?", [missing])
+    monkeypatch.setattr(
+        tube_backend,
+        "_download_subtitles",
+        lambda *_args, **_kwargs: pytest.fail("missing video must not start a subtitle download"),
+    )
+
+    assert tube_backend.download_subtitles(args, row) is False
+    assert args.db.pop("SELECT download_attempts FROM media WHERE path = ?", [missing]) == 1
+
+
 def test_build_download_options_keeps_video_phase_independent_of_subtitles(monkeypatch):
     monkeypatch.setattr(tube_backend.web, "browser_headers", lambda _args: {})
     args = SimpleNamespace(
