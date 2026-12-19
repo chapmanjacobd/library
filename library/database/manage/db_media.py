@@ -431,6 +431,8 @@ def download_add(
         entry["time_subtitle_downloaded"] = 0
         entry["time_subtitle_modified"] = 0
     add(args, entry)
+    if subtitles_pending:
+        _reset_download_attempts_for_subtitles(args, entry["path"])
 
     if delete_webpath_entry and entry["path"] != webpath:
         with args.db.conn:
@@ -449,6 +451,14 @@ def _ensure_subtitle_columns(args) -> None:
     with db_utils.write_transaction(args.db):
         for column in missing:
             args.db.conn.execute(f"ALTER TABLE media ADD COLUMN {column} INTEGER")
+
+
+def _reset_download_attempts_for_subtitles(args, path) -> None:
+    # The video is done, so its attempts no longer apply; subtitles get the full download_retries budget.
+    if "download_attempts" not in db_utils.columns(args, "media"):
+        return
+    with db_utils.write_transaction(args.db):
+        args.db.conn.execute("UPDATE media SET download_attempts = 0 WHERE path = ?", [str(path)])
 
 
 def update_subtitle_state(args, path, *, succeeded: bool, now: int | None = None) -> None:

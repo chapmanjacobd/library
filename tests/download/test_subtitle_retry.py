@@ -271,6 +271,26 @@ def test_download_add_records_pending_subtitles_and_refresh_updates_metadata(tmp
     assert args.db.pop("SELECT text FROM captions WHERE media_id = ?", [row["id"]]) == "hello"
 
 
+def test_download_add_resets_download_attempts_when_subtitles_pending(tmp_path, monkeypatch):
+    db1 = tmp_path / "test.db"
+    db1.touch()
+    _create_media_table(str(db1))
+    local = tmp_path / "video.mp4"
+    local.write_bytes(b"video")
+    args = _media_args(str(db1))
+    monkeypatch.setattr(
+        db_media.fs_add_metadata,
+        "extract_metadata",
+        lambda _args, path: {"path": path, "time_downloaded": 100, "size": 5},
+    )
+
+    db_media.download_add(
+        args, URL, {"path": URL, "download_attempts": 2}, local_path=str(local), subtitles_pending=True
+    )
+
+    assert args.db.pop("SELECT download_attempts FROM media WHERE path = ?", [str(local)]) == 0
+
+
 def test_subtitle_retry_updates_pending_attempt_state_and_clears_on_success(tmp_path, monkeypatch):
     db1 = tmp_path / "test.db"
     db1.touch()
