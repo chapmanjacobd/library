@@ -416,6 +416,8 @@ def construct_download_query(args, dl_status=False) -> tuple[str, dict]:
                     datetime( COALESCE(m.time_subtitle_modified,0), 'unixepoch', '+{args.retry_delay}')
                     ) as int) < STRFTIME('%s', datetime())""",
             ]
+            if "download_attempts" in m_columns:
+                subtitle_conditions.append(f"COALESCE(m.download_attempts,0) < {args.download_retries}")
             condition_sql = (
                 "AND (("
                 + " AND ".join(video_conditions)

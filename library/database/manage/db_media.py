@@ -457,12 +457,21 @@ def update_subtitle_state(args, path, *, succeeded: bool, now: int | None = None
     _ensure_subtitle_columns(args)
     attempted_at = consts.now() if now is None else now
     with db_utils.write_transaction(args.db):
-        args.db.conn.execute(
-            """UPDATE media
-            SET time_subtitle_downloaded = ?, time_subtitle_modified = ?
-            WHERE path = ?""",
-            [attempted_at if succeeded else 0, attempted_at, str(path)],
-        )
+        if succeeded or "download_attempts" not in db_utils.columns(args, "media"):
+            args.db.conn.execute(
+                """UPDATE media
+                SET time_subtitle_downloaded = ?, time_subtitle_modified = ?
+                WHERE path = ?""",
+                [attempted_at if succeeded else 0, attempted_at, str(path)],
+            )
+        else:
+            args.db.conn.execute(
+                """UPDATE media
+                SET time_subtitle_downloaded = 0, time_subtitle_modified = ?,
+                    download_attempts = MIN(?, COALESCE(download_attempts, 0) + 1)
+                WHERE path = ?""",
+                [attempted_at, consts.SQLITE_INT2, str(path)],
+            )
 
 
 def refresh_subtitle_metadata(args, path) -> None:

@@ -307,6 +307,36 @@ def test_subtitle_retry_updates_pending_attempt_state_and_clears_on_success(tmp_
     assert refreshed == [str(local)]
 
 
+def test_failed_subtitle_attempts_share_download_attempts_and_stop_at_retry_limit(temp_db, monkeypatch):
+    db1 = temp_db()
+    _create_media_table(db1)
+    local = "/tmp/example/capped.mp4"
+    with sqlite3.connect(db1) as conn:
+        conn.execute(
+            """INSERT INTO media (path, webpath, time_created, time_modified, time_deleted, time_downloaded,
+            download_attempts, time_subtitle_downloaded, time_subtitle_modified)
+            VALUES (?, ?, 1, 100, 0, 100, 0, 0, 0)""",
+            [local, URL],
+        )
+
+    monkeypatch.setattr("sys.argv", ["download", "--db", db1, "--print"])
+    args = download_mod.parse_args()
+    args.download_retries = 2
+
+    def selected_paths():
+        query, bindings = sqlgroups.construct_download_query(args)
+        return [row["path"] for row in args.db.query(query, bindings)]
+
+    assert local in selected_paths()
+    db_media.update_subtitle_state(args, local, succeeded=False, now=1)
+    assert args.db.pop("SELECT download_attempts FROM media WHERE path = ?", [local]) == 1
+    assert local in selected_paths()
+
+    db_media.update_subtitle_state(args, local, succeeded=False, now=2)
+    assert args.db.pop("SELECT download_attempts FROM media WHERE path = ?", [local]) == 2
+    assert local not in selected_paths()
+
+
 def test_build_download_options_keeps_video_phase_independent_of_subtitles(monkeypatch):
     monkeypatch.setattr(tube_backend.web, "browser_headers", lambda _args: {})
     args = SimpleNamespace(
