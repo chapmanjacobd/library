@@ -43,6 +43,7 @@ dependencies = [
   "tinytag",
   "tldextract",
   'pyreadline3; platform_system == "Windows"',
+  "tokenizers<1.0",
 ]
 description = "xk media library"
 keywords = ["media", "library", "archive", "database", "ffmpeg", "yt-dlp", "mpv", "filesystem", "torrent"]
