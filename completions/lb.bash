@@ -186,7 +186,7 @@ _lb_complete() {
             ;;
         'database add torrents'|'db add torrents'|'databases add torrents'|torrent-add|torrent_add|torrentadd|torrents-add|torrents_add|torrentsadd|'database add torrents '*|'db add torrents '*|'databases add torrents '*|'torrent-add '*|'torrent_add '*|'torrentadd '*|'torrents-add '*|'torrents_add '*|'torrentsadd '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --force --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --force --delete-unplayable --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true

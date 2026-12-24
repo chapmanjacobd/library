@@ -19,6 +19,11 @@ def parse_args():
         action="store_true",
         help="Add metadata for paths even if the info_hash already exists in the media table",
     )
+    parser.add_argument(
+        "--delete-unplayable",
+        action="store_true",
+        help="Trash corrupt or empty torrent files that cannot be read",
+    )
     arggroups.debug(parser)
 
     arggroups.database(parser)
@@ -73,7 +78,8 @@ def torrent_decode(path):
 
 def _extract_metadata(path):
     ltt = torrent_decode(path)
-    assert ltt.num_files() > 0
+    if ltt.num_files() == 0:
+        raise ValueError("torrent has no files")
 
     files = [{"path": f.path, "size": f.size, "time_deleted": 0} for f in ltt.files()]
     file_sizes = [f["size"] for f in files]
@@ -193,12 +199,16 @@ def torrents_add():
     num_paths = len(paths)
     start_time = consts.now()
     with concurrent.futures.ThreadPoolExecutor() as ex:
-        futures = [ex.submit(extract_metadata, path) for path in paths]
+        futures = {ex.submit(extract_metadata, path): path for path in paths}
 
         for idx, future in enumerate(concurrent.futures.as_completed(futures)):
+            path = futures[future]
             try:
                 torrent_info = future.result()
             except Exception:
+                if args.delete_unplayable:
+                    log.info("[%s]: corrupt or empty torrent; deleting.", path)
+                    trash(args, path, detach=False)
                 log.exception(idx)
                 if args.verbose >= consts.LOG_DEBUG:
                     raise

@@ -2097,7 +2097,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'database add torrents' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--force', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--force', '--delete-unplayable', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm', '--from-json', '--json'); return }
             New-FileCompletion
         }
         'database add video' {
