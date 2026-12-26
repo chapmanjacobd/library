@@ -2001,6 +2001,13 @@ def download(parent_parser, *, default=None, profile=True, direct=False, safe=Tr
     )
     parser.add_argument("--download-chunk-size", type=nums.human_to_bytes, default="8MB")
     parser.add_argument(
+        "--min-download-speed",
+        "--slow-download-speed",
+        type=nums.human_to_bytes,
+        default="0",
+        help="Retry downloads whose average speed stays below this over 10 seconds (0 disables)",
+    )
+    parser.add_argument(
         "--ignore-size",
         action="store_true",
         help="Do not error when a downloaded file is smaller than its Content-Length",

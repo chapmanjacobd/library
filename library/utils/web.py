@@ -1153,91 +1153,196 @@ def ensure_download_parent(path: Path) -> None:
     log.warning("Moved existing file %s to %s to create a download directory", legacy_path, parent)
 
 
-def _resume_download(url, path, response, remote_size, current_session):
-    if not path.exists():
-        log.info("Downloading %s", url)
-        return response, path, False
-    if not remote_size:
-        path.unlink()
-        return response, path, False
+class IncompleteDownloadError(RuntimeError):
+    pass
 
-    local_size = path.stat().st_size
-    if local_size == remote_size:
-        log.warning(f"Skipped download. File with same size already exists: {path}")
+
+SLOW_DOWNLOAD_PERIOD = 10.0
+
+
+def _part_path(path: Path) -> Path:
+    return path.with_name(f"{path.name}.part")
+
+
+def _resume_download(url, path, response, remote_size, current_session):
+    part_path = _part_path(path)
+
+    if path.exists():
+        local_size = path.stat().st_size
+        if remote_size is None:
+            log.warning("Skipped download. File already exists: %s", path)
+            part_path.unlink(missing_ok=True)
+            return response, path, True
+        if local_size == remote_size:
+            log.warning("Skipped download. File with same size already exists: %s", path)
+            part_path.unlink(missing_ok=True)
+            return response, path, True
+        if local_size > remote_size or local_size < SMALL_DOWNLOAD_LIMIT:
+            log.warning(
+                "Existing file size does not match remote (%s != %s); restarting: %s",
+                local_size,
+                remote_size,
+                path,
+            )
+            path.unlink()
+        else:
+            log.warning(
+                "Resuming existing download. %s => %s: %s",
+                strings.file_size(local_size),
+                strings.file_size(remote_size),
+                path,
+            )
+            part_path.unlink(missing_ok=True)
+            os.replace(path, part_path)
+
+    if not part_path.exists():
+        log.info("Downloading %s", url)
+        return response, part_path, False
+
+    local_size = part_path.stat().st_size
+    if remote_size is None:
+        if local_size < SMALL_DOWNLOAD_LIMIT:
+            part_path.unlink()
+            return response, part_path, False
+    elif local_size == remote_size:
+        log.warning("Skipped download. Partial file is already complete: %s", path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(part_path, path)
         return response, path, True
-    if local_size < SMALL_DOWNLOAD_LIMIT:
-        path.unlink()
-        return response, path, False
+    elif local_size > remote_size or local_size < SMALL_DOWNLOAD_LIMIT:
+        part_path.unlink()
+        return response, part_path, False
 
     log.warning(
-        f"Resuming download. {strings.file_size(local_size)} => {strings.file_size(remote_size)} "
-        f"({strings.percent(local_size / remote_size)}): {path}"
+        "Resuming download. %s => %s: %s",
+        strings.file_size(local_size),
+        strings.file_size(remote_size or 0),
+        path,
     )
     headers = {"Range": f"bytes={local_size}-"}
     response.close()
     response = current_session.get(url, headers=headers, stream=True)
     if response.status_code != HTTP_PARTIAL_CONTENT:
-        path.unlink()
+        log.warning("Server did not honor range request; restarting: %s", url)
         response.close()
+        part_path.unlink(missing_ok=True)
         response = current_session.get(url, stream=True)
-    return response, path, False
+    return response, part_path, False
 
 
-def _write_download(args, url, path, response, remote_size, retry_num):
+def _check_free_space(path: Path, remote_size: int | None, existing_size: int = 0) -> None:
+    if not remote_size:
+        return
+    needed = max(0, remote_size - existing_size)
+    if needed <= 0:
+        return
+    try:
+        free = shutil.disk_usage(path.parent).free
+    except OSError:
+        return
+    if free < needed:
+        msg = (
+            f"Not enough free space for {path}: need {strings.file_size(needed)}, "
+            f"have {strings.file_size(free)}"
+        )
+        raise RuntimeError(msg)
+
+
+def _min_download_speed(args) -> int:
+    value = getattr(args, "min_download_speed", 0)
+    if not value:
+        return 0
+    if isinstance(value, (int, float)):
+        return int(value)
+    return nums.human_to_bytes(str(value))
+
+
+def _write_download(args, url, path, response, remote_size, retry_num, *, final_path=None):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    existing_size = path.stat().st_size if path.exists() else 0
+    _check_free_space(final_path or path, remote_size, existing_size)
+
+    min_speed = _min_download_speed(args)
+    window_start = time.monotonic()
+    window_bytes = 0
+
     try:
         with open(path, "ab") as output_file:
             for chunk in response.iter_content(chunk_size=args.download_chunk_size):
-                if chunk:
-                    output_file.write(chunk)
+                if not chunk:
+                    continue
+                output_file.write(chunk)
+                window_bytes += len(chunk)
+                if min_speed:
+                    now = time.monotonic()
+                    elapsed = now - window_start
+                    if elapsed >= SLOW_DOWNLOAD_PERIOD:
+                        speed = window_bytes / elapsed
+                        if speed < min_speed:
+                            msg = f"Download speed {strings.file_size(int(speed))}/s is below minimum {strings.file_size(min_speed)}/s"
+                            raise IncompleteDownloadError(msg)
+                        window_start = now
+                        window_bytes = 0
+    except HTTPTooManyRequestsError:
+        raise
+    except OSError as excinfo:
+        if excinfo.errno in consts.EnvironmentErrors:
+            raise
+        raise IncompleteDownloadError(str(excinfo)) from excinfo
 
-        if remote_size and not getattr(args, "ignore_size", False):
-            downloaded_size = os.path.getsize(path)
-            if downloaded_size < remote_size:
-                msg = f"Incomplete download ({strings.percent(downloaded_size / remote_size)}) {path}"
-                raise RuntimeError(msg)
-    except Exception as excinfo:
-        if isinstance(excinfo, HTTPTooManyRequestsError):
-            raise
-        if isinstance(excinfo, OSError) and excinfo.errno in consts.EnvironmentErrors:
-            raise
-        retry_num += 1
-        log.debug("Retry #%s %s", retry_num, url)
-        time.sleep(retry_num)
-        return download_url(args, url, path, retry_num)
-    return path
+    downloaded_size = path.stat().st_size
+    if remote_size and not getattr(args, "ignore_size", False) and downloaded_size < remote_size:
+        msg = f"Incomplete download ({strings.percent(downloaded_size / remote_size)}) {path}"
+        raise IncompleteDownloadError(msg)
+
+    if final_path is not None:
+        final_path.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(path, final_path)
+        return str(final_path)
+    return str(path)
 
 
 def _download_url_once(args, url, output_path, retry_num):
     response = None
     current_session = requests_session()
     try:
-        response = current_session.get(url, stream=True)
-        code = HTTPStatus(response.status_code)
-        if code.is_client_error or code.is_server_error:
-            log.error(f"Error {response.status_code} {url}")
-            raise_for_status(response.status_code)
+        with request_slot(url):
+            response = current_session.get(url, stream=True)
+            code = HTTPStatus(response.status_code)
+            if code.is_client_error or code.is_server_error:
+                log.error(f"Error {response.status_code} {url}")
+                raise_for_status(response.status_code)
 
-        remote_size = nums.safe_int(response.headers.get("Content-Length"))
-        if not output_path:
-            output_path = url_to_local_path(url, response=response, output_prefix=args.prefix)
-        if output_path == ".":
-            log.warning("Skipping directory %s", url)
-            return None
+            remote_size = nums.safe_int(response.headers.get("Content-Length")) or None
+            if not output_path:
+                output_path = url_to_local_path(url, response=response, output_prefix=args.prefix)
+            if output_path == ".":
+                log.warning("Skipping directory %s", url)
+                return None
 
-        path = Path(output_path)
-        ensure_download_parent(path)
-        if path.is_dir():
-            output_path = str(path / "index.html")
             path = Path(output_path)
+            ensure_download_parent(path)
+            if path.is_dir():
+                output_path = str(path / "index.html")
+                path = Path(output_path)
 
-        response, path, skip_write = _resume_download(url, path, response, remote_size, current_session)
-        if skip_write:
-            return str(path)
-        output_path = _write_download(args, url, path, response, remote_size, retry_num)
-        if output_path is None:
-            return None
-        set_timestamp(response.headers, output_path)
-        return str(output_path)
+            with limits.target_lock(path):
+                response, download_path, skip_write = _resume_download(url, path, response, remote_size, current_session)
+                if skip_write:
+                    return str(download_path)
+                output_path = _write_download(
+                    args,
+                    url,
+                    download_path,
+                    response,
+                    remote_size,
+                    retry_num,
+                    final_path=path,
+                )
+                if output_path is None:
+                    return None
+                set_timestamp(response.headers, output_path)
+                return str(output_path)
     finally:
         if response is not None:
             response.close()
@@ -1248,30 +1353,46 @@ def download_url(args, url: str, output_path=None, retry_num=0) -> str | None:
         log.warning("Creating new web.session")
         requests_session()
 
-    if retry_num > args.http_download_retries:
-        msg = f"Max retries exceeded for {url}"
-        raise RuntimeError(msg)
+    while True:
+        if retry_num > args.http_download_retries:
+            msg = f"Max retries exceeded for {url}"
+            raise RuntimeError(msg)
 
-    log.debug("Downloading file %s retry %s", url, retry_num)
-    try:
-        output_path = _download_url_once(args, url, output_path, retry_num)
-    except requests.exceptions.SSLError as excinfo:
-        if args.allow_insecure and url.startswith("https://"):
-            return download_url(args, url.replace("https://", "http://", 1), output_path, retry_num)
-        log.error("%s %s", url, excinfo)
-    except (
-        requests.exceptions.ConnectionError,
-        requests.exceptions.RetryError,
-        urllib3.exceptions.MaxRetryError,
-        urllib3.exceptions.NameResolutionError,
-        socket.gaierror,
-    ) as excinfo:
-        log.error("%s %s", url, excinfo)
+        log.debug("Downloading file %s retry %s", url, retry_num)
+        try:
+            result = _download_url_once(args, url, output_path, retry_num)
+        except requests.exceptions.SSLError as excinfo:
+            if args.allow_insecure and url.startswith("https://"):
+                return download_url(args, url.replace("https://", "http://", 1), output_path, retry_num)
+            log.error("%s %s", url, excinfo)
+            result = None
+        except (
+            IncompleteDownloadError,
+            requests.exceptions.ConnectionError,
+            requests.exceptions.ChunkedEncodingError,
+            requests.exceptions.ContentDecodingError,
+        ) as excinfo:
+            log.debug("Retry #%s %s: %s", retry_num + 1, url, excinfo)
+            request_delay(args)
+            retry_num += 1
+            if retry_num > args.http_download_retries:
+                msg = f"Max retries exceeded for {url}"
+                raise RuntimeError(msg) from excinfo
+            time.sleep(retry_num)
+            continue
+        except (
+            requests.exceptions.RetryError,
+            urllib3.exceptions.MaxRetryError,
+            urllib3.exceptions.NameResolutionError,
+            socket.gaierror,
+        ) as excinfo:
+            log.error("%s %s", url, excinfo)
+            result = None
 
-    request_delay(args)
-    if not output_path or not Path(output_path).exists():
-        return None
-    return output_path
+        request_delay(args)
+        if not result or not Path(result).exists():
+            return None
+        return result
 
 
 def load_cdx_toolkit():
