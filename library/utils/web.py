@@ -20,7 +20,7 @@ from library.data.http_errors import (
     raise_for_status,
 )
 from library._version import __version__ as library_version
-from library.utils import challenges, consts, db_utils, iterables, limits, nums, path_utils, pd_utils, printing, processes, strings
+from library.utils import challenges, consts, db_utils, html_meta, iterables, limits, nums, path_utils, pd_utils, printing, processes, strings
 from library.utils.log_utils import clamp_index, log
 from library.utils.path_utils import path_tuple_from_url
 
@@ -590,6 +590,12 @@ def download_embeds(args, soup):
 
 def find_date(soup):
     import dateutil.parser
+
+    for value in html_meta.extract_dates(soup):
+        try:
+            return dateutil.parser.parse(value)
+        except (ValueError, TypeError, OverflowError):
+            pass
 
     for text in soup.find_all(string=True):
         try:
@@ -2055,7 +2061,19 @@ def get_title(args, url):
                 request_delay(args)
 
         soup = BeautifulSoup(html_text, "lxml")
-        title = soup.title.text.strip() if soup.title else url
+        title = soup.title.text.strip() if soup.title and soup.title.text.strip() else ""
+        if not title:
+            open_graph = html_meta.extract_open_graph(soup)
+            title = open_graph.get("title", "")
+        if not title:
+            json_ld = html_meta.extract_json_ld(soup)
+            for key in ("headline", "name"):
+                values = html_meta.json_ld_values(json_ld, key)
+                if values:
+                    title = str(values[0])
+                    break
+        if not title:
+            title = url
     except requests.exceptions.RequestException:
         title = fake_title(url)
     except challenges.ChallengeError as excinfo:
