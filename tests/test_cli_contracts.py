@@ -158,12 +158,12 @@ def test_database_download_requires_positional_database(monkeypatch):
 @pytest.mark.parametrize(
     ("argv", "expected_delay", "expected_max"),
     [
-        ([], 0.2, 2.2),
-        (["--request-delay", "2"], 2, 4),
+        ([], 0.05, 0.55),
+        (["--request-delay", "2"], 2, 2.5),
         (["--request-delay", "2", "--request-delay-max", "5"], 2, 5),
-        (["--sleep-requests", "2"], 2, 4),
-        (["--sleep-interval", "2"], 2, 4),
-        (["--min-sleep-interval", "2"], 2, 4),
+        (["--sleep-requests", "2"], 2, 2.5),
+        (["--sleep-interval", "2"], 2, 2.5),
+        (["--min-sleep-interval", "2"], 2, 2.5),
         (["--sleep-requests", "2", "--max-sleep-interval", "5"], 2, 5),
         (["--sleep-interval", "2", "--max-sleep-interval", "5"], 2, 5),
     ],

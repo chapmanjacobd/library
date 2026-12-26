@@ -313,6 +313,18 @@ def test_request_delay_sleeps_random_delay_within_range(monkeypatch):
     assert sleeps == [3.5]
 
 
+def test_request_delay_default_max_uses_half_second_offset(monkeypatch):
+    uniform_calls = []
+    sleeps = []
+    monkeypatch.setattr(web.random, "uniform", lambda low, high: uniform_calls.append((low, high)) or 0.3)
+    monkeypatch.setattr(web, "_sleep", sleeps.append)
+
+    web.request_delay(SimpleNamespace(request_delay=0.05))
+
+    assert uniform_calls == [(0.05, 0.55)]
+    assert sleeps == [0.3]
+
+
 def test_request_delay_without_positive_delay_does_not_sleep(monkeypatch):
     sleeps = []
     monkeypatch.setattr(web, "_sleep", sleeps.append)

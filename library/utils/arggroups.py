@@ -69,7 +69,7 @@ def _validate_request_delay(args, parser):
         parser.error("--request-delay must be >= 0")
     derived_max = args.request_delay_max is None
     if derived_max:
-        args.request_delay_max = request_delay + 2
+        args.request_delay_max = request_delay + web.DEFAULT_REQUEST_DELAY_MAX_OFFSET
     if args.request_delay_max < 0:
         parser.error("--request-delay-max must be >= 0")
     if args.request_delay_max < request_delay:
@@ -2365,7 +2365,7 @@ def requests(parent_parser):
         "--request-delay",
         metavar="SECONDS",
         type=float,
-        default=0.2,
+        default=web.DEFAULT_REQUEST_DELAY,
         help="Number of seconds to sleep after each built-in HTTP request",
     )
     parser.add_argument(

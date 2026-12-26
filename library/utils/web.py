@@ -1057,6 +1057,10 @@ def quit_selenium(args):
     _stop_selenium_display(args)
 
 
+DEFAULT_REQUEST_DELAY = 0.05
+DEFAULT_REQUEST_DELAY_MAX_OFFSET = 0.5
+
+
 def _sleep(seconds: float) -> None:
     time.sleep(seconds)
 
@@ -1071,7 +1075,7 @@ def request_delay(args) -> None:
     if max_delay is None:
         if delay <= 0:
             return
-        max_delay = delay + 2
+        max_delay = delay + DEFAULT_REQUEST_DELAY_MAX_OFFSET
     if max_delay > delay:
         delay = random.uniform(delay, max_delay)
     if delay > 0:

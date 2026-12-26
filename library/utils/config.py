@@ -140,8 +140,8 @@ def example_config() -> str:
 # Unknown keys are ignored so multiple commands can share one file.
 
 # verbose = 1
-# request_delay = 0.2
-# request_delay_max = 2.2
+# request_delay = 0.05
+# request_delay_max = 0.55
 # http_retries = 8
 # http_max_redirects = 4
 # http_download_retries = 10
