@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.3.8; 147 subcommands)
+    library (v4.3.8; 153 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -270,6 +270,10 @@ flat commands are now only reachable through a group (for example
     ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
     │ database export html            │ Export HTML files from SQLite databases                     │
     ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
+    │ database backup                 │ Back up a SQLite database online                            │
+    ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
+    │ database check                  │ Check SQLite integrity and foreign keys                     │
+    ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
     │ database optimize               │ Re-optimize database                                        │
     ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
     │ database convert                │ Convert SQLite databases to DuckDB                          │
@@ -298,6 +302,8 @@ flat commands are now only reachable through a group (for example
     │ folder organize            │ Organize folders by their dominant file type                             │
     ├────────────────────────────┼──────────────────────────────────────────────────────────────────────────┤
     │ file normalize             │ Clean file paths                                                         │
+    ├────────────────────────────┼──────────────────────────────────────────────────────────────────────────┤
+    │ file clean                 │ Delete partial downloads, empty files, and empty directories             │
     ├────────────────────────────┼──────────────────────────────────────────────────────────────────────────┤
     │ file hash                  │ Calculate a hash based on small file segments                            │
     ├────────────────────────────┼──────────────────────────────────────────────────────────────────────────┤
@@ -380,37 +386,39 @@ flat commands are now only reachable through a group (for example
     ╰────────────────────────┴─────────────────────────────────────────────────╯
 
     Text processing subcommands:
-    ╭─────────────────────┬───────────────────────────────────────────────────╮
-    │ text border         │ Put text inside a simple border                   │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text clean          │ Clean pasted text and preserve Markdown structure │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text group          │ Group input lines by a regular expression         │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text interleave     │ Interleave lines from multiple inputs             │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text markdown       │ Convert simple HTML documents to Markdown         │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text sort regex     │ Sort text by regex split and corpus comparison    │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text sort cluster   │ Sort text by similarity                           │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text extract        │ Extract human text from lists of web links        │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text markdown links │ Extract titles from lists of web links            │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text expand links   │ Expand search urls with query text                │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text combinations   │ Enumerate possible combinations                   │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text nouns          │ Unstructured text -> compound nouns (stdin)       │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text timestamps     │ Unstructured text -> timestamps                   │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text dates          │ Unstructured text -> dates                        │
-    ├─────────────────────┼───────────────────────────────────────────────────┤
-    │ text times          │ Unstructured text -> times                        │
-    ╰─────────────────────┴───────────────────────────────────────────────────╯
+    ╭─────────────────────┬───────────────────────────────────────────────────────────────╮
+    │ text border         │ Put text inside a simple border                               │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text clean          │ Clean pasted text and preserve Markdown structure             │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text group          │ Group input lines by a regular expression                     │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text interleave     │ Interleave lines from multiple inputs                         │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text markdown       │ Convert simple HTML documents to Markdown                     │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text sanitize-html  │ Redact PII from HTML snippets while preserving markup and CSS │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text sort regex     │ Sort text by regex split and corpus comparison                │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text sort cluster   │ Sort text by similarity                                       │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text extract        │ Extract human text from lists of web links                    │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text markdown links │ Extract titles from lists of web links                        │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text expand links   │ Expand search urls with query text                            │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text combinations   │ Enumerate possible combinations                               │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text nouns          │ Unstructured text -> compound nouns (stdin)                   │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text timestamps     │ Unstructured text -> timestamps                               │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text dates          │ Unstructured text -> dates                                    │
+    ├─────────────────────┼───────────────────────────────────────────────────────────────┤
+    │ text times          │ Unstructured text -> times                                    │
+    ╰─────────────────────┴───────────────────────────────────────────────────────────────╯
 
     JSON processing subcommands:
     ╭───────────────────┬──────────────────────────────────────────╮
@@ -499,11 +507,15 @@ flat commands are now only reachable through a group (for example
     ╰────────────────────────────────┴─────────────────────────────────╯
 
     Help subcommands:
-    ╭─────────────┬──────────────────────────────────╮
-    │ completions │ Print shell completion scripts   │
-    ├─────────────┼──────────────────────────────────┤
-    │ help search │ Search subcommands and help text │
-    ╰─────────────┴──────────────────────────────────╯
+    ╭─────────────┬─────────────────────────────────────────────────╮
+    │ config      │ Show, initialize, or edit TOML command defaults │
+    ├─────────────┼─────────────────────────────────────────────────┤
+    │ report      │ Show environment and dependency versions        │
+    ├─────────────┼─────────────────────────────────────────────────┤
+    │ completions │ Print shell completion scripts                  │
+    ├─────────────┼─────────────────────────────────────────────────┤
+    │ help search │ Search subcommands and help text                │
+    ╰─────────────┴─────────────────────────────────────────────────╯
 
 
 </details>
@@ -2485,6 +2497,38 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
 
 </details>
 
+###### database backup
+
+<details><summary>Back up a SQLite database online</summary>
+
+    $ library database backup -h
+    usage: library database backup DATABASE [--output BACKUP] [--overwrite]
+
+    Back up a SQLite database online using the SQLite backup API.
+    The default destination is a timestamped .backup.db file beside the source.
+
+        library database backup video.db
+        library database backup video.db --output /mnt/backups/video.db
+
+
+</details>
+
+###### database check
+
+<details><summary>Check SQLite integrity and foreign keys</summary>
+
+    $ library database check -h
+    usage: library database check DATABASE [--full] [--fix-foreign-keys]
+
+    Run SQLite quick_check (or integrity_check with --full) and foreign_key_check.
+
+        library database check video.db
+        library database check video.db --full
+        library database check video.db --fix-foreign-keys
+
+
+</details>
+
 ###### database optimize
 
 <details><summary>Re-optimize database</summary>
@@ -3174,6 +3218,22 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
     Use --mojibake to fix incorrectly decoded Unicode in names
 
         library file normalize --mojibake --run ~/messy/
+
+
+</details>
+
+###### file clean
+
+<details><summary>Delete partial downloads, empty files, and empty directories</summary>
+
+    $ library file clean -h
+    usage: library file clean PATH ... [--no-partials] [--empty-files] [--simulate]
+
+    Delete interrupted download files (*.part), optional zero-byte files, and empty directories.
+
+        library file clean /mnt/media
+        library file clean /mnt/media --simulate
+        library file clean /mnt/media --empty-files --no-empty-dirs
 
 
 </details>
@@ -4152,6 +4212,22 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 
     Convert simple HTML documents to readable Markdown. Read stdin when no
     paths are given.
+
+
+</details>
+
+###### text sanitize-html
+
+<details><summary>Redact PII from HTML snippets while preserving markup and CSS</summary>
+
+    $ library text sanitize-html -h
+    usage: library text sanitize-html [FILE ...] [--structure-only]
+
+    Redact PII from HTML snippets while preserving markup and CSS.
+    Read stdin when no files are given or when FILE is -.
+
+        library text sanitize-html page.html
+        library text sanitize-html --structure-only < page.html
 
 
 </details>
@@ -5150,6 +5226,38 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 </details>
 
 ### Help subcommands
+
+###### config
+
+<details><summary>Show, initialize, or edit TOML command defaults</summary>
+
+    $ library config -h
+    usage: library config [--path] [--init] [--edit]
+
+    Show, initialize, or edit the TOML config file (~/.config/library/config.toml).
+    Keys are argparse destination names and apply as defaults to every command.
+    Command-line arguments override config file values.
+
+        library config --init
+        library config --path
+        library config --edit
+        library --no-config ...
+
+
+</details>
+
+###### report
+
+<details><summary>Show environment and dependency versions</summary>
+
+    $ library report -h
+    usage: library report
+
+    Print library, Python, SQLite, ffmpeg, ffprobe, dependency, and config versions
+    for bug reports.
+
+
+</details>
 
 ###### completions
 
