@@ -1,4 +1,5 @@
 import argparse, datetime, functools, http.cookiejar, json, os, pathlib, platform, random, re, shutil, socket, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, warnings
+import contextlib
 from contextlib import suppress
 from email.message import Message
 from email.utils import parsedate_to_datetime
@@ -19,7 +20,7 @@ from library.data.http_errors import (
     raise_for_status,
 )
 from library._version import __version__ as library_version
-from library.utils import consts, db_utils, iterables, nums, path_utils, pd_utils, printing, processes, strings
+from library.utils import consts, db_utils, iterables, limits, nums, path_utils, pd_utils, printing, processes, strings
 from library.utils.log_utils import clamp_index, log
 from library.utils.path_utils import path_tuple_from_url
 
@@ -41,6 +42,7 @@ class _WebState:
     request_headers = None
     internetarchive = None
     cdx_toolkit = None
+    limiter = None
 
 
 class _StateProxy:
@@ -439,6 +441,11 @@ def requests_session(args=None):
 
         current_session = requests.Session()
         _web_state.session = current_session
+        _web_state.limiter = limits.HostLimiter(
+            per_host=getattr(args, "host_concurrency", 4),
+            total=getattr(args, "max_concurrency", None),
+            rate=getattr(args, "requests_per_second", 0) or 0,
+        )
         current_session.mount("http://", _get_retry_adapter(args))
         current_session.mount("https://", _get_retry_adapter(args))
 
@@ -464,6 +471,18 @@ def requests_session(args=None):
         current_session.headers.update(current_request_headers)
 
     return current_session
+
+
+def _request_limiter() -> limits.HostLimiter:
+    if _web_state.limiter is None:
+        _web_state.limiter = limits.HostLimiter()
+    return _web_state.limiter
+
+
+@contextlib.contextmanager
+def request_slot(url: str):
+    with _request_limiter().slot(url):
+        yield
 
 
 def _handle_response(response, url, skip_404, ignore_errors, ignore_429):
@@ -494,7 +513,8 @@ def get(args, url, skip_404=True, ignore_errors=False, ignore_429=False, **kwarg
     s = requests_session(args)
     try:
         try:
-            response = s.get(url, **kwargs)
+            with request_slot(url):
+                response = s.get(url, **kwargs)
         finally:
             request_delay(args)
     except (ConnectionError, requests.exceptions.SSLError) as excinfo:
@@ -1847,7 +1867,8 @@ def is_html(args, url, max_size=2 * 1024 * 1024):
 
     r = None
     try:
-        r = requests_session().head(url, timeout=(5, 8))
+        with request_slot(url):
+            r = requests_session().head(url, timeout=(5, 8))
 
         content_length = r.headers.get("Content-Length")
         if content_length and int(content_length) > max_size:
@@ -1898,7 +1919,8 @@ def get_title(args, url):
             html_text = args.driver.page_source
         else:
             try:
-                html_text = current_session.get(url).text
+                with request_slot(url):
+                    html_text = current_session.get(url).text
             finally:
                 request_delay(args)
 

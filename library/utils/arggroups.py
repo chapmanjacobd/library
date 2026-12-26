@@ -2331,6 +2331,24 @@ def requests(parent_parser):
         help="Allow N redirects (also counted as a retry)",
     )
     parser.add_argument(
+        "--host-concurrency",
+        type=int,
+        default=4,
+        help="Limit concurrent HTTP requests/downloads per host (0 disables)",
+    )
+    parser.add_argument(
+        "--max-concurrency",
+        type=int,
+        help="Limit concurrent HTTP requests/downloads overall",
+    )
+    parser.add_argument(
+        "--requests-per-second",
+        "--rate-limit",
+        type=float,
+        default=10,
+        help="Limit HTTP requests to N per second (0 disables)",
+    )
+    parser.add_argument(
         "--request-delay",
         metavar="SECONDS",
         type=float,

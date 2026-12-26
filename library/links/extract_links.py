@@ -208,7 +208,8 @@ def _load_remote_markup(args, url):
     fetch_url = web.wayback_replay_url(url) if web.is_wayback_url(url) else url
     try:
         try:
-            response = web.session.get(fetch_url, timeout=120)
+            with web.request_slot(fetch_url):
+                response = web.session.get(fetch_url, timeout=120)
         finally:
             web.request_delay(args)
     except Exception as excinfo:
