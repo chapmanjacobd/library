@@ -2194,6 +2194,12 @@ time period of an archived site.""",
 Internet Archive syntax: --webcache-filter status:200
 Common Crawl syntax: --webcache-filter =status:200""",
     )
+    parser.add_argument(
+        "--no-http-cache",
+        "--no-cache",
+        action="store_true",
+        help="Do not use the persistent ETag/Last-Modified page cache",
+    )
 
 
 def filter_links(parent_parser):

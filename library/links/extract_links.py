@@ -9,6 +9,7 @@ from library.data.http_errors import HTTPStatus
 from library.utils import (
     arggroups,
     challenges,
+    http_cache,
     argparse_utils,
     consts,
     devices,
@@ -207,10 +208,16 @@ def parse_inner_urls(args, base_url, markup):
 
 def _load_remote_markup(args, url):
     fetch_url = web.wayback_replay_url(url) if web.is_wayback_url(url) else url
+    cache = None if getattr(args, "no_http_cache", False) else http_cache.HttpCache()
+    cached = cache.get(fetch_url) if cache else None
+    request_headers = cache.headers_for(fetch_url) if cache and cached else {}
     try:
         try:
             with web.request_slot(fetch_url):
-                response = web.session.get(fetch_url, timeout=120)
+                if request_headers:
+                    response = web.session.get(fetch_url, timeout=120, headers=request_headers)
+                else:
+                    response = web.session.get(fetch_url, timeout=120)
         finally:
             web.request_delay(args)
     except Exception as excinfo:
@@ -218,11 +225,22 @@ def _load_remote_markup(args, url):
             raise
         log.exception("Could not get a valid response from the server")
         return None, False
+    if response.status_code == HTTPStatus.NOT_MODIFIED and cached:
+        log.debug("HTTP cache hit: %s", fetch_url)
+        return cached["body"], False
     if response.status_code == HTTPStatus.NOT_FOUND:
         log.warning("404 Not Found Error: %s", url)
         return response.content, True
     response.raise_for_status()
     challenges.check_response(response.headers, response.content, url)
+    if cache:
+        cache.put(
+            fetch_url,
+            body=response.content,
+            etag=response.headers.get("ETag"),
+            last_modified=response.headers.get("Last-Modified"),
+            content_type=response.headers.get("Content-Type"),
+        )
     return response.content, False
 
 
