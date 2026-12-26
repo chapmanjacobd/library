@@ -4,6 +4,8 @@ import os, sqlite3
 import humanize
 
 from library import usage
+from library.database.add.torrents_add import torrent_decode
+from library.torrent import torrents_start
 from library.utils import (
     arggroups,
     argparse_utils,
@@ -247,6 +249,81 @@ def _allocate_to_disks(args, disks, torrents):
                 disk["downloads"].append(torrent)
 
 
+def _decode_torrent_hashes(torrent_files):
+    file_hashes = {}
+    for torrent_file in torrent_files:
+        try:
+            file_hashes[torrent_file] = str(torrent_decode(torrent_file).info_hash())
+        except Exception:
+            log.exception("Unable to read torrent %s; leaving it in the queue", torrent_file)
+    return file_hashes
+
+
+def _added_torrent_hashes(stdout):
+    return {
+        line[len(torrents_start.ADDED_PREFIX) :].strip()
+        for line in stdout.splitlines()
+        if line.startswith(torrents_start.ADDED_PREFIX)
+    }
+
+
+def _trash_added_torrents(args, torrent_files_chunk, file_hashes, added_hashes):
+    if not args.delete_torrent:
+        return
+    for torrent_file in torrent_files_chunk:
+        if file_hashes.get(torrent_file) in added_hashes:
+            log.debug("Trashed %s", torrent_file)
+            trash(args, torrent_file, detach=False)
+
+
+def _start_torrents_chunk(args, ssh, disk, torrent_files_chunk):
+    result = remote_processes.cmd(
+        ssh,
+        "env",
+        f"{torrents_start.REPORT_ADDED_ENV}=1",
+        "python3",
+        "-m",
+        "library",
+        "torrents-start",
+        *argparse_utils.forward_arggroups(args, arggroups.torrents_start),
+        *argparse_utils.forward_arggroups(args, arggroups.qBittorrent),
+        *argparse_utils.forward_arggroups(
+            args,
+            arggroups.qBittorrent_paths,
+            download_drive=disk["mountpoint"],
+        ),
+        *torrent_files_chunk,
+        local_files=torrent_files_chunk,
+        strict=False,
+    )
+    if result.returncode != 0:
+        log.error(
+            "torrents-start exited %s on %s; leaving unadded torrent files in place",
+            result.returncode,
+            disk["host"],
+        )
+    added_hashes = _added_torrent_hashes(result.stdout)
+    if not added_hashes:
+        log.warning(
+            "torrents-start reported no added torrents for %s files on %s",
+            len(torrent_files_chunk),
+            disk["host"],
+        )
+    return added_hashes
+
+
+def _start_disk_downloads(args, disk, paramiko, torrent_files):
+    file_hashes = _decode_torrent_hashes(torrent_files)
+    with paramiko.SSHClient() as ssh:
+        ssh.load_system_host_keys()
+        ssh.set_missing_host_key_policy(paramiko.WarningPolicy())
+        ssh.connect(disk["host"])
+        ssh.host = disk["host"]
+        for torrent_files_chunk in iterables.chunks(torrent_files, 128):
+            added_hashes = _start_torrents_chunk(args, ssh, disk, torrent_files_chunk)
+            _trash_added_torrents(args, torrent_files_chunk, file_hashes, added_hashes)
+
+
 def _start_allocated_downloads(args, disks):
     import paramiko
     import paramiko.ssh_exception
@@ -256,32 +333,7 @@ def _start_allocated_downloads(args, disks):
         if not torrent_files:
             continue
         try:
-            with paramiko.SSHClient() as ssh:
-                ssh.load_system_host_keys()
-                ssh.set_missing_host_key_policy(paramiko.WarningPolicy())
-                ssh.connect(disk["host"])
-                ssh.host = disk["host"]
-                for torrent_files_chunk in iterables.chunks(torrent_files, 128):
-                    remote_processes.cmd(
-                        ssh,
-                        "python3",
-                        "-m",
-                        "library",
-                        "torrents-start",
-                        *argparse_utils.forward_arggroups(args, arggroups.torrents_start),
-                        *argparse_utils.forward_arggroups(args, arggroups.qBittorrent),
-                        *argparse_utils.forward_arggroups(
-                            args,
-                            arggroups.qBittorrent_paths,
-                            download_drive=disk["mountpoint"],
-                        ),
-                        *torrent_files_chunk,
-                        local_files=torrent_files_chunk,
-                    )
-            if args.delete_torrent:
-                for torrent_file in torrent_files:
-                    log.debug("Trashed %s", torrent_file)
-                    trash(args, torrent_file, detach=False)
+            _start_disk_downloads(args, disk, paramiko, torrent_files)
         except (TimeoutError, paramiko.ssh_exception.NoValidConnectionsError):
             log.error("Unable to connect to %s", disk["host"])
 

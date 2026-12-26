@@ -348,6 +348,81 @@ def test_start_torrent_matches_files_before_starting(monkeypatch, tmp_path: Path
     assert events[0][1]["is_stopped"] is True
 
 
+def test_start_torrent_does_not_trash_when_torrent_not_loaded(monkeypatch, tmp_path: Path):
+    torrent = SimpleNamespace(name=lambda: "Example")
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**_kwargs):
+            pass
+
+    trashed = []
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda _path: torrent)
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), None),
+    )
+    monkeypatch.setattr(torrents_start, "wait_torrent_loaded", lambda *_args: None)
+    monkeypatch.setattr(torrents_start, "trash", lambda _args, path: trashed.append(path))
+
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=True,
+        stop=False,
+        force_start=None,
+        delete_torrent=True,
+        tracker_dirnames=False,
+    )
+
+    result = torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
+    )
+
+    assert result is None
+    assert trashed == []
+
+
+def test_start_torrent_trashes_after_loaded(monkeypatch, tmp_path: Path):
+    torrent = SimpleNamespace(name=lambda: "Example")
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**_kwargs):
+            pass
+
+        @staticmethod
+        def torrents_start(_info_hash):
+            pass
+
+    trashed = []
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda _path: torrent)
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), None),
+    )
+    monkeypatch.setattr(torrents_start, "wait_torrent_loaded", lambda *_args: "hash")
+    monkeypatch.setattr(torrents_start, "trash", lambda _args, path: trashed.append(path))
+
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=True,
+        stop=False,
+        force_start=None,
+        delete_torrent=True,
+        tracker_dirnames=False,
+    )
+    path = tmp_path / "example.torrent"
+
+    result = torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), path, Path("/temp"), Path("/save")
+    )
+
+    assert result == "hash"
+    assert trashed == [path]
+
+
 def test_start_torrent_adds_normally_without_size_match(monkeypatch, tmp_path: Path):
     torrent = SimpleNamespace(name=lambda: "Example")
     events = []

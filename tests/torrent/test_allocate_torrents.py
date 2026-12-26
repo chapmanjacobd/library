@@ -1,8 +1,10 @@
-from types import SimpleNamespace
+from pathlib import Path
+import sys
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from library.torrent import allocate_torrents
+from library.torrent import allocate_torrents, torrents_start
 from library.utils import db_utils
 
 
@@ -142,3 +144,71 @@ def test_get_disks_snapshot_order(first_modified, second_modified, expected_free
     assert allocate_torrents.get_disks(args, db) == [
         {"host": "host", "mountpoint": "/mnt/d7", "free": expected_free, "total": 1000},
     ]
+
+
+def test_start_allocated_downloads_only_trashes_added_torrents(monkeypatch, tmp_path: Path):
+    added = tmp_path / "added.torrent"
+    skipped = tmp_path / "skipped.torrent"
+    added.write_bytes(b"added")
+    skipped.write_bytes(b"skipped")
+
+    paramiko = ModuleType("paramiko")
+    ssh_exception = ModuleType("paramiko.ssh_exception")
+
+    class NoValidConnectionsError(Exception):
+        pass
+
+    class FakeSSH:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def load_system_host_keys(self):
+            pass
+
+        def set_missing_host_key_policy(self, _policy):
+            pass
+
+        def connect(self, _host):
+            pass
+
+    ssh_exception.NoValidConnectionsError = NoValidConnectionsError
+    paramiko.ssh_exception = ssh_exception
+    paramiko.SSHClient = FakeSSH
+    paramiko.WarningPolicy = lambda: None
+    monkeypatch.setitem(sys.modules, "paramiko", paramiko)
+    monkeypatch.setitem(sys.modules, "paramiko.ssh_exception", ssh_exception)
+    monkeypatch.setattr(allocate_torrents.argparse_utils, "forward_arggroups", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(
+        allocate_torrents,
+        "torrent_decode",
+        lambda path: SimpleNamespace(
+            info_hash=lambda: "hash_added" if path == str(added) else "hash_skipped"
+        ),
+    )
+
+    def fake_cmd(_ssh, *_command, **_kwargs):
+        return SimpleNamespace(
+            returncode=0,
+            stdout=f"{torrents_start.ADDED_PREFIX}hash_added\n",
+            stderr="",
+        )
+
+    monkeypatch.setattr(allocate_torrents.remote_processes, "cmd", fake_cmd)
+    trashed = []
+    monkeypatch.setattr(allocate_torrents, "trash", lambda _args, path, **_kwargs: trashed.append(path))
+
+    args = SimpleNamespace(delete_torrent=True)
+    disks = [
+        {
+            "host": "host",
+            "mountpoint": "/mnt/d7",
+            "downloads": [{"path": str(added)}, {"path": str(skipped)}],
+        }
+    ]
+
+    allocate_torrents._start_allocated_downloads(args, disks)  # ruff: ignore[private-member-access]
+
+    assert trashed == [str(added)]

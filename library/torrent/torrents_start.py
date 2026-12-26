@@ -8,6 +8,9 @@ from library.utils import arggroups, argparse_utils, processes
 from library.utils.log_utils import log
 from library.utils.shell_utils import trash
 
+REPORT_ADDED_ENV = "LIBRARY_TORRENTS_START_REPORT_ADDED"
+ADDED_PREFIX = "TORRENTS_START_ADDED "
+
 
 def parse_args():
     parser = argparse_utils.ArgumentParser(usage=usage.torrents_start)
@@ -339,14 +342,18 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         add_to_top_of_queue=False,
     )
     info_hash = wait_torrent_loaded(qbt_client, torrent)
-    if info_hash and match_existing_files:
+    if not info_hash:
+        log.error("qBittorrent did not load torrent: %s", path)
+        return None
+    if match_existing_files:
         match_files_and_check(qbt_client, info_hash, existing_location)
-    if info_hash and not args.stop:
+    if not args.stop:
         qbt_client.torrents_start(info_hash)
-    if info_hash and args.force_start is not None:
+    if args.force_start is not None:
         qbt_client.torrents_set_force_start(args.force_start, torrent_hashes=info_hash)
     if args.delete_torrent:
         trash(args, path)
+    return info_hash
 
 
 def _wait_for_recheck(qbt_client, info_hash, max_attempts=900, start_grace_attempts=600):
@@ -434,8 +441,17 @@ def torrents_start():
     qbt_client = start_qBittorrent(args)
 
     temp_prefix, download_prefix = _torrent_prefixes(args)
+    report_added = bool(os.environ.get(REPORT_ADDED_ENV))
+    failed = False
     for path in _expand_torrent_paths(args.paths):
-        _start_torrent(args, qbt_client, path, temp_prefix, download_prefix)
+        info_hash = _start_torrent(args, qbt_client, path, temp_prefix, download_prefix)
+        if info_hash:
+            if report_added:
+                print(f"{ADDED_PREFIX}{info_hash}", flush=True)
+        else:
+            failed = True
 
     if shutil.which("qbt_prioritize.py"):
         processes.cmd("qbt_prioritize.py", strict=False)
+    if failed:
+        raise SystemExit(1)
