@@ -176,6 +176,66 @@ def test_extract_chunk_skips_image_metadata_without_exiftool(monkeypatch):
     assert len(list(db["media"].rows)) == 1
 
 
+def test_extract_metadata_moves_relative_to_scan_root(tmp_path, monkeypatch):
+    scan_root = tmp_path / "dump" / "video"
+    source = scan_root / "clips" / "clip.mp4"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"video")
+    dest = tmp_path / "check" / "video"
+
+    args = SimpleNamespace(
+        profiles=[DBType.filesystem],
+        scan_all_files=True,
+        ocr=False,
+        speech_recognition=False,
+        hash=False,
+        copy=False,
+        move=dest,
+        playlist_path=scan_root,
+        clean_path=True,
+        simulate=False,
+    )
+    monkeypatch.setattr(fs_add_metadata.file_utils, "detect_mimetype", lambda _: "video/mp4")
+
+    metadata = fs_add_metadata.extract_metadata(args, str(source))
+
+    assert metadata is not None
+    expected = dest / "clips" / "clip.mp4"
+    assert metadata["path"] == str(expected)
+    assert expected.exists()
+    assert not source.exists()
+    assert not (dest / "dump").exists()
+
+
+def test_extract_metadata_move_keeps_repeated_folder_names(tmp_path, monkeypatch):
+    scan_root = tmp_path / "source"
+    source = scan_root / "Show" / "clip.mp4"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"video")
+    dest = tmp_path / "library" / "Show"
+
+    args = SimpleNamespace(
+        profiles=[DBType.filesystem],
+        scan_all_files=True,
+        ocr=False,
+        speech_recognition=False,
+        hash=False,
+        copy=False,
+        move=dest,
+        playlist_path=scan_root,
+        clean_path=True,
+        simulate=False,
+    )
+    monkeypatch.setattr(fs_add_metadata.file_utils, "detect_mimetype", lambda _: "video/mp4")
+
+    metadata = fs_add_metadata.extract_metadata(args, str(source))
+
+    assert metadata is not None
+    expected = dest / "Show" / "clip.mp4"
+    assert metadata["path"] == str(expected)
+    assert expected.exists()
+
+
 def test_extract_metadata_process_dispatches_by_extension(monkeypatch, tmp_path):
     """With `auto` (or any multi-profile set) the audio branch is enabled for every file,
     so `--process` must dispatch on the file extension: an image goes to process_image,

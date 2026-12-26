@@ -34,6 +34,83 @@ def test_rglob_progress_ends_with_newline(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().err.endswith("\n")
 
 
+def test_rel_move_relative_from_uses_scan_root(tmp_path):
+    scan_root = tmp_path / "dump" / "video"
+    source = scan_root / "Show" / "clip.mp4"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"video")
+    dest = tmp_path / "check" / "video"
+    args = argparse.Namespace(simulate=False, clean_path=True)
+
+    result = shell_utils.rel_move(args, str(source), str(dest), relative_from=scan_root)
+
+    expected = dest / "Show" / "clip.mp4"
+    assert result == str(expected)
+    assert expected.exists()
+    assert not source.exists()
+    assert not (dest / "dump").exists()
+
+
+def test_rel_move_preserves_repeated_folder_names(tmp_path):
+    scan_root = tmp_path / "source"
+    source = scan_root / "Show" / "clip.mp4"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"video")
+    dest = tmp_path / "library" / "Show"
+    args = argparse.Namespace(simulate=False, clean_path=True)
+
+    result = shell_utils.rel_move(args, str(source), str(dest), relative_from=scan_root)
+
+    expected = dest / "Show" / "clip.mp4"
+    assert result == str(expected)
+    assert expected.exists()
+
+
+def test_rel_move_relative_from_skips_outside_source(tmp_path):
+    scan_root = tmp_path / "source"
+    scan_root.mkdir()
+    source = tmp_path / "other" / "clip.mp4"
+    source.parent.mkdir()
+    source.write_bytes(b"video")
+    dest = tmp_path / "library"
+    args = argparse.Namespace(simulate=False, clean_path=True)
+
+    result = shell_utils.rel_move(args, str(source), str(dest), relative_from=scan_root)
+
+    assert result == str(source)
+    assert source.exists()
+    assert not dest.exists()
+
+
+def test_rel_move_default_skips_source_already_in_destination(tmp_path):
+    dest = tmp_path / "library"
+    source = dest / "clip.mp4"
+    source.parent.mkdir()
+    source.write_bytes(b"video")
+    args = argparse.Namespace(simulate=False, clean_path=True)
+
+    result = shell_utils.rel_move(args, str(source), str(dest))
+
+    assert result == str(source)
+    assert source.exists()
+    assert not (dest / "library").exists()
+
+
+def test_rel_move_no_clean_path(tmp_path):
+    scan_root = tmp_path / "source"
+    source = scan_root / " clip .mp4"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"video")
+    dest = tmp_path / "library"
+    args = argparse.Namespace(simulate=False, clean_path=False)
+
+    result = shell_utils.rel_move(args, str(source), str(dest), relative_from=scan_root)
+
+    expected = dest / " clip .mp4"
+    assert result == str(expected)
+    assert expected.exists()
+
+
 @patch("shutil.move")
 def test_rename_move_file_success(mock_move):
     shell_utils.rename_move_file("src", "dst")

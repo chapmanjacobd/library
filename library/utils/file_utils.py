@@ -20,13 +20,20 @@ MIN_DETECTION_COHERENCE = 0.8
 def is_file_open(path):
     if os.name == "nt":
         try:
-            os.open(path, os.O_RDWR | os.O_EXCL)
-            return False
+            fd = os.open(path, os.O_RDWR | getattr(os, "O_BINARY", 0))
         except OSError:
             return True
+        else:
+            os.close(fd)
+            return False
     else:
+        try:
+            proc_entries = os.listdir("/proc")
+        except OSError:
+            return False
+
         open_files = set()
-        for proc in os.listdir("/proc"):
+        for proc in proc_entries:
             try:
                 fd_dir = os.path.join("/proc", proc, "fd")
                 for fd in os.listdir(fd_dir):

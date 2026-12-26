@@ -304,11 +304,39 @@ def mountpoint(path):
     return os.path.expanduser("~")
 
 
+def is_within_dir(path: str | Path, directory: str | Path) -> bool:
+    try:
+        Path(path).resolve().relative_to(Path(directory).resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def same_path(path1: str | Path, path2: str | Path) -> bool:
+    return os.path.normpath(os.path.abspath(os.fspath(path1))) == os.path.normpath(
+        os.path.abspath(os.fspath(path2))
+    )
+
+
+def relative_to_root(path: str | Path, root: str | Path) -> Path | None:
+    path = Path(path).resolve()
+    root = Path(root).resolve()
+    if root.is_file():
+        return Path(path.name) if path == root else None
+    try:
+        return path.relative_to(root)
+    except ValueError:
+        return None
+
+
 def relative_from_mountpoint(src: str | Path, dest: str | Path) -> Path:
     dest = Path(dest)
     src = Path(src)
     if not src.is_absolute():
         src = src.resolve()
+
+    if dest.is_absolute() and is_within_dir(src, dest):
+        return src
 
     mount_path = Path(mountpoint(src))
     relative_src_parts = src.parts[len(mount_path.parts) :]

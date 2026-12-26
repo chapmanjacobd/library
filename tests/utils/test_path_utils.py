@@ -32,6 +32,16 @@ def test_relative_from_mountpoint(mock_mountpoint, src, dest, expected):
         assert utils.p(result) == utils.p(expected)
 
 
+def test_relative_from_mountpoint_source_already_in_destination(tmp_path):
+    dest = tmp_path / "check"
+    src = dest / "a" / "b"
+    with mock.patch("library.utils.path_utils.mountpoint") as mock_mp:
+        mock_mp.return_value = str(tmp_path)
+
+        result = path_utils.relative_from_mountpoint(src, dest)
+        assert result == src
+
+
 def test_clean_path():
     assert path_utils.clean_path(b"_test/-t") == utils.p("_test/t")
     assert path_utils.clean_path(b"3_seconds_ago.../Mike.webm") == utils.p("3_seconds_ago/Mike.webm")

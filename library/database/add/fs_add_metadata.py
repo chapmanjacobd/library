@@ -116,7 +116,12 @@ def _apply_file_operations(mp_args, m, path):
     if getattr(mp_args, "copy", False) and not file_utils.is_file_open(path):
         path = m["path"] = shell_utils.copy(mp_args, path, str(mp_args.copy))
     if getattr(mp_args, "move", False) and not file_utils.is_file_open(path):
-        m["path"] = shell_utils.rel_move(mp_args, path, str(mp_args.move))
+        m["path"] = shell_utils.rel_move(
+            mp_args,
+            path,
+            str(mp_args.move),
+            relative_from=getattr(mp_args, "playlist_path", None),
+        )
     return m
 
 

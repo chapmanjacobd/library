@@ -243,16 +243,18 @@ def _process_media(args, media):
 
         if args.move and not m.get("time_deleted"):
             dest = path_utils.relative_from_mountpoint(m["path"], args.move)
-            if args.simulate:
-                shell_utils.rename_move_file(m["path"], dest, simulate=True)
-            else:
-                shell_utils.rename_move_file(m["path"], dest)
+            if not path_utils.same_path(m["path"], dest):
+                if args.simulate:
+                    shell_utils.rename_move_file(m["path"], dest, simulate=True)
+                else:
+                    shell_utils.rename_move_file(m["path"], dest)
         elif args.move_broken and m.get("time_deleted") and os.path.exists(m["path"]):
             dest = path_utils.relative_from_mountpoint(m["path"], args.move_broken)
-            if args.simulate:
-                shell_utils.rename_move_file(m["path"], dest, simulate=True)
-            else:
-                shell_utils.rename_move_file(m["path"], dest)
+            if not path_utils.same_path(m["path"], dest):
+                if args.simulate:
+                    shell_utils.rename_move_file(m["path"], dest, simulate=True)
+                else:
+                    shell_utils.rename_move_file(m["path"], dest)
 
 
 def unardel() -> None:

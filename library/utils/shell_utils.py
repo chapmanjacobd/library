@@ -58,6 +58,9 @@ def rename_move_file(src, dst, simulate=False):
         return None
     else:
         try:
+            parent = os.path.dirname(dst)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
             if os.path.islink(src):
                 return _move_symlink(src, dst)
             return shutil.move(src, dst)
@@ -396,14 +399,27 @@ def trash(args, path: Path | str, detach=True) -> None:
             Path(path).unlink(missing_ok=True)
 
 
-def rel_move(args, src: str, dest: str):
-    dest = path_utils.gen_rel_path(src, dest, ":")
-    if getattr(args, "clean_path", True):
-        dest = path_utils.clean_path(os.fsencode(dest), dedupe_parts=True)
+def rel_move(args, src: str, dest: str, relative_from: str | Path | None = None):
+    if relative_from is not None:
+        rel = path_utils.relative_to_root(src, relative_from)
+        if rel is None:
+            log.warning("Skipping move for %s: not under %s", src, relative_from)
+            return src
+        dest_root = Path(dest).expanduser()
+        if getattr(args, "clean_path", True):
+            rel = Path(path_utils.clean_path(os.fsencode(str(rel)), dedupe_parts=False))
+        dest = str(dest_root / rel)
     else:
-        dest = str(dest)
+        dest_path = Path(dest).expanduser()
+        if dest_path.is_absolute() and path_utils.is_within_dir(src, dest_path):
+            return src
+        dest = path_utils.gen_rel_path(src, dest, ":")
+        if getattr(args, "clean_path", True):
+            dest = path_utils.clean_path(os.fsencode(dest), dedupe_parts=False)
+        else:
+            dest = str(dest)
 
-    if src == dest:
+    if path_utils.same_path(src, dest):
         return src
 
     moved_dest = rename_move_file(src, dest, simulate=args.simulate)

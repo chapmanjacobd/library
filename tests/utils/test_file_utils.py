@@ -1,6 +1,13 @@
 from library.utils import consts, file_utils
 
 
+def test_is_file_open_closed_file(tmp_path):
+    path = tmp_path / "closed.txt"
+    path.write_text("x")
+
+    assert file_utils.is_file_open(str(path)) is False
+
+
 def test_pickle_requires_explicit_format_or_pkl_extension(tmp_path, monkeypatch):
     import pandas as pd
     import pytest

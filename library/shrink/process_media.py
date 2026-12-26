@@ -292,6 +292,8 @@ def _check_archive_shrink(args, media):
             part_files = lsar_json["lsarProperties"]["XADVolumes"]
         for part_file in part_files:
             dest = path_utils.relative_from_mountpoint(part_file, args.move_broken)
+            if path_utils.same_path(part_file, dest):
+                continue
             shell_utils.rename_move_file(part_file, dest, simulate=args.simulate)
     return []
 
@@ -565,7 +567,8 @@ def _apply_processed_path(args, media, new_path):
     if new_path == media["path"]:
         if args.move:
             dest = path_utils.relative_from_mountpoint(media["path"], args.move)
-            shell_utils.rename_move_file(media["path"], dest)
+            if not path_utils.same_path(media["path"], dest):
+                shell_utils.rename_move_file(media["path"], dest)
         return 0, True
 
     if _inspect_single_output(args, media, new_path):
@@ -582,15 +585,18 @@ def _move_processed_media(args, media):
         if media.get("new_outputs"):
             for output in media["new_outputs"]:
                 dest = path_utils.relative_from_mountpoint(output["path"], args.move)
-                shell_utils.rename_move_file(output["path"], dest)
+                if not path_utils.same_path(output["path"], dest):
+                    shell_utils.rename_move_file(output["path"], dest)
                 output["path"] = dest
             media["new_path"] = media["new_outputs"][0]["path"]
         else:
             dest = path_utils.relative_from_mountpoint(media["new_path"], args.move)
-            shell_utils.rename_move_file(media["new_path"], dest)
+            if not path_utils.same_path(media["new_path"], dest):
+                shell_utils.rename_move_file(media["new_path"], dest)
     elif args.move_broken and media.get("time_deleted") and os.path.exists(media["path"]):
         dest = path_utils.relative_from_mountpoint(media["path"], args.move_broken)
-        shell_utils.rename_move_file(media["path"], dest)
+        if not path_utils.same_path(media["path"], dest):
+            shell_utils.rename_move_file(media["path"], dest)
 
 
 def _update_media_database(args, media):
