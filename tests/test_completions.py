@@ -64,6 +64,26 @@ def test_completion_commands_include_positional_choices():
     assert command.positional_choices == completions.available_shells()
 
 
+@pytest.mark.parametrize("error", [ImportError, SystemExit])
+def test_capture_parser_tolerates_expected_failures(monkeypatch, error):
+    def fail(_target):
+        raise error
+
+    monkeypatch.setattr(completions.cli, "_invoke_target", fail)
+
+    assert completions._capture_parser("broken") is None  # ruff: ignore[private-member-access]
+
+
+def test_capture_parser_propagates_unexpected_errors(monkeypatch):
+    def fail(_target):
+        raise RuntimeError("parser bug")
+
+    monkeypatch.setattr(completions.cli, "_invoke_target", fail)
+
+    with pytest.raises(RuntimeError, match="parser bug"):
+        completions._capture_parser("broken")  # ruff: ignore[private-member-access]
+
+
 @pytest.mark.parametrize("shell", completions.available_shells())
 def test_completion_scripts_match_leaf_commands_after_positional_arguments(shell):
     script = completions.generate(shell)

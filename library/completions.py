@@ -174,7 +174,7 @@ def _capture_parser(target: str) -> argparse.ArgumentParser | None:
             cli._invoke_target(target)  # ruff: ignore[private-member-access]
     except _ParserCapturedError as captured:
         return captured.parser
-    except (Exception, SystemExit):
+    except (ImportError, SystemExit):
         # Optional dependency missing or an unusual command constructs its
         # parser outside of parse_args(). Command names still complete without
         # per-command options.
