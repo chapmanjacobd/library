@@ -211,6 +211,12 @@ def get_compact_print_args(args) -> str:
 def debug(parent_parser):
     parser = parent_parser.add_argument_group("Global options")
     parser.add_argument(
+        "--config",
+        metavar="TOML",
+        help="Load default options from a TOML config file (default: ~/.config/library/config.toml)",
+    )
+    parser.add_argument("--no-config", action="store_true", help="Ignore the default TOML config file")
+    parser.add_argument(
         "--verbose",
         "-v",
         action="count",

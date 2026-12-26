@@ -2566,3 +2566,16 @@ sanitize_html = """library text sanitize-html [FILE ...] [--structure-only]
         library text sanitize-html page.html
         library text sanitize-html --structure-only < page.html
 """
+
+
+config = """library config [--path] [--init] [--edit]
+
+    Show, initialize, or edit the TOML config file (~/.config/library/config.toml).
+    Keys are argparse destination names and apply as defaults to every command.
+    Command-line arguments override config file values.
+
+        library config --init
+        library config --path
+        library config --edit
+        library --no-config ...
+"""

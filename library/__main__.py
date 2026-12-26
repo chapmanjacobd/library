@@ -198,6 +198,7 @@ progs = {
         "database update links": "Update a link-scraping database",
     },
     "Help subcommands": {
+        "config": "Show, initialize, or edit TOML command defaults",
         "completions": "Print shell completion scripts",
         "help search": "Search subcommands and help text",
     },

@@ -1,6 +1,6 @@
 import argparse, contextlib, json, shlex, sys
 
-from library.utils import nums
+from library.utils import config, nums
 from library.utils.consts import SQLITE_EXTENSIONS
 from library.utils.iterables import flatten
 from library.utils.strings import format_two_columns, load_string
@@ -313,12 +313,14 @@ class ArgumentParser(argparse.ArgumentParser):
         return temporarily_removed()
 
     def parse_known_args(self, args=None, namespace=None):
-        with self._without_database_positional(args):
-            return super().parse_known_args(args, namespace)
+        prepared_args = config.prepare_parser_argv(self, args)
+        with self._without_database_positional(prepared_args):
+            return super().parse_known_args(prepared_args, namespace)
 
     def parse_known_intermixed_args(self, args=None, namespace=None):
-        with self._without_database_positional(args):
-            return super().parse_known_intermixed_args(args, namespace)
+        prepared_args = config.prepare_parser_argv(self, args)
+        with self._without_database_positional(prepared_args):
+            return super().parse_known_intermixed_args(prepared_args, namespace)
 
 
 def arggroup_parser(functions):
