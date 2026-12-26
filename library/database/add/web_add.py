@@ -116,9 +116,12 @@ def add_media(args, media):
 
 
 def add_extra_metadata(args, m):
-    extension = m["path"].rsplit(".", 1)[-1].lower()
+    path = m["path"]
+    parsed_path = urlparse(path)
+    extension_path = parsed_path.path if parsed_path.netloc else path
+    extension = extension_path.rsplit(".", 1)[-1].lower()
 
-    remote_path = m["path"]  # for temp file extraction
+    remote_path = path  # for temp file extraction
     if DBType.video in args.profiles and (extension in consts.VIDEO_EXTENSIONS or args.scan_all_files):
         m = av.munge_av_tags(args, m)
     if DBType.audio in args.profiles and extension in consts.AUDIO_ONLY_EXTENSIONS:

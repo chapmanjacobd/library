@@ -46,6 +46,91 @@ def test_add_basic_metadata_keeps_html_size_without_content_length(monkeypatch):
     assert media["size"] == 125 * 1024
 
 
+@pytest.mark.parametrize(
+    ("profile", "path"),
+    [
+        (DBType.video, "https://example.test/video.mp4?download=1#part"),
+        (DBType.audio, "https://example.test/audio.mp3?download=1#part"),
+        (DBType.image, "https://example.test/image.jpg?download=1#part"),
+        (DBType.text, "https://example.test/document.txt?download=1#part"),
+    ],
+)
+def test_add_extra_metadata_uses_url_path_extension(monkeypatch, profile, path):
+    args = SimpleNamespace(profiles=[profile], scan_all_files=False)
+    extracted_paths = []
+
+    if profile in {DBType.audio, DBType.video}:
+        monkeypatch.setattr(
+            web_add.av,
+            "munge_av_tags",
+            lambda _args, media: extracted_paths.append(media["path"]) or media,
+        )
+    else:
+        class PartialContent:
+            def __init__(self, content_path, **_kwargs):
+                self.content_path = content_path
+
+            def __enter__(self):
+                return self.content_path
+
+            def __exit__(self, *_args):
+                return False
+
+        monkeypatch.setattr(web_add.web, "PartialContent", PartialContent)
+        if profile == DBType.text:
+            monkeypatch.setattr(web_add.arggroups, "text_profile_available", lambda: True)
+            monkeypatch.setattr(
+                web_add.fs_add_metadata,
+                "munge_book_tags_fast",
+                lambda content_path: extracted_paths.append(content_path) or {},
+            )
+        else:
+            monkeypatch.setattr(web_add.arggroups, "image_profile_available", lambda: True)
+            monkeypatch.setattr(
+                web_add.fs_add_metadata,
+                "extract_image_metadata_chunk",
+                lambda media: extracted_paths.append(media[0]["path"]) or [{}],
+            )
+
+    media = web_add.add_extra_metadata(args, {"path": path})
+
+    assert extracted_paths == [path]
+    assert media["path"] == path
+
+
+@pytest.mark.parametrize("path", ["video.mp4", "https://example.test/video.mp4"])
+def test_add_extra_metadata_preserves_existing_extension_behavior(monkeypatch, path):
+    args = SimpleNamespace(profiles=[DBType.video], scan_all_files=False)
+    extracted_paths = []
+    monkeypatch.setattr(
+        web_add.av,
+        "munge_av_tags",
+        lambda _args, media: extracted_paths.append(media["path"]) or media,
+    )
+
+    web_add.add_extra_metadata(args, {"path": path})
+
+    assert extracted_paths == [path]
+
+
+def test_add_extra_metadata_ignores_query_and_fragment_extensions(monkeypatch):
+    args = SimpleNamespace(profiles=[DBType.video], scan_all_files=False)
+    extracted_paths = []
+    monkeypatch.setattr(
+        web_add.av,
+        "munge_av_tags",
+        lambda _args, media: extracted_paths.append(media["path"]) or media,
+    )
+
+    for path in [
+        "https://example.test/video?download=video.mp4",
+        "https://example.test/video#video.mp4",
+    ]:
+        web_add.add_extra_metadata(args, {"path": path})
+
+    assert extracted_paths == []
+
+
 def test_spider_follows_html_descendants_and_skips_known_pages(monkeypatch):
     root = "https://example.com/root/"
     page_a = f"{root}a.html"
