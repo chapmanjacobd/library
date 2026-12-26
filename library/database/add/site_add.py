@@ -5,7 +5,7 @@ from io import StringIO
 from bs4 import BeautifulSoup, element
 
 from library import usage
-from library.utils import arggroups, argparse_utils, consts, db_utils, iterables, objects, shell_utils, strings, web
+from library.utils import arggroups, argparse_utils, consts, db_utils, html_sanitize, iterables, objects, shell_utils, strings, web
 from library.utils.log_utils import log
 
 HTTP_SUCCESS_CLASS = 2
@@ -21,6 +21,11 @@ def parse_args() -> argparse.Namespace:
         "--extract-html-table", action="store_true", help="Extract data from HTML tables within the page"
     )
     parser.add_argument("--extract-html", action="store_true", help="Extract data from HTML")
+    parser.add_argument(
+        "--sanitize-html",
+        action="store_true",
+        help="Redact PII from HTML response bodies before extracting tables",
+    )
     parser.add_argument("--extract-xml", action="store_true", help="Extract data from XML")
 
     arggroups.debug(parser)
@@ -257,6 +262,8 @@ def attach_interceptors(args):
         elif args.extract_html and response.headers["Content-Type"].startswith(("text/html",)):
             body = decode(response.body, response.headers.get("Content-Encoding", "identity"))
             body = body.decode()
+            if args.sanitize_html:
+                body = html_sanitize.sanitize_html(body)
 
             o = html_to_dict(body)
             tables = nosql_to_sql(o, foreign_keys=True)

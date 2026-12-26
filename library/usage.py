@@ -2598,3 +2598,19 @@ database_check = """library database check DATABASE [--full] [--fix-foreign-keys
         library database check video.db --full
         library database check video.db --fix-foreign-keys
 """
+
+
+clean_files = """library file clean PATH ... [--no-partials] [--empty-files] [--simulate]
+
+    Delete interrupted download files (*.part), optional zero-byte files, and empty directories.
+
+        library file clean /mnt/media
+        library file clean /mnt/media --simulate
+        library file clean /mnt/media --empty-files --no-empty-dirs
+"""
+
+report = """library report
+
+    Print library, Python, SQLite, ffmpeg, ffprobe, dependency, and config versions
+    for bug reports.
+"""

@@ -92,6 +92,7 @@ progs = {
         "folder similar": "Find similar folders based on folder name, size, and count",
         "folder organize": "Organize folders by their dominant file type",
         "file normalize": "Clean file paths",
+        "file clean": "Delete partial downloads, empty files, and empty directories",
         "file hash": "Calculate a hash based on small file segments",
         "file compare": "Compare files using sample-hash and other shortcuts",
         "file similar": "Find similar files based on filename, size, duration, or sampled content",
@@ -201,6 +202,7 @@ progs = {
     },
     "Help subcommands": {
         "config": "Show, initialize, or edit TOML command defaults",
+        "report": "Show environment and dependency versions",
         "completions": "Print shell completion scripts",
         "help search": "Search subcommands and help text",
     },
@@ -833,7 +835,21 @@ def _library_with_args(args) -> None:
         sys.argv = original_argv
 
 
+_TRACEBACKS_INSTALLED = False
+
+
+def _install_tracebacks() -> None:
+    global _TRACEBACKS_INSTALLED
+    if _TRACEBACKS_INSTALLED or "pytest" in sys.modules:
+        return
+    from library.utils import tracebacks
+
+    tracebacks.install_exception_hook()
+    _TRACEBACKS_INSTALLED = True
+
+
 def library(args=None) -> None:
+    _install_tracebacks()
     if args:
         return _library_with_args(args)
 
