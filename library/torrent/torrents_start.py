@@ -282,8 +282,6 @@ def torrent_paths_with_location(args, torrent, temp_prefix, download_prefix):
             # files live under the download/seeding prefix: use them as the final save path,
             # and the temp prefix as where any incomplete data would go
             return location, temp_prefix, location
-        if not args.match_size:
-            return None, None, None
 
     download_path = download_prefix
     temp_path = temp_prefix
@@ -330,14 +328,6 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
     download_path, temp_path, existing_location = torrent_paths_with_location(
         args, torrent, temp_prefix, download_prefix
     )
-    if download_path is None:
-        log.warning(
-            "Skipping %s: no file matches under %s or %s (torrent file left in place)",
-            path,
-            temp_prefix,
-            download_prefix,
-        )
-        return
     match_existing_files = args.match_size and existing_location is not None
     qbt_client.torrents_add(
         torrent_files=path,

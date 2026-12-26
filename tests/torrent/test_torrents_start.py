@@ -176,6 +176,19 @@ def test_torrent_paths_with_location_falls_back_without_size_match(tmp_path: Pat
     ) == (tmp_path / "seeding", tmp_path / "downloading", None)
 
 
+def test_torrent_paths_with_location_falls_back_without_path_match(tmp_path: Path, monkeypatch):
+    args = SimpleNamespace(match_path=True, match_size=False, tracker_dirnames=False)
+    torrent = SimpleNamespace(
+        num_files=lambda: 1,
+        files=lambda: [SimpleNamespace(path="video.mkv", size=3)],
+    )
+    monkeypatch.setattr(torrents_start, "match_torrent_location", lambda *_args, **_kwargs: (None, None))
+
+    assert torrents_start.torrent_paths_with_location(
+        args, torrent, tmp_path / "downloading", tmp_path / "seeding"
+    ) == (tmp_path / "seeding", tmp_path / "downloading", None)
+
+
 def test_match_files_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path):
     candidate = tmp_path / "renamed.mkv"
     candidate.write_bytes(b"abc")
