@@ -158,7 +158,7 @@ def test_name_label_split_across_inline_tag():
     cleaned = sanitize_html(dirty)
 
     assert "Jane Doe" not in cleaned
-    assert "<p>Name: <strong>[NAME]</strong></p>" == cleaned
+    assert cleaned == "<p>Name: <strong>[NAME]</strong></p>"
 
 
 def test_label_without_value_does_not_redact_later_block():

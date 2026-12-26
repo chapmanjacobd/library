@@ -69,7 +69,8 @@ def test_download_url_writes_to_part_file_then_renames(tmp_path, monkeypatch):
     assert result == str(final_path)
     assert final_path.read_bytes() == b"hello world"
     assert not part_path.exists()
-    assert seen and all(part_exists and not final_exists for part_exists, final_exists in seen)
+    assert seen
+    assert all(part_exists and not final_exists for part_exists, final_exists in seen)
     assert response.closed
 
 

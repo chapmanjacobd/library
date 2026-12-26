@@ -67,7 +67,8 @@ def test_load_remote_markup_uses_etag_cache(monkeypatch, tmp_path):
     second, second_error = extract_links._load_remote_markup(args, "https://example.com/page.html")  # ruff: ignore[private-member-access]
 
     assert first == second == b"<a href='/one'>1</a>"
-    assert is_error is False and second_error is False
+    assert is_error is False
+    assert second_error is False
     assert "headers" not in requests[0][1]
     assert requests[1][1]["headers"] == {"If-None-Match": '"v1"'}
 

@@ -102,10 +102,9 @@ def validate_value(action: argparse.Action, key: str, value: Any) -> None:
         raise ConfigError(f"config option '{key}' must be a number")
     elif action.type is str and not isinstance(value, str):
         raise ConfigError(f"config option '{key}' must be a string")
-    if action.choices is not None and not _expected_list(action):
-        if value not in action.choices:
-            choices = ", ".join(map(str, action.choices))
-            raise ConfigError(f"config option '{key}' must be one of: {choices}")
+    if action.choices is not None and not _expected_list(action) and value not in action.choices:
+        choices = ", ".join(map(str, action.choices))
+        raise ConfigError(f"config option '{key}' must be one of: {choices}")
 
 
 def apply_defaults(parser: argparse.ArgumentParser, config: dict[str, Any]) -> None:

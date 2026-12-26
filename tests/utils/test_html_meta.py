@@ -54,7 +54,7 @@ def test_extract_next_data_and_nuxt_data():
 
 def test_extract_next_flight():
     script = (
-        "<script>self.__next_f.push([1,\"0:{\\\"a\\\":1}\\n1:{\\\"b\\\":2}\\n\"])</script>"
+        '<script>self.__next_f.push([1,"0:{\\"a\\":1}\\n1:{\\"b\\":2}\\n"])</script>'
     )
     flight = html_meta.extract_next_flight(script)
     assert flight == {"0": {"a": 1}, "1": {"b": 2}}

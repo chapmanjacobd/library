@@ -12,9 +12,9 @@ from typing import Any
 from bs4 import BeautifulSoup
 
 __all__ = [
+    "KNOWN_BAD_URLS",
     "AnubisChallenge",
     "ChallengeError",
-    "KNOWN_BAD_URLS",
     "check_response",
     "detect_challenge",
     "parse_anubis_challenge",
@@ -139,7 +139,7 @@ def detect_challenge(headers: Mapping[str, str] | Any, body: str | bytes | None 
 
     if title == "hold on..." and (
         "performance & security by basedflare" in html_cf
-        or 'data-pow' in html_cf and 'data-mode' in html_cf
+        or ('data-pow' in html_cf and 'data-mode' in html_cf)
     ):
         return "BasedFlare"
 
