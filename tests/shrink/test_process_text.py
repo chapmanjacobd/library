@@ -1,6 +1,5 @@
 import argparse
 import shlex
-import tempfile
 from pathlib import Path
 from shutil import which
 
@@ -21,15 +20,11 @@ def test_package_epub_passes_output_profile_as_two_arguments(capsys):
 
 
 @pytest.mark.skipif(not which("calibre"), reason="requires calibre")
-def test_process_text_too_small():
-    temp_dir = tempfile.TemporaryDirectory()
+def test_process_text_too_small(tmp_path):
+    source_path = tmp_path / "small.txt"
+    source_path.write_text("Small local input.\n", encoding="utf-8")
 
-    lb(["process-text", f"--prefix={temp_dir.name}", "https://www.gutenberg.org/cache/epub/844/pg844.txt"])
+    lb(["process-text", f"--prefix={tmp_path}", str(source_path)])
 
-    assert path_utils.folder_size(temp_dir.name) < nums.human_to_bytes("163Ki")
+    assert path_utils.folder_size(tmp_path) < nums.human_to_bytes("163Ki")
     # TODO: add test for large enough source file
-
-    try:
-        temp_dir.cleanup()
-    except Exception as excinfo:
-        print(excinfo)
