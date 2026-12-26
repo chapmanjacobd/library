@@ -1,7 +1,5 @@
 from types import SimpleNamespace
 
-import pytest
-
 from library.links import extract_links
 from library.utils import http_cache, web
 

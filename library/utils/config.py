@@ -9,8 +9,6 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from library.utils.log_utils import log
-
 CONFIG_ENV = "LIBRARY_CONFIG"
 CONFIG_DIR_ENV = "XDG_CONFIG_HOME"
 

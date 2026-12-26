@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import io
 
-import pytest
 from bs4 import BeautifulSoup
 
 from library.text.sanitize_html import sanitize_html as sanitize_html_command

@@ -2,9 +2,8 @@ import hashlib
 
 import pytest
 
-from library.utils import challenges
 from library.links import extract_links
-from library.utils import web
+from library.utils import challenges, web
 
 
 @pytest.mark.parametrize(

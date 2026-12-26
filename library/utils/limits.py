@@ -6,8 +6,6 @@ import contextlib
 import os
 import threading
 import time
-from collections import defaultdict
-from pathlib import Path
 from urllib.parse import urlparse
 
 

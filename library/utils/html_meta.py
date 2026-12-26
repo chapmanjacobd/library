@@ -12,11 +12,9 @@ _NEXT_FLIGHT_CALL = "self.__next_f.push("
 _JSON_DECODER = json.JSONDecoder()
 
 
-def _soup(html_or_soup: str | bytes | BeautifulSoup | Tag) -> BeautifulSoup:
-    if isinstance(html_or_soup, BeautifulSoup):
+def _soup(html_or_soup: str | bytes | BeautifulSoup | Tag) -> BeautifulSoup | Tag:
+    if isinstance(html_or_soup, BeautifulSoup | Tag):
         return html_or_soup
-    if isinstance(html_or_soup, Tag):
-        return html_or_soup.find_parent() or BeautifulSoup(str(html_or_soup), "lxml")
     return BeautifulSoup(html_or_soup, "lxml")
 
 

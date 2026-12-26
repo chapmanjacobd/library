@@ -4,7 +4,6 @@ import pytest
 
 from library.utils import html_meta, media_props, web
 
-
 HTML = """
 <html>
   <head>
