@@ -1,6 +1,9 @@
 import math, re, statistics
+from operator import itemgetter
 
 from library.utils import consts
+
+MIN_INTERPOLATION_POINTS = 2
 
 
 def percent(value, total):
@@ -100,9 +103,23 @@ def human_to_bytes(input_str, binary=True) -> int:
 
     unit = re.findall(r"[a-z]+", input_str, re.IGNORECASE)
 
-    unit = unit[0][0] if unit else "m"
+    if unit:
+        unit = unit[0]
+        suffixes = ("", "b", "byte", "bytes", "bit", "bits", "bps")
+        valid_units = {"b", "bit", "bits", "bps", "byte", "bytes"}
+        for prefix in byte_map:
+            valid_units.update(f"{prefix}{suffix}" for suffix in suffixes)
+            valid_units.update(f"{prefix}i{suffix}" for suffix in suffixes)
 
-    unit_multiplier = byte_map.get(unit, k**2)  # default to MB / MBit
+        if unit not in valid_units:
+            msg = f"Unknown size unit {unit!r} in size: {input_str!r}"
+            raise ValueError(msg)
+
+        unit = unit[0]
+    else:
+        unit = "m"
+
+    unit_multiplier = byte_map[unit]
     return int(float(value) * unit_multiplier)
 
 
@@ -185,8 +202,13 @@ def human_to_seconds(input_str):
 
 
 def linear_interpolation(x, data_points, clip=True) -> float:
-    data_points.sort(key=lambda point: point[0])  # Sort the data points based on x values
+    data_points = sorted(data_points, key=itemgetter(0))
     n = len(data_points)
+    if n < MIN_INTERPOLATION_POINTS:
+        raise ValueError("linear_interpolation requires at least two data points")
+
+    if any(data_points[i][0] == data_points[i + 1][0] for i in range(n - 1)):
+        raise ValueError("linear_interpolation requires unique x values")
 
     if clip:
         if x < data_points[0][0]:
@@ -218,9 +240,28 @@ def calculate_segments(file_size, chunk_size, gap=0.1):
     segments = []
     start = 0
 
-    if file_size in [None, 0]:
+    try:
+        if not math.isfinite(chunk_size) or chunk_size <= 0:
+            raise ValueError
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("chunk_size must be a positive finite number") from None
+
+    try:
+        if not math.isfinite(gap) or gap < 0:
+            raise ValueError
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("gap must be a non-negative finite number") from None
+
+    if file_size is None or file_size == 0:
         return []
-    elif file_size <= chunk_size * 3:
+
+    try:
+        if not math.isfinite(file_size) or file_size < 0:
+            raise ValueError
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("file_size must be a non-negative finite number") from None
+
+    if file_size <= chunk_size * 3:
         return [0]
 
     end_segment_start = file_size - chunk_size

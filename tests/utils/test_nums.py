@@ -76,6 +76,36 @@ def test_human_to_bytes_invalid():
             nums.human_to_bytes(bad)
 
 
+def test_human_to_bytes_unknown_unit():
+    with pytest.raises(ValueError, match="Unknown size unit"):
+        nums.human_to_bytes("10xb")
+
+
+def test_human_to_bytes_without_unit_uses_megabytes():
+    assert nums.human_to_bytes("2") == 2 * 1024**2
+    assert nums.human_to_bytes("2", binary=False) == 2 * 1000**2
+
+
+def test_linear_interpolation_does_not_mutate_data_points():
+    data_points = [(10, 100), (0, 0)]
+
+    assert nums.linear_interpolation(5, data_points) == 50
+    assert data_points == [(10, 100), (0, 0)]
+
+
+@pytest.mark.parametrize(
+    ("data_points", "message"),
+    [
+        ([], "at least two data points"),
+        ([(0, 0)], "at least two data points"),
+        ([(0, 0), (0, 1)], "unique x values"),
+    ],
+)
+def test_linear_interpolation_invalid_data_points(data_points, message):
+    with pytest.raises(ValueError, match=message):
+        nums.linear_interpolation(0, data_points)
+
+
 @pytest.mark.parametrize(
     ("input_sizes", "s"),
     [
@@ -155,3 +185,16 @@ def test_calculate_segments():
 
     result = [scan_stats(nums.calculate_segments(5 * 60, 3, 50 - percent), 3) for percent in [10, 20, 30, 40, 45]]
     assert result == [(8, 3, 24, 40), (10, 3, 30, 30), (14, 3, 42, 20), (24, 3, 72, 10), (38, 3, 114, 5)]
+
+
+@pytest.mark.parametrize(
+    ("chunk_size", "gap"),
+    [
+        (0, 0.1),
+        (-1, 0.1),
+        (25, -0.1),
+    ],
+)
+def test_calculate_segments_invalid_input(chunk_size, gap):
+    with pytest.raises(ValueError):
+        nums.calculate_segments(100, chunk_size, gap)
