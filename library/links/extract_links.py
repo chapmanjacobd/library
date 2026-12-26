@@ -8,6 +8,7 @@ from library import usage as usage_mod
 from library.data.http_errors import HTTPStatus
 from library.utils import (
     arggroups,
+    challenges,
     argparse_utils,
     consts,
     devices,
@@ -221,6 +222,7 @@ def _load_remote_markup(args, url):
         log.warning("404 Not Found Error: %s", url)
         return response.content, True
     response.raise_for_status()
+    challenges.check_response(response.headers, response.content, url)
     return response.content, False
 
 
@@ -245,7 +247,18 @@ def get_inner_urls(args, url):
             for markup in web.infinite_scroll(args.driver):
                 yield from parse_inner_urls(args, url, markup)
     else:
-        markup, url, is_error = _load_markup(args, url)
+        try:
+            markup, url, is_error = _load_markup(args, url)
+        except challenges.ChallengeError as excinfo:
+            if getattr(args, "selenium", False):
+                raise
+            log.warning("%s; falling back to Selenium", excinfo)
+            args.selenium = True
+            web.load_selenium(args)
+            web.selenium_get_page(args, url)
+            for markup in web.infinite_scroll(args.driver):
+                yield from parse_inner_urls(args, url, markup)
+            return
         if markup is None:
             return None
         yield from parse_inner_urls(args, url, markup)

@@ -20,7 +20,7 @@ from library.data.http_errors import (
     raise_for_status,
 )
 from library._version import __version__ as library_version
-from library.utils import consts, db_utils, iterables, limits, nums, path_utils, pd_utils, printing, processes, strings
+from library.utils import challenges, consts, db_utils, iterables, limits, nums, path_utils, pd_utils, printing, processes, strings
 from library.utils.log_utils import clamp_index, log
 from library.utils.path_utils import path_tuple_from_url
 
@@ -486,6 +486,7 @@ def request_slot(url: str):
 
 
 def _handle_response(response, url, skip_404, ignore_errors, ignore_429):
+    challenges.check_response(response.headers, None, url)
     code = HTTPStatus(response.status_code)
     if code.is_informational or code.is_success:
         return response
@@ -1312,6 +1313,7 @@ def _download_url_once(args, url, output_path, retry_num):
             if code.is_client_error or code.is_server_error:
                 log.error(f"Error {response.status_code} {url}")
                 raise_for_status(response.status_code)
+            challenges.check_response(response.headers, None, url)
 
             remote_size = nums.safe_int(response.headers.get("Content-Length")) or None
             if not output_path:
@@ -1349,6 +1351,10 @@ def _download_url_once(args, url, output_path, retry_num):
 
 
 def download_url(args, url: str, output_path=None, retry_num=0) -> str | None:
+    if url in challenges.KNOWN_BAD_URLS:
+        status = challenges.KNOWN_BAD_URLS[url]
+        msg = f"HTTP{status}: known bad URL {url}"
+        raise UnrecoverableError(msg)
     if _configured_state(session, _SESSION_PROXY, "session") is None:
         log.warning("Creating new web.session")
         requests_session()
@@ -2039,15 +2045,21 @@ def get_title(args, url):
             selenium_get_page(args, url)
             html_text = args.driver.page_source
         else:
+            response = None
             try:
                 with request_slot(url):
-                    html_text = current_session.get(url).text
+                    response = current_session.get(url)
+                html_text = response.text
+                challenges.check_response(response.headers, html_text, url)
             finally:
                 request_delay(args)
 
         soup = BeautifulSoup(html_text, "lxml")
         title = soup.title.text.strip() if soup.title else url
     except requests.exceptions.RequestException:
+        title = fake_title(url)
+    except challenges.ChallengeError as excinfo:
+        log.warning("%s; using fallback title", excinfo)
         title = fake_title(url)
 
     if title.startswith("Stream ") and "SoundCloud" in title:
