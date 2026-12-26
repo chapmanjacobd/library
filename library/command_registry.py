@@ -122,6 +122,7 @@ COMMANDS = (
     CommandSpec('text group', 'group-lines', (), 'library.text.stream_tools.group_lines'),
     CommandSpec('text interleave', 'interleave-lines', (), 'library.text.stream_tools.interleave_lines'),
     CommandSpec('text markdown', 'markdown', (), 'library.text.markdown.markdown'),
+    CommandSpec('text sanitize-html', 'sanitize-html', ('html-sanitize',), 'library.text.sanitize_html.sanitize_html'),
     CommandSpec('text sort regex', 'regex-sort', ('rs', 'resort'), 'library.text.regex_sort.regex_sort'),
     CommandSpec('text sort cluster', 'cluster-sort', ('cs',), 'library.text.cluster_sort.cluster_sort'),
     CommandSpec('text extract', 'extract-text', ('text_extract',), 'library.text.extract_text.extract_text'),

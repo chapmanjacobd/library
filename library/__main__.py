@@ -139,6 +139,7 @@ progs = {
         "text group": "Group input lines by a regular expression",
         "text interleave": "Interleave lines from multiple inputs",
         "text markdown": "Convert simple HTML documents to Markdown",
+        "text sanitize-html": "Redact PII from HTML snippets while preserving markup and CSS",
         "text sort regex": "Sort text by regex split and corpus comparison",
         "text sort cluster": "Sort text by similarity",
         "text extract": "Extract human text from lists of web links",

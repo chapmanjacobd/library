@@ -2556,3 +2556,13 @@ enrich_imdb = imdb_enrich
 tail = database_tail
 stats_schema = schema_stats
 casefold = case_conflicts
+
+
+sanitize_html = """library text sanitize-html [FILE ...] [--structure-only]
+
+    Redact PII from HTML snippets while preserving markup and CSS.
+    Read stdin when no files are given or when FILE is -.
+
+        library text sanitize-html page.html
+        library text sanitize-html --structure-only < page.html
+"""
