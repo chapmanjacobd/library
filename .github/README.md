@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.3.6; 147 subcommands)
+    library (v4.3.7; 147 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -4963,8 +4963,8 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     reverted to their original torrent paths.
 
     When both options are provided, the existing files must satisfy both the
-    expected paths and the expected sizes. Torrents with no match are logged,
-    skipped, and their .torrent files are left in place.
+    expected paths and the expected sizes. Torrents without a match are added
+    normally.
 
 
 </details>
