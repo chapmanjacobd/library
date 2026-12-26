@@ -560,3 +560,129 @@ def add_missing_table_names(args, tables):
                 d["table_name"] = table_name
 
     return tables
+
+
+def default_backup_path(source: str | Path, now=None) -> Path:
+    import datetime
+
+    source = Path(source).expanduser().resolve()
+    stamp = (now or datetime.datetime.now()).strftime("%Y%m%dT%H%M%S")
+    suffix = source.suffix or ".db"
+    stem = source.stem if source.suffix else source.name
+    return source.with_name(f"{stem}_{stamp}.backup{suffix}")
+
+
+def _unique_backup_path(path: Path) -> Path:
+    if not path.exists():
+        return path
+    for index in range(1, 1000):
+        candidate = path.with_name(f"{path.stem}-{index}{path.suffix}")
+        if not candidate.exists():
+            return candidate
+    raise FileExistsError(f"Unable to find an unused backup filename for {path}")
+
+
+def backup_database(
+    source: str | Path,
+    destination: str | Path | None = None,
+    *,
+    overwrite: bool = False,
+    checkpoint: bool = True,
+) -> Path:
+    """Back up a SQLite database using the online backup API."""
+    source = Path(source).expanduser().resolve()
+    if not source.is_file():
+        msg = f"Database does not exist: {source}"
+        raise FileNotFoundError(msg)
+    if source.suffix.lower() in {".duckdb", ".ddb"}:
+        msg = f"Backing up DuckDB databases is not supported: {source}"
+        raise ValueError(msg)
+
+    if destination is None:
+        destination_path = _unique_backup_path(default_backup_path(source))
+    else:
+        destination_path = Path(destination).expanduser().resolve()
+        if destination_path == source:
+            msg = "Source and destination are the same file"
+            raise ValueError(msg)
+        if destination_path.exists():
+            if not overwrite:
+                msg = f"Destination already exists: {destination_path} (use --overwrite)"
+                raise FileExistsError(msg)
+            destination_path.unlink()
+    destination_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with contextlib.closing(sqlite3.connect(source, timeout=SQLITE_BUSY_TIMEOUT_MS / 1000)) as src:
+        src.execute(f"PRAGMA busy_timeout = {SQLITE_BUSY_TIMEOUT_MS}")
+        if checkpoint:
+            try:
+                src.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+            except sqlite3.OperationalError as excinfo:
+                log.warning("Unable to checkpoint WAL before backup: %s", excinfo)
+
+        temp_path = destination_path.with_name(destination_path.name + ".part")
+        temp_path.unlink(missing_ok=True)
+        try:
+            with contextlib.closing(sqlite3.connect(temp_path)) as dst:
+                src.backup(dst, pages=1_000, sleep=0.05)
+                result = dst.execute("PRAGMA quick_check").fetchone()
+                if result is None or result[0] != "ok":
+                    msg = f"Backup failed integrity check: {result!r}"
+                    raise RuntimeError(msg)
+            temp_path.replace(destination_path)
+        except BaseException:
+            temp_path.unlink(missing_ok=True)
+            raise
+
+    log.info("Backed up %s to %s", source, destination_path)
+    return destination_path
+
+
+def check_database(
+    source: str | Path,
+    *,
+    full: bool = False,
+    fix_foreign_keys: bool = False,
+) -> dict[str, Any]:
+    """Run SQLite integrity and foreign key checks, optionally deleting orphan rows."""
+    source = Path(source).expanduser().resolve()
+    if not source.is_file():
+        msg = f"Database does not exist: {source}"
+        raise FileNotFoundError(msg)
+
+    integrity_sql = "PRAGMA integrity_check" if full else "PRAGMA quick_check"
+    with contextlib.closing(sqlite3.connect(source, timeout=SQLITE_BUSY_TIMEOUT_MS / 1000)) as conn:
+        conn.execute(f"PRAGMA busy_timeout = {SQLITE_BUSY_TIMEOUT_MS}")
+        integrity = [row[0] for row in conn.execute(integrity_sql).fetchall()]
+        foreign_keys = [
+            {
+                "table": row[0],
+                "rowid": row[1],
+                "parent": row[2],
+                "fkid": row[3],
+            }
+            for row in conn.execute("PRAGMA foreign_key_check").fetchall()
+        ]
+
+        fixed = 0
+        if fix_foreign_keys and foreign_keys:
+            grouped: dict[str, set[int]] = {}
+            for row in foreign_keys:
+                grouped.setdefault(str(row["table"]), set()).add(int(row["rowid"]))
+            with conn:
+                for table, rowids in grouped.items():
+                    quoted_table = _quote_identifier(table)
+                    for batch in itertools.batched(sorted(rowids), 900):
+                        placeholders = ",".join("?" for _ in batch)
+                        cursor = conn.execute(
+                            f"DELETE FROM {quoted_table} WHERE rowid IN ({placeholders})",
+                            batch,
+                        )
+                        fixed += cursor.rowcount
+
+    return {
+        "ok": all(item == "ok" for item in integrity) and not foreign_keys,
+        "integrity": integrity,
+        "foreign_keys": foreign_keys,
+        "fixed_foreign_keys": fixed,
+    }

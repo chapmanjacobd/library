@@ -67,6 +67,8 @@ COMMANDS = (
     CommandSpec('database enrich reddit-selftext', 'reddit-selftext', (), 'library.database.manage.reddit_selftext.reddit_selftext'),
     CommandSpec('database enrich imdb', 'enrich-imdb', ('imdb-enrich',), 'library.database.manage.enrich_imdb.enrich_imdb'),
     CommandSpec('database export html', 'export-text', (), 'library.database.manage.export_text.export_text'),
+    CommandSpec('database backup', 'database-backup', ('backup-db',), 'library.database.manage.maintenance.database_backup'),
+    CommandSpec('database check', 'database-check', ('check-db',), 'library.database.manage.maintenance.database_check'),
     CommandSpec('database optimize', 'optimize-db', ('optimize',), 'library.database.manage.optimize_db.optimize_db'),
     CommandSpec('database convert', 'convert-db', ('db-convert', 'to-duckdb'), 'library.database.manage.convert_db.convert_db'),
     CommandSpec('folder merge move', 'merge-mv', ('mv',), 'library.folder.merge_mv.merge_mv'),

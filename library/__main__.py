@@ -75,6 +75,8 @@ progs = {
         "database enrich reddit-selftext": "Copy selftext links to media table",
         "database enrich imdb": "Enrich media metadata from cached IMDb datasets",
         "database export html": "Export HTML files from SQLite databases",
+        "database backup": "Back up a SQLite database online",
+        "database check": "Check SQLite integrity and foreign keys",
         "database optimize": "Re-optimize database",
         "database convert": "Convert SQLite databases to DuckDB",
     },

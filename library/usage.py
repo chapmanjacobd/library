@@ -2579,3 +2579,22 @@ config = """library config [--path] [--init] [--edit]
         library config --edit
         library --no-config ...
 """
+
+
+database_backup = """library database backup DATABASE [--output BACKUP] [--overwrite]
+
+    Back up a SQLite database online using the SQLite backup API.
+    The default destination is a timestamped .backup.db file beside the source.
+
+        library database backup video.db
+        library database backup video.db --output /mnt/backups/video.db
+"""
+
+database_check = """library database check DATABASE [--full] [--fix-foreign-keys]
+
+    Run SQLite quick_check (or integrity_check with --full) and foreign_key_check.
+
+        library database check video.db
+        library database check video.db --full
+        library database check video.db --fix-foreign-keys
+"""
