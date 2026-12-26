@@ -163,6 +163,19 @@ def test_match_options_are_independent(monkeypatch, tmp_path: Path):
     assert args.match_size is True
 
 
+def test_torrent_paths_with_location_falls_back_without_size_match(tmp_path: Path, monkeypatch):
+    args = SimpleNamespace(match_path=False, match_size=True, tracker_dirnames=False)
+    torrent = SimpleNamespace(
+        num_files=lambda: 1,
+        files=lambda: [SimpleNamespace(path="video.mkv", size=3)],
+    )
+    monkeypatch.setattr(torrents_start, "match_torrent_location", lambda *_args, **_kwargs: (None, None))
+
+    assert torrents_start.torrent_paths_with_location(
+        args, torrent, tmp_path / "downloading", tmp_path / "seeding"
+    ) == (tmp_path / "seeding", tmp_path / "downloading", None)
+
+
 def test_match_files_and_check_waits_for_recheck_to_start(monkeypatch, tmp_path: Path):
     candidate = tmp_path / "renamed.mkv"
     candidate.write_bytes(b"abc")
@@ -320,3 +333,46 @@ def test_start_torrent_matches_files_before_starting(monkeypatch, tmp_path: Path
 
     assert [event[0] for event in events] == ["add", "match-files", "start"]
     assert events[0][1]["is_stopped"] is True
+
+
+def test_start_torrent_adds_normally_without_size_match(monkeypatch, tmp_path: Path):
+    torrent = SimpleNamespace(name=lambda: "Example")
+    events = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**kwargs):
+            events.append(("add", kwargs))
+
+        @staticmethod
+        def torrents_start(info_hash):
+            events.append(("start", info_hash))
+
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda _path: torrent)
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), None),
+    )
+    monkeypatch.setattr(torrents_start, "wait_torrent_loaded", lambda *_args: "hash")
+    monkeypatch.setattr(
+        torrents_start,
+        "match_files_and_check",
+        lambda *_args: (_ for _ in ()).throw(AssertionError("no files should be matched")),
+    )
+
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=True,
+        stop=False,
+        force_start=None,
+        delete_torrent=False,
+        tracker_dirnames=False,
+    )
+
+    torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
+    )
+
+    assert [event[0] for event in events] == ["add", "start"]
+    assert events[0][1]["is_stopped"] is False

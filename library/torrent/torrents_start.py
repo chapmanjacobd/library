@@ -271,17 +271,19 @@ def torrent_paths_with_location(args, torrent, temp_prefix, download_prefix):
             match_path=args.match_path,
             match_size=args.match_size,
         )
-        if not location:
-            return None, None, None
-        log.debug("Found files for %s at %s (root %s)", torrent.name(), location, root)
+        if location:
+            log.debug("Found files for %s at %s (root %s)", torrent.name(), location, root)
 
-        if root == temp_prefix or temp_prefix in root.parents:
-            # files live under the temp/downloading prefix: keep them as the temp path,
-            # and let the download prefix be the final save path
-            return download_prefix, location, location
-        # files live under the download/seeding prefix: use them as the final save path,
-        # and the temp prefix as where any incomplete data would go
-        return location, temp_prefix, location
+        if location:
+            if root == temp_prefix or temp_prefix in root.parents:
+                # files live under the temp/downloading prefix: keep them as the temp path,
+                # and let the download prefix be the final save path
+                return download_prefix, location, location
+            # files live under the download/seeding prefix: use them as the final save path,
+            # and the temp prefix as where any incomplete data would go
+            return location, temp_prefix, location
+        if not args.match_size:
+            return None, None, None
 
     download_path = download_prefix
     temp_path = temp_prefix
@@ -336,19 +338,18 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
             download_prefix,
         )
         return
+    match_existing_files = args.match_size and existing_location is not None
     qbt_client.torrents_add(
         torrent_files=path,
         download_path=temp_path,
         save_path=download_path,
         tags=["library"],
         use_auto_torrent_management=False,
-        is_stopped=args.stop or args.match_size,
+        is_stopped=args.stop or match_existing_files,
         add_to_top_of_queue=False,
     )
     info_hash = wait_torrent_loaded(qbt_client, torrent)
-    if info_hash and args.match_size:
-        if existing_location is None:
-            raise ValueError("Unable to determine an existing file location for --match-size")
+    if info_hash and match_existing_files:
         match_files_and_check(qbt_client, info_hash, existing_location)
     if info_hash and not args.stop:
         qbt_client.torrents_start(info_hash)

@@ -2335,8 +2335,9 @@ torrents_start = """library torrent start [--prefix /mnt/d/] [--match-path] [--m
     reverted to their original torrent paths.
 
     When both options are provided, the existing files must satisfy both the
-    expected paths and the expected sizes. Torrents with no match are logged,
-    skipped, and their .torrent files are left in place.
+    expected paths and the expected sizes. With --match-size, torrents without
+    a match are added normally; --match-path alone logs, skips, and leaves
+    unmatched .torrent files in place.
 """
 
 torrents_dump = """library torrent dump [--trackers] PATH ...
