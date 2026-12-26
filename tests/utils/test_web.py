@@ -292,23 +292,58 @@ class _ShortStreamResponse:
         pass
 
 
-def test_download_url_ignore_size(monkeypatch, tmp_path):
+def test_request_delay_sleeps_fixed_delay(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(web, "_sleep", sleeps.append)
+
+    web.request_delay(SimpleNamespace(request_delay=2, request_delay_max=2))
+
+    assert sleeps == [2]
+
+
+def test_request_delay_sleeps_random_delay_within_range(monkeypatch):
+    uniform_calls = []
+    sleeps = []
+    monkeypatch.setattr(web.random, "uniform", lambda low, high: uniform_calls.append((low, high)) or 3.5)
+    monkeypatch.setattr(web, "_sleep", sleeps.append)
+
+    web.request_delay(SimpleNamespace(request_delay=2, request_delay_max=5))
+
+    assert uniform_calls == [(2, 5)]
+    assert sleeps == [3.5]
+
+
+def test_request_delay_without_positive_delay_does_not_sleep(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(web, "_sleep", sleeps.append)
+
+    web.request_delay(SimpleNamespace())
+
+    assert sleeps == []
+
+
+def test_download_url_ignores_size_but_honors_request_delay(monkeypatch, tmp_path):
     session = Mock()
     session.get.return_value = _ShortStreamResponse()
     monkeypatch.setattr(web, "session", session)
 
+    sleeps = []
+    monkeypatch.setattr(web, "_sleep", sleeps.append)
     args = SimpleNamespace(
         allow_insecure=False,
         download_chunk_size=1024,
         http_download_retries=0,
         prefix=str(tmp_path),
         ignore_size=True,
+        request_delay=2,
+        request_delay_max=2,
     )
 
     path = web.download_url(args, "https://example.com/file.txt")
 
     assert path is not None
     assert pathlib.Path(path).read_bytes() == b"short"
+    assert sleeps == [2]
 
 
 def test_download_url_writes_file_destination_inside_existing_directory(monkeypatch, tmp_path):
@@ -878,7 +913,8 @@ def mock_requests_session_head(url, timeout=None):  # ruff: ignore[unused-functi
 
 def test_is_html():
     args = Mock()
-    args.sleep_interval_requests = 0
+    args.request_delay = 0
+    args.request_delay_max = 0
 
     # We need to mock requests_session
     original_session = web.requests_session

@@ -155,6 +155,58 @@ def test_database_download_requires_positional_database(monkeypatch):
         download.parse_args(usage.download_database, database_positional=True)
 
 
+@pytest.mark.parametrize(
+    ("argv", "expected_delay", "expected_max"),
+    [
+        ([], 0.2, 2.2),
+        (["--request-delay", "2"], 2, 4),
+        (["--request-delay", "2", "--request-delay-max", "5"], 2, 5),
+        (["--sleep-requests", "2"], 2, 4),
+        (["--sleep-interval", "2"], 2, 4),
+        (["--min-sleep-interval", "2"], 2, 4),
+        (["--sleep-requests", "2", "--max-sleep-interval", "5"], 2, 5),
+        (["--sleep-interval", "2", "--max-sleep-interval", "5"], 2, 5),
+    ],
+)
+def test_request_delay_options_and_legacy_aliases(monkeypatch, argv, expected_delay, expected_max):
+    monkeypatch.setattr("sys.argv", ["links-download", *argv, "https://example.com/"])
+
+    args = download.parse_args(usage.download_links, links=True)
+
+    assert args.request_delay == expected_delay
+    assert args.request_delay_max == expected_max
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--request-delay", "-1"],
+        ["--request-delay-max", "-1"],
+        ["--request-delay", "5", "--request-delay-max", "2"],
+        ["--sleep-interval", "5", "--max-sleep-interval", "2"],
+    ],
+)
+def test_request_delay_rejects_invalid_values(monkeypatch, capsys, argv):
+    monkeypatch.setattr("sys.argv", ["links-download", *argv, "https://example.com/"])
+
+    with pytest.raises(SystemExit):
+        download.parse_args(usage.download_links, links=True)
+
+    assert "request-delay" in capsys.readouterr().err
+
+
+def test_request_delay_legacy_flags_are_hidden_from_help(capsys):
+    with pytest.raises(SystemExit) as exc_info:
+        lb(["links", "download", "-h"])
+
+    assert exc_info.value.code == 0
+    output = capsys.readouterr().out
+    assert "--request-delay" in output
+    assert "--request-delay-max" in output
+    for legacy in ("--sleep-requests", "--sleep-interval", "--min-sleep-interval", "--max-sleep-interval"):
+        assert legacy not in output
+
+
 def test_links_download_accepts_extractor_options(monkeypatch):
     monkeypatch.setattr(
         "sys.argv",

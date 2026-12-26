@@ -204,10 +204,13 @@ def parse_inner_urls(args, base_url, markup):
     yield from _iter_tag_links(args, base_url, tags, link_attrs, image_attrs, url_renames)
 
 
-def _load_remote_markup(url):
+def _load_remote_markup(args, url):
     fetch_url = web.wayback_replay_url(url) if web.is_wayback_url(url) else url
     try:
-        response = web.session.get(fetch_url, timeout=120)
+        try:
+            response = web.session.get(fetch_url, timeout=120)
+        finally:
+            web.request_delay(args)
     except Exception as excinfo:
         if "too many 429 error" in str(excinfo):
             raise
@@ -224,7 +227,7 @@ def _load_markup(args, url):
     if args.local_html:
         local_path = url.removeprefix("file://")
         return pathlib.Path(unquote(local_path)).read_text(encoding="utf-8"), "file://" + local_path, False
-    markup, is_error = _load_remote_markup(url)
+    markup, is_error = _load_remote_markup(args, url)
     return markup, url, is_error
 
 
@@ -245,7 +248,6 @@ def get_inner_urls(args, url):
         if markup is None:
             return None
         yield from parse_inner_urls(args, url, markup)
-    web.sleep(args)
     if is_error:
         return None
 

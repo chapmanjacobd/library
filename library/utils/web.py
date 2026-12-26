@@ -493,7 +493,10 @@ def _handle_response(response, url, skip_404, ignore_errors, ignore_429):
 def get(args, url, skip_404=True, ignore_errors=False, ignore_429=False, **kwargs):
     s = requests_session(args)
     try:
-        response = s.get(url, **kwargs)
+        try:
+            response = s.get(url, **kwargs)
+        finally:
+            request_delay(args)
     except (ConnectionError, requests.exceptions.SSLError) as excinfo:
         log.error("%s %s", url, excinfo)
     except (
@@ -508,9 +511,10 @@ def get(args, url, skip_404=True, ignore_errors=False, ignore_429=False, **kwarg
 
 
 class PartialContent:
-    def __init__(self, url, max_size=1048576):
+    def __init__(self, url, max_size=1048576, args=None):
         self.url = url
         self.max_size = max_size
+        self.args = args
         self.temp_file = None
 
     def __enter__(self):
@@ -518,27 +522,30 @@ class PartialContent:
         assert current_session is not None
 
         try:
-            with (
-                processes.timeout_thread(max(consts.REQUESTS_TIMEOUT) + 5),
-                current_session.get(self.url, stream=True) as r,
-            ):
-                code = r.status_code
-                if code == HTTP_NOT_FOUND:
-                    log.warning("404 Not Found: %s", self.url)
-                    return None
-                else:
-                    r.raise_for_status()
-
-                self.temp_file = tempfile.NamedTemporaryFile(delete=False)
-
-                for chunk in r.iter_content(chunk_size=65536):
-                    if self.temp_file.tell() < self.max_size:
-                        self.temp_file.write(chunk)
+            try:
+                with (
+                    processes.timeout_thread(max(consts.REQUESTS_TIMEOUT) + 5),
+                    current_session.get(self.url, stream=True) as r,
+                ):
+                    code = r.status_code
+                    if code == HTTP_NOT_FOUND:
+                        log.warning("404 Not Found: %s", self.url)
+                        return None
                     else:
-                        break
+                        r.raise_for_status()
 
-            self.temp_file.close()
-            return self.temp_file.name
+                    self.temp_file = tempfile.NamedTemporaryFile(delete=False)
+
+                    for chunk in r.iter_content(chunk_size=65536):
+                        if self.temp_file.tell() < self.max_size:
+                            self.temp_file.write(chunk)
+                        else:
+                            break
+
+                self.temp_file.close()
+                return self.temp_file.name
+            finally:
+                request_delay(self.args)
         except TimeoutError:
             return None
 
@@ -1023,15 +1030,26 @@ def quit_selenium(args):
     _stop_selenium_display(args)
 
 
-def post_download(args):
-    sleep_interval = getattr(args, "sleep_interval", None) or 0
-    max_sleep_interval = getattr(args, "max_sleep_interval", None)
-    if max_sleep_interval:
-        sleep_interval = random.uniform(sleep_interval, max_sleep_interval)
+def _sleep(seconds: float) -> None:
+    time.sleep(seconds)
 
-    if sleep_interval > 0:
-        log.debug("[download] Sleeping %s seconds ...", sleep_interval)
-        time.sleep(sleep_interval)
+
+def request_delay(args) -> None:
+    raw_delay = getattr(args, "request_delay", None)
+    if raw_delay is None:
+        return
+
+    delay = raw_delay
+    max_delay = getattr(args, "request_delay_max", None)
+    if max_delay is None:
+        if delay <= 0:
+            return
+        max_delay = delay + 2
+    if max_delay > delay:
+        delay = random.uniform(delay, max_delay)
+    if delay > 0:
+        log.debug("Sleeping %s seconds ...", delay)
+        _sleep(delay)
 
 
 def filename_from_content_disposition(response):
@@ -1217,8 +1235,6 @@ def download_url(args, url: str, output_path=None, retry_num=0) -> str | None:
     log.debug("Downloading file %s retry %s", url, retry_num)
     try:
         output_path = _download_url_once(args, url, output_path, retry_num)
-        if output_path is None:
-            return None
     except requests.exceptions.SSLError as excinfo:
         if args.allow_insecure and url.startswith("https://"):
             return download_url(args, url.replace("https://", "http://", 1), output_path, retry_num)
@@ -1232,7 +1248,7 @@ def download_url(args, url: str, output_path=None, retry_num=0) -> str | None:
     ) as excinfo:
         log.error("%s %s", url, excinfo)
 
-    post_download(args)
+    request_delay(args)
     if not output_path or not Path(output_path).exists():
         return None
     return output_path
@@ -1294,7 +1310,7 @@ def _internet_archive_files(item, identifier):
     return original_files, private_files
 
 
-def _download_internet_archive_files(item, original_files, identifier, destdir, archive_root):
+def _download_internet_archive_files(item, original_files, identifier, destdir, archive_root, *, args):
     errors = []
     current_file = None
     for index, archive_file in enumerate(original_files, start=1):
@@ -1325,6 +1341,7 @@ def _download_internet_archive_files(item, original_files, identifier, destdir, 
                 retries=INTERNET_ARCHIVE_NO_RETRIES,
             )
         )
+        request_delay(args)
     return errors, current_file
 
 
@@ -1371,7 +1388,7 @@ def download_internet_archive(args, url: str) -> str | None:
         archive_root = Path(destdir).expanduser().resolve() / identifier
         progress_started = True
         errors, current_file = _download_internet_archive_files(
-            item, original_files, identifier, destdir, archive_root
+            item, original_files, identifier, destdir, archive_root, args=args
         )
     except (
         AccountAPIError,
@@ -1708,13 +1725,6 @@ def remove_apache_sorting_params(url):
     return new_url
 
 
-def sleep(args, secs=0):
-    sleep_interval = getattr(args, "sleep_interval_requests", None) or secs
-    if sleep_interval > 0:
-        log.debug("Sleeping %s seconds ...", sleep_interval)
-        time.sleep(sleep_interval)
-
-
 def safe_quote(url):
     try:
         parsed_url = urlparse(url)
@@ -1852,8 +1862,7 @@ def is_html(args, url, max_size=2 * 1024 * 1024):
     finally:
         if r:
             r.close()
-
-    sleep(args)
+        request_delay(args)
 
     return True  # if ambiguous, return True
 
@@ -1888,14 +1897,15 @@ def get_title(args, url):
             selenium_get_page(args, url)
             html_text = args.driver.page_source
         else:
-            html_text = current_session.get(url).text
+            try:
+                html_text = current_session.get(url).text
+            finally:
+                request_delay(args)
 
         soup = BeautifulSoup(html_text, "lxml")
         title = soup.title.text.strip() if soup.title else url
     except requests.exceptions.RequestException:
         title = fake_title(url)
-
-    sleep(args)
 
     if title.startswith("Stream ") and "SoundCloud" in title:
         title = title.replace("Stream ", "", 1)
@@ -2023,13 +2033,16 @@ class WebPath:
 
 
 @processes.with_timeout_thread(max(consts.REQUESTS_TIMEOUT) + 5)
-def stat(url, follow_symlinks=True):
+def stat(url, follow_symlinks=True, args=None):
     current_session = _configured_state(session, _SESSION_PROXY, "session")
     if current_session is None:
         log.warning("Creating new web.session")
         current_session = requests_session()
 
-    r = current_session.head(url, allow_redirects=follow_symlinks)
+    try:
+        r = current_session.head(url, allow_redirects=follow_symlinks)
+    finally:
+        request_delay(args)
 
     code = HTTPStatus(r.status_code)
     if code.is_informational or code.is_success or code.is_redirection:

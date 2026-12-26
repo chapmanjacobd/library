@@ -61,10 +61,27 @@ def get_argparse_defaults(parser):
     return defaults
 
 
+def _validate_request_delay(args, parser):
+    if not hasattr(args, "request_delay"):
+        return {}
+    request_delay = args.request_delay
+    if request_delay < 0:
+        parser.error("--request-delay must be >= 0")
+    derived_max = args.request_delay_max is None
+    if derived_max:
+        args.request_delay_max = request_delay + 2
+    if args.request_delay_max < 0:
+        parser.error("--request-delay-max must be >= 0")
+    if args.request_delay_max < request_delay:
+        parser.error("--request-delay-max must be >= --request-delay")
+    if derived_max:
+        return {"request_delay_max": args.request_delay_max}
+    return {}
+
+
 def args_post(args, parser, create_db=False):
     args.ext = tuple(s.lstrip(".").lower() for s in args.ext)
-
-    parser_defaults = get_argparse_defaults(parser)
+    parser_defaults = get_argparse_defaults(parser) | _validate_request_delay(args, parser)
     args.defaults = {k: v for k, v in args.__dict__.items() if parser_defaults.get(k, None) == v}
     settings = {
         k: v
@@ -2308,29 +2325,24 @@ def requests(parent_parser):
         help="Allow N redirects (also counted as a retry)",
     )
     parser.add_argument(
-        "--sleep-requests",
+        "--request-delay",
         metavar="SECONDS",
-        dest="sleep_interval_requests",
         type=float,
-        help="Number of seconds to sleep between requests during data extraction",
+        default=0.2,
+        help="Number of seconds to sleep after each built-in HTTP request",
     )
     parser.add_argument(
-        "--sleep-interval",
-        "--min-sleep-interval",
+        "--request-delay-max",
         metavar="SECONDS",
         type=float,
         help=(
-            "Number of seconds to sleep between downloads. "
-            "This is the minimum time to sleep when used along with --max-sleep-interval "
-            "(Alias: --min-sleep-interval)"
+            "Maximum number of seconds to sleep after each built-in HTTP request. "
+            "Chooses a random delay between --request-delay and this value"
         ),
     )
-    parser.add_argument(
-        "--max-sleep-interval",
-        metavar="SECONDS",
-        type=float,
-        help="Maximum number of seconds to sleep. Can only be used along with --min-sleep-interval",
-    )
+    for alias in ("--sleep-requests", "--sleep-interval", "--min-sleep-interval"):
+        parser.add_argument(alias, dest="request_delay", type=float, help=argparse.SUPPRESS)
+    parser.add_argument("--max-sleep-interval", dest="request_delay_max", type=float, help=argparse.SUPPRESS)
 
 
 def selenium(parent_parser):

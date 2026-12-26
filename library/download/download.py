@@ -276,7 +276,6 @@ def _get_link_paths(args, original_path, media):
             mark_deleted=excinfo.response.status_code == HTTPStatus.NOT_FOUND,
             delete_webpath_entry=False,
         )
-        web.post_download(args)
         return None
 
 
@@ -370,7 +369,6 @@ def _download_media(args, media, m_columns, backend_args_cache):
             if not link_paths:
                 log.info("No relevant links in page. Recording download attempt: %s", original_path)
                 db_media.download_add(args, original_path, media, error="No relevant links in page")
-                web.post_download(args)
                 return
         else:
             link_paths = [original_path]

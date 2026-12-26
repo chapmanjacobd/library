@@ -49,6 +49,15 @@ def test_completion_commands_include_parser_options_and_choices():
     )
 
 
+def test_completion_commands_hide_deprecated_request_delay_aliases():
+    options = completions.completion_commands()["links", "download"].options
+
+    assert "--request-delay" in options
+    assert "--request-delay-max" in options
+    for legacy in ("--sleep-requests", "--sleep-interval", "--min-sleep-interval", "--max-sleep-interval"):
+        assert legacy not in options
+
+
 def test_completion_commands_include_positional_choices():
     command = completions.completion_commands()["completions",]
 

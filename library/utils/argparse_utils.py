@@ -212,6 +212,8 @@ class CustomHelpFormatter(argparse.RawTextHelpFormatter):
         return "usage: %s\n\n" % usage
 
     def _format_action(self, action):
+        if action.help is argparse.SUPPRESS:
+            return ""
         help_text = self._expand_help(action) if action.help else ""
 
         if help_text == "show this help message and exit":

@@ -126,16 +126,14 @@ def add_extra_metadata(args, m):
     if DBType.text in args.profiles and arggroups.text_profile_available() and (
         extension in consts.TEXTRACT_EXTENSIONS or args.scan_all_files
     ):
-        with web.PartialContent(m["path"]) as temp_file_path:
+        with web.PartialContent(m["path"], args=args) as temp_file_path:
             m |= fs_add_metadata.munge_book_tags_fast(temp_file_path)
     if DBType.image in args.profiles and arggroups.image_profile_available() and (
         extension in consts.IMAGE_EXTENSIONS or args.scan_all_files
     ):
-        with web.PartialContent(m["path"], max_size=32 * 1024) as temp_file_path:
+        with web.PartialContent(m["path"], max_size=32 * 1024, args=args) as temp_file_path:
             m |= fs_add_metadata.extract_image_metadata_chunk([{"path": temp_file_path}])[0]
     m["path"] = remote_path  # restore from temp file extraction
-
-    web.sleep(args)
 
     return m
 
@@ -144,7 +142,7 @@ def add_basic_metadata(args, m):
     if DBType.filesystem in args.profiles:
         with suppress(TimeoutError):
             try:
-                web_stats = web.stat(m["path"])
+                web_stats = web.stat(m["path"], args=args)
                 if web_stats:
                     if web_stats.st_size:
                         m["size"] = web_stats.st_size
@@ -158,7 +156,6 @@ def add_basic_metadata(args, m):
         # TODO: use head_foot_stream
         m["hash"] = sample_hash.sample_hash_file(m["path"])
 
-    web.sleep(args)
     return m
 
 

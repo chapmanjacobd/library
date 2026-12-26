@@ -37,8 +37,8 @@ def test_extract_html_size(after_text, expected):
 
 
 def test_add_basic_metadata_keeps_html_size_without_content_length(monkeypatch):
-    args = SimpleNamespace(profiles=[DBType.filesystem], hash=False, sleep_interval_requests=0)
-    monkeypatch.setattr(web_add.web, "stat", lambda _path: SimpleNamespace(st_size=0, st_mtime=123))
+    args = SimpleNamespace(profiles=[DBType.filesystem], hash=False, request_delay=0, request_delay_max=0)
+    monkeypatch.setattr(web_add.web, "stat", lambda _path, **_kwargs: SimpleNamespace(st_size=0, st_mtime=123))
     monkeypatch.setattr(web_add.file_utils, "detect_mimetype", lambda _path: "application/octet-stream")
 
     media = web_add.add_basic_metadata(args, {"path": "https://example.com/file.bin", "size": 125 * 1024})
@@ -89,7 +89,6 @@ def test_spider_follows_html_descendants_and_skips_known_pages(monkeypatch):
     )
     monkeypatch.setattr(web_add.extract_links, "get_inner_urls", get_inner_urls)
     monkeypatch.setattr(web_add.web, "is_html", lambda _args, path: path in pages)
-    monkeypatch.setattr(web_add.web, "sleep", lambda _args: None)
     monkeypatch.setattr(web_add.db_media, "exists", lambda _args, path: path == known_page)
     monkeypatch.setattr(web_add, "add_extra_metadata", lambda _args, media: media)
     monkeypatch.setattr(web_add, "add_media", lambda _args, media: added.extend(media))
@@ -117,7 +116,6 @@ def test_spider_media_mode_batches_paths_without_loading_pages(monkeypatch):
     )
 
     monkeypatch.setattr(web_add.extract_links, "get_inner_urls", lambda _args, path: loaded.append(path))
-    monkeypatch.setattr(web_add.web, "sleep", lambda _args: None)
     monkeypatch.setattr(web_add.db_media, "exists", lambda _args, path: path == paths[0])
     monkeypatch.setattr(web_add, "add_extra_metadata", lambda _args, media: media)
     monkeypatch.setattr(web_add, "add_media", lambda _args, media: added.extend(media))

@@ -109,7 +109,10 @@ def _select_text(args, select_fn, url):
         markup = Path(url).read_text(encoding="utf-8")
     else:
         try:
-            response = web.session.get(url, timeout=120)
+            try:
+                response = web.session.get(url, timeout=120)
+            finally:
+                web.request_delay(args)
         except Exception:
             log.exception("Could not get a valid response from the server")
             return
@@ -129,8 +132,6 @@ def get_text(args, url):
 
     select_fn = select_grouped_info if args.selectors else select_all
     yield from _select_text(args, select_fn, url)
-
-    web.sleep(args)
 
 
 def extract_text() -> None:

@@ -32,11 +32,12 @@ from functools import cache, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import argparse
+
 from library import __main__ as cli
 from library.utils import argparse_utils
 
 if TYPE_CHECKING:
-    import argparse
     from collections.abc import Generator, Iterable, Iterator, Mapping, Sequence
 
 SHELLS = ("bash", "zsh", "fish", "powershell")
@@ -193,6 +194,8 @@ def _parser_metadata(
     value_choices: dict[str, tuple[str, ...]] = {}
     positional_choices: list[str] = []
     for action in parser._actions:  # ruff: ignore[private-member-access]
+        if action.help is argparse.SUPPRESS:
+            continue
         for option in action.option_strings:
             if option not in options:
                 options.append(option)
