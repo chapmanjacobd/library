@@ -87,8 +87,6 @@ def tube_opts(args, func_opts=None, playlist_opts: str | None = None) -> dict:
         "clean_infojson": False,
         "playlistend": consts.DEFAULT_PLAYLIST_LIMIT,
         "compat_opts": ["no-live-chat"],
-        # YouTube playlists only say "2 years ago", which yt-dlp turns into a timestamp when asked to
-        "extractor_args": {"youtubetab": {"approximate_date": [""]}},
     }
 
     all_opts = {
