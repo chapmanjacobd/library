@@ -103,6 +103,17 @@ def test_tube_opts_uses_browser_cookies_and_headers(monkeypatch):
     assert opts["http_headers"]["User-Agent"] == "browser"
 
 
+def test_tube_opts_asks_for_the_dates_of_a_youtube_playlist():
+    yt_dlp = tube_backend.load_module_level_yt_dlp()
+    args = SimpleNamespace(extractor_config={}, ignore_errors=False, verbose=0)
+
+    with yt_dlp.YoutubeDL(tube_backend.tube_opts(args)) as ydl:
+        video = {"videoId": "x", "publishedTimeText": {"simpleText": "2 years ago"}}
+        entry = ydl.get_info_extractor("YoutubeTab")._extract_video(video)
+
+    assert entry["timestamp"] > 0
+
+
 @pytest.mark.parametrize(
     ("cli_args", "expected"),
     [
