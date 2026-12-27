@@ -204,7 +204,7 @@ def consolidate(v: dict) -> dict | None:
     return objects.dict_filter_bool(cv)
 
 
-def add(args, entry):
+def add(args, entry, *, approximate_time_uploaded: bool = False):
     if getattr(args, "simulate", False):
         return
 
@@ -218,7 +218,7 @@ def add(args, entry):
     if entry is None:
         return
 
-    media_id = _upsert_entry(args, entry)
+    media_id = _upsert_entry(args, entry, approximate_time_uploaded=approximate_time_uploaded)
     _insert_captions(args, media_id, tags, chapters, subtitles)
 
 
@@ -278,7 +278,7 @@ def _prepare_entry(entry):
     return objects.dict_filter_bool(entry), tags, chapters, subtitles
 
 
-def _upsert_entry(args, entry):
+def _upsert_entry(args, entry, *, approximate_time_uploaded: bool = False):
     with db_utils.write_transaction(args.db):
         existing_record = args.db.pop_dict("select * from media where path = ?", [entry["path"]])
         if not existing_record and "webpath" in entry and not entry.get("error"):
@@ -286,6 +286,8 @@ def _upsert_entry(args, entry):
         media_id = None
         if existing_record:
             media_id = existing_record["id"]
+            if approximate_time_uploaded and existing_record.get("time_uploaded"):
+                entry.pop("time_uploaded", None)
             entry = existing_record | entry
             if existing_record.get("time_created"):
                 entry["time_created"] = existing_record["time_created"]
@@ -358,6 +360,8 @@ def playlist_media_add(
     info: dict | None = None,
     error=None,
     unrecoverable_error=False,
+    *,
+    approximate_time_uploaded: bool = False,
 ) -> None:
     if not info:
         info = {"path": webpath}
@@ -370,7 +374,7 @@ def playlist_media_add(
         "webpath": webpath,
         "error": error,
     }
-    add(args, entry)
+    add(args, entry, approximate_time_uploaded=approximate_time_uploaded)
 
 
 def download_add(

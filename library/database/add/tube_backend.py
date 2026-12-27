@@ -63,6 +63,32 @@ def coerce_to_yt_id(s):
     return None
 
 
+def _is_youtube_url(url: str) -> bool:
+    candidate = url if "://" in url else f"https://{url}"
+    try:
+        host = urlsplit(candidate).hostname or ""
+    except ValueError:
+        return False
+    return host in {"youtu.be", "youtube.com"} or host.endswith(".youtube.com")
+
+
+def _with_youtube_approximate_dates(ydl_opts: dict) -> dict:
+    opts = dict(ydl_opts)
+    extractor_args = {
+        ie_key: dict(ie_opts or {})
+        for ie_key, ie_opts in (ydl_opts.get("extractor_args") or {}).items()
+    }
+    youtubetab_args = extractor_args.setdefault("youtubetab", {})
+    youtubetab_args.setdefault("approximate_date", [""])
+    opts["extractor_args"] = extractor_args
+    return opts
+
+
+def _youtube_approximate_dates_enabled(ydl_opts: dict) -> bool:
+    youtubetab_args = (ydl_opts.get("extractor_args") or {}).get("youtubetab") or {}
+    return bool(youtubetab_args.get("approximate_date"))
+
+
 def tube_opts(args, func_opts=None, playlist_opts: str | None = None) -> dict:
     if playlist_opts is None or playlist_opts == "":
         playlist_opts = "{}"
@@ -141,6 +167,8 @@ _playlist_state = _PlaylistState()
 
 
 def _archive_postprocessor(yt_dlp, args, playlist_path, ydl_opts, playlist_root, retrieved_paths, t, state):
+    approximate_upload_time = _youtube_approximate_dates_enabled(ydl_opts)
+
     class ExistingPlaylistVideoReached(yt_dlp.DownloadCancelled):
         pass
 
@@ -188,7 +216,12 @@ def _archive_postprocessor(yt_dlp, args, playlist_path, ydl_opts, playlist_root,
                         entry["playlists_id"] = db_playlists.add(args, playlist_path, info, extractor_key=extractor_key)
                         log.debug("playlists.add2 %s", t.elapsed())
 
-                    db_media.playlist_media_add(args, webpath, entry)  # type: ignore
+                    db_media.playlist_media_add(
+                        args,
+                        webpath,
+                        entry,
+                        approximate_time_uploaded=approximate_upload_time,
+                    )
                     log.debug("media.playlist_media_add %s", t.elapsed())
 
                     state.added_media_count += 1
@@ -450,6 +483,8 @@ def get_playlist_metadata(
     state = _playlist_state if _state is None else _state
     yt_dlp = load_module_level_yt_dlp()
     t = Timer()
+    if _is_youtube_url(playlist_path):
+        ydl_opts = _with_youtube_approximate_dates(ydl_opts)
 
     AddToArchivePP, ExistingPlaylistVideoReached = _archive_postprocessor(
         yt_dlp, args, playlist_path, ydl_opts, playlist_root, retrieved_paths, t, state

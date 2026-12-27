@@ -3,7 +3,10 @@ from types import SimpleNamespace
 import pytest
 
 from library.database.add import tube_backend
+from library.database.manage import db_media
+from library.utils import db_utils
 from library.utils.consts import DLStatus
+from library.utils.objects import NoneSpace
 
 mock_webpath = "https://test/"
 
@@ -101,6 +104,122 @@ def test_tube_opts_uses_browser_cookies_and_headers(monkeypatch):
 
     assert opts["cookiesfrombrowser"] == "chrome"
     assert opts["http_headers"]["User-Agent"] == "browser"
+
+
+def test_tube_opts_does_not_globally_request_approximate_youtube_dates():
+    args = SimpleNamespace(extractor_config={}, ignore_errors=False, verbose=0)
+
+    opts = tube_backend.tube_opts(args)
+
+    assert "extractor_args" not in opts
+
+
+def test_get_playlist_metadata_requests_approximate_youtube_dates(monkeypatch):
+    captured = {}
+
+    class FakeYoutubeDL:
+        def __init__(self, opts):
+            captured["opts"] = opts
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        @staticmethod
+        def add_post_processor(*_args, **_kwargs):
+            pass
+
+        @staticmethod
+        def extract_info(*_args, **_kwargs):
+            return {"id": "playlist"}
+
+    fake_yt_dlp = SimpleNamespace(
+        YoutubeDL=FakeYoutubeDL,
+        DownloadCancelled=type("DownloadCancelled", (Exception,), {}),
+        DownloadError=RuntimeError,
+        postprocessor=SimpleNamespace(PostProcessor=object),
+    )
+    monkeypatch.setattr(tube_backend, "load_module_level_yt_dlp", lambda: fake_yt_dlp)
+    args = SimpleNamespace(
+        action=None,
+        extractor_config={
+            "extractor_args": {
+                "youtubetab": {"skip": ["authcheck"]},
+                "youtube": {"player_client": ["web"]},
+            }
+        },
+        ignore_errors=False,
+        verbose=0,
+    )
+    ydl_opts = tube_backend.tube_opts(args)
+
+    tube_backend.get_playlist_metadata(args, "https://www.youtube.com/playlist?list=PL123", ydl_opts)
+
+    assert captured["opts"]["extractor_args"] == {
+        "youtubetab": {"skip": ["authcheck"], "approximate_date": [""]},
+        "youtube": {"player_client": ["web"]},
+    }
+    assert ydl_opts["extractor_args"]["youtubetab"] == {"skip": ["authcheck"]}
+
+
+def test_approximate_youtube_date_is_parsed_from_relative_text():
+    yt_dlp = tube_backend.load_module_level_yt_dlp()
+
+    with yt_dlp.YoutubeDL(
+        tube_backend._with_youtube_approximate_dates({})  # ruff: ignore[private-member-access]
+    ) as ydl:
+        video = {"videoId": "x", "publishedTimeText": {"simpleText": "2 years ago"}}
+        entry = ydl.get_info_extractor("YoutubeTab")._extract_video(video)  # ruff: ignore[private-member-access]
+
+    assert entry["timestamp"] > 0
+
+
+def _media_db_args():
+    args = NoneSpace(database=":memory:", verbose=0, action="tube-add", extractor_config={})
+    args.db = db_utils.connect(args)
+    db_media.create(args)
+    return args
+
+
+def test_approximate_playlist_upload_time_preserves_existing_value():
+    args = _media_db_args()
+    video_path = "https://www.youtube.com/watch?v=example0001"
+    db_media.playlist_media_add(
+        args,
+        video_path,
+        {"path": video_path, "playlists_id": 1, "title": "Video", "timestamp": 1700000000},
+    )
+
+    db_media.playlist_media_add(
+        args,
+        video_path,
+        {"path": video_path, "playlists_id": 1, "title": "Video", "timestamp": 1710000000},
+        approximate_time_uploaded=True,
+    )
+
+    row = args.db.pop_dict("select * from media where path = ?", [video_path])
+    assert row["time_uploaded"] == 1700000000
+
+
+def test_approximate_playlist_upload_time_fills_missing_value_and_exact_replaces_it():
+    args = _media_db_args()
+    video_path = "https://www.youtube.com/watch?v=example0002"
+    db_media.playlist_media_add(
+        args,
+        video_path,
+        {"path": video_path, "playlists_id": 1, "title": "Video", "timestamp": 1710000000},
+        approximate_time_uploaded=True,
+    )
+    assert args.db.pop_dict("select * from media where path = ?", [video_path])["time_uploaded"] == 1710000000
+
+    db_media.playlist_media_add(
+        args,
+        video_path,
+        {"path": video_path, "playlists_id": 1, "title": "Video", "timestamp": 1700000000},
+    )
+    assert args.db.pop_dict("select * from media where path = ?", [video_path])["time_uploaded"] == 1700000000
 
 
 @pytest.mark.parametrize(
