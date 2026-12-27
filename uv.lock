@@ -2188,7 +2188,7 @@ wheels = [
 
 [[package]]
 name = "library"
-version = "4.4.0"
+version = "4.4.1"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -3031,7 +3031,7 @@ wheels = [
 
 [[package]]
 name = "ocrmypdf"
-version = "17.15.1"
+version = "17.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fpdf2" },
@@ -3047,9 +3047,9 @@ dependencies = [
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
     { name = "uharfbuzz" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4d/98/f879434e6da569c1a7d006f1e66d1ceea3bebe917a87f8bafcfcbf1b5ab5/ocrmypdf-17.15.1.tar.gz", hash = "sha256:fc3cd70ef14bd4b555cd96debb2aabebb657b0b46067f447c2165f6d0a3ebd18", size = 7837845, upload-time = "2026-12-06T05:42:05.896Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cf/95/aea25b0b0909df1a6218646920addddbdbd1feac232ade88ad0bc5028e40/ocrmypdf-17.16.0.tar.gz", hash = "sha256:a9ee18f78b3a6f31888c6d003462cf6c4d0ee9174a333b9120d3bfd1c7ace3d4", size = 7923500, upload-time = "2026-12-24T09:34:39.72Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f6/af/e9474c2ec47f33669ce966b409953ceff8ea7627301aa139c16230277295/ocrmypdf-17.15.1-py3-none-any.whl", hash = "sha256:441ac51f8e9ae83f33ca8e33b77c0d907453841c33cf1e6d02563bbca07a18f0", size = 622985, upload-time = "2026-12-06T05:42:04.228Z" },
+    { url = "https://files.pythonhosted.org/packages/47/23/7db87e11105cd3ce86fa3deb78637859afeba46a453f340c96cbd02c12a8/ocrmypdf-17.16.0-py3-none-any.whl", hash = "sha256:e25ca86c09bb6658b938811757f34d8dcb1843ea41e4b88297a4a53ae4f0eb3b", size = 672238, upload-time = "2026-12-24T09:34:38.218Z" },
 ]
 
 [[package]]
