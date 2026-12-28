@@ -2341,6 +2341,11 @@ torrents_start = """library torrent start [--prefix /mnt/d/] [--match-path] [--m
     existing trackers are kept. For private torrents, only trackers on the same
     domain as an existing tracker are merged.
 
+    Torrents that share download and temp paths are added to qBittorrent in
+    batches; if a batch fails, each torrent is retried individually. Torrent
+    loading waits, file rechecks, starts, and force-start updates are also
+    batched across added torrents.
+
     When both options are provided, the existing files must satisfy both the
     expected paths and the expected sizes. Torrents without a match are added
     normally.

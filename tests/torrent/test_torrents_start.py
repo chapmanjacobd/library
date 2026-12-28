@@ -739,17 +739,31 @@ def test_start_torrents_reports_failed_path_and_continues(monkeypatch, tmp_path:
     good = tmp_path / "good.torrent"
     skipped = tmp_path / "skipped.torrent"
 
-    def fake_start(_args, _qbt_client, path, _temp_prefix, _download_prefix):
+    def fake_prepare(_args, path, _temp_prefix, _download_prefix):
         if path == bad:
             raise torrents_start.TorrentStartError("invalid torrent file: empty")
+        return SimpleNamespace(
+            path=path,
+            temp_path=Path("/temp"),
+            download_path=Path("/save"),
+            match_existing_files=False,
+        )
+
+    def fake_add(_args, _qbt_client, item):
+        path = item.path
         if path == skipped:
             return torrents_start.TorrentStartResult(
                 info_hash="existinghash",
                 skipped_reason="already in qBittorrent: Example (existinghash)",
             )
-        return torrents_start.TorrentStartResult(info_hash="goodhash")
+        return None
 
-    monkeypatch.setattr(torrents_start, "_start_torrent", fake_start)
+    def fake_finish(_args, _qbt_client, items):
+        return [torrents_start.TorrentStartResult(info_hash="goodhash") for _ in items]
+
+    monkeypatch.setattr(torrents_start, "_prepare_torrent", fake_prepare)
+    monkeypatch.setattr(torrents_start, "_add_prepared_torrent", fake_add)
+    monkeypatch.setattr(torrents_start, "_finish_prepared_torrents", fake_finish)
 
     failures = torrents_start._start_torrents(  # ruff: ignore[private-member-access]
         SimpleNamespace(), object(), [bad, good, skipped], Path("/temp"), Path("/save")
@@ -763,3 +777,266 @@ def test_start_torrents_reports_failed_path_and_continues(monkeypatch, tmp_path:
         f"{torrents_start.SKIPPED_PREFIX}existinghash\t{skipped}\talready in qBittorrent: Example (existinghash)"
         in stdout
     )
+
+
+def _make_torrent(name):
+    return SimpleNamespace(
+        name=lambda: name,
+        num_files=lambda: 1,
+        info_hashes=lambda: SimpleNamespace(
+            has_v1=lambda: True,
+            v1=f"hash-{name}",
+            has_v2=lambda: False,
+        ),
+    )
+
+
+def test_start_torrents_batches_shared_options(monkeypatch, tmp_path: Path, capsys):
+    monkeypatch.setenv(torrents_start.REPORT_ADDED_ENV, "1")
+    first = tmp_path / "first.torrent"
+    second = tmp_path / "second.torrent"
+    first.write_bytes(b"first")
+    second.write_bytes(b"second")
+    torrents = {
+        first: _make_torrent("First"),
+        second: _make_torrent("Second"),
+    }
+
+    add_calls = []
+    started = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**kwargs):
+            add_calls.append(kwargs)
+            return "Ok."
+
+        @staticmethod
+        def torrents_info(*, torrent_hashes):
+            return [SimpleNamespace(hash=info_hash, state="downloading") for info_hash in torrent_hashes]
+
+        @staticmethod
+        def torrents_start(*, torrent_hashes):
+            started.append(list(torrent_hashes))
+
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda path: torrents[path])
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), None),
+    )
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=False,
+        stop=False,
+        force_start=None,
+        delete_torrent=False,
+        tracker_dirnames=False,
+    )
+
+    failures = torrents_start._start_torrents(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), [first, second], Path("/temp"), Path("/save")
+    )
+
+    assert failures == []
+    assert len(add_calls) == 1
+    assert sorted(add_calls[0]["torrent_files"].values()) == [b"first", b"second"]
+    assert add_calls[0]["save_path"] == Path("/save")
+    assert add_calls[0]["download_path"] == Path("/temp")
+    assert started == [["hash-First", "hash-Second"]]
+    stdout = capsys.readouterr().out
+    assert f"{torrents_start.ADDED_PREFIX}hash-First" in stdout
+    assert f"{torrents_start.ADDED_PREFIX}hash-Second" in stdout
+
+
+def test_start_torrents_falls_back_to_individual_when_batch_fails(monkeypatch, tmp_path: Path):
+    first = tmp_path / "first.torrent"
+    second = tmp_path / "second.torrent"
+    first.write_bytes(b"first")
+    second.write_bytes(b"second")
+    torrents = {
+        first: _make_torrent("First"),
+        second: _make_torrent("Second"),
+    }
+
+    add_calls = []
+    started = []
+
+    class BatchAddError(Exception):
+        pass
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**kwargs):
+            add_calls.append(kwargs)
+            if isinstance(kwargs["torrent_files"], dict):
+                raise BatchAddError("batch rejected")
+            return "Ok."
+
+        @staticmethod
+        def torrents_info(*, torrent_hashes):
+            return [SimpleNamespace(hash=info_hash, state="downloading") for info_hash in torrent_hashes]
+
+        @staticmethod
+        def torrents_start(*, torrent_hashes):
+            started.append(list(torrent_hashes))
+
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda path: torrents[path])
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), None),
+    )
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=False,
+        stop=False,
+        force_start=None,
+        delete_torrent=False,
+        tracker_dirnames=False,
+    )
+
+    failures = torrents_start._start_torrents(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), [first, second], Path("/temp"), Path("/save")
+    )
+
+    assert failures == []
+    assert len(add_calls) == 3
+    assert isinstance(add_calls[0]["torrent_files"], dict)
+    assert add_calls[1]["torrent_files"] == first
+    assert add_calls[2]["torrent_files"] == second
+    assert started == [["hash-First", "hash-Second"]]
+
+
+def test_start_torrents_batches_match_size_post_add_work(monkeypatch, tmp_path: Path):
+    first = tmp_path / "first.torrent"
+    second = tmp_path / "second.torrent"
+    first.write_bytes(b"first")
+    second.write_bytes(b"second")
+    first_dir = tmp_path / "first-files"
+    second_dir = tmp_path / "second-files"
+    first_dir.mkdir()
+    second_dir.mkdir()
+    (first_dir / "renamed1.mkv").write_bytes(b"abc")
+    (second_dir / "renamed2.mkv").write_bytes(b"def")
+
+    first_torrent = _make_torrent("First")
+    second_torrent = _make_torrent("Second")
+    torrents = {first: first_torrent, second: second_torrent}
+    locations = {
+        id(first_torrent): (Path("/save1"), Path("/temp1"), first_dir),
+        id(second_torrent): (Path("/save2"), Path("/temp2"), second_dir),
+    }
+
+    add_calls = []
+    rename_calls = []
+    recheck_calls = []
+    start_calls = []
+
+    class FakeQBit:
+        def __init__(self):
+            self.pending_check = set()
+            self.saw_check = set()
+
+        @staticmethod
+        def torrents_add(**kwargs):
+            add_calls.append(kwargs)
+            return "Ok."
+
+        @staticmethod
+        def torrents_files(**_kwargs):
+            return [SimpleNamespace(index=0, name="video.mkv", size=3, progress=1)]
+
+        @staticmethod
+        def torrents_rename_file(*, torrent_hash, old_path, new_path):
+            rename_calls.append((torrent_hash, old_path, new_path))
+
+        def torrents_recheck(self, *, torrent_hashes):
+            recheck_calls.append(list(torrent_hashes))
+            self.pending_check.update(torrent_hashes)
+
+        def torrents_info(self, *, torrent_hashes):
+            infos = []
+            for info_hash in torrent_hashes:
+                if info_hash in self.pending_check:
+                    state = "checkingDL"
+                elif info_hash in self.saw_check:
+                    state = "downloading"
+                else:
+                    state = "stoppedDL"
+                infos.append(SimpleNamespace(hash=info_hash, state=state))
+            self.saw_check.update(self.pending_check & set(torrent_hashes))
+            self.pending_check.difference_update(torrent_hashes)
+            return infos
+
+        @staticmethod
+        def torrents_start(*, torrent_hashes):
+            start_calls.append(list(torrent_hashes))
+
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda path: torrents[path])
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda _args, torrent, _temp, _download: locations[id(torrent)],
+    )
+    monkeypatch.setattr(torrents_start, "sleep", lambda _seconds: None)
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=True,
+        stop=False,
+        force_start=None,
+        delete_torrent=False,
+        tracker_dirnames=False,
+    )
+
+    failures = torrents_start._start_torrents(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), [first, second], Path("/temp"), Path("/save")
+    )
+
+    assert failures == []
+    assert len(add_calls) == 2
+    assert sorted(rename_calls) == [
+        ("hash-First", "video.mkv", "renamed1.mkv"),
+        ("hash-Second", "video.mkv", "renamed2.mkv"),
+    ]
+    assert recheck_calls == [["hash-First", "hash-Second"]]
+    assert start_calls == [["hash-First", "hash-Second"]]
+
+
+def test_match_files_and_check_batch_reverts_failed_renames(monkeypatch, tmp_path: Path):
+    (tmp_path / "renamed.mkv").write_bytes(b"abc")
+    rename_calls = []
+    recheck_calls = []
+    wait_calls = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_files(**_kwargs):
+            return [SimpleNamespace(index=0, name="video.mkv", size=3, progress=0)]
+
+        @staticmethod
+        def torrents_rename_file(*, torrent_hash, old_path, new_path):
+            rename_calls.append((torrent_hash, old_path, new_path))
+
+        @staticmethod
+        def torrents_recheck(*, torrent_hashes):
+            recheck_calls.append(list(torrent_hashes))
+
+    monkeypatch.setattr(
+        torrents_start,
+        "wait_for_rechecks",
+        lambda _qbt, info_hashes: wait_calls.append(list(info_hashes)),
+    )
+
+    outcomes = torrents_start.match_files_and_check_batch(
+        FakeQBit(),
+        [("hash1", tmp_path)],
+    )
+
+    assert outcomes == {"hash1": None}
+    assert rename_calls == [
+        ("hash1", "video.mkv", "renamed.mkv"),
+        ("hash1", "renamed.mkv", "video.mkv"),
+    ]
+    assert recheck_calls == [["hash1"], ["hash1"]]
+    assert wait_calls == [["hash1"], ["hash1"]]

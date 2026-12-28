@@ -26,6 +26,19 @@ class TorrentStartResult:
     skipped_reason: str | None = None
 
 
+@dataclass
+class PreparedTorrent:
+    path: Path
+    torrent: object
+    download_path: Path
+    temp_path: Path
+    existing_location: Path | None
+    match_existing_files: bool
+
+
+BATCH_SIZE = 128
+
+
 def parse_args():
     parser = argparse_utils.ArgumentParser(usage=usage.torrents_start)
     arggroups.qBittorrent(parser)
@@ -49,6 +62,50 @@ def _torrent_info_hashes(torrent):
     if info_hashes_obj.has_v2():
         info_hashes.append(str(info_hashes_obj.v2))
     return info_hashes
+
+
+def _torrent_hashes_for_lookup(torrent):
+    try:
+        return _torrent_info_hashes(torrent)
+    except Exception:
+        try:
+            return [str(torrent.info_hash())]
+        except Exception as exc:
+            log.debug("Unable to determine torrent hashes: %s", exc)
+            return []
+
+
+def wait_torrents_loaded(qbt_client, torrents):
+    import qbittorrentapi
+
+    hashes_by_index = [_torrent_hashes_for_lookup(torrent) for torrent in torrents]
+    resolved = [None] * len(torrents)
+    unresolved = {index for index, hashes in enumerate(hashes_by_index) if hashes}
+    all_hashes = [info_hash for hashes in hashes_by_index for info_hash in hashes]
+    if not all_hashes:
+        return resolved
+
+    attempts = 10
+    attempt = 0
+    while attempt < attempts and unresolved:
+        try:
+            torrents_info = qbt_client.torrents_info(torrent_hashes=all_hashes)
+        except (qbittorrentapi.APIConnectionError, ConnectionRefusedError):
+            sleep(20)
+            attempt += 1
+            continue
+        present_hashes = {str(getattr(info, "hash", "")) for info in torrents_info}
+        for index in list(unresolved):
+            for info_hash in hashes_by_index[index]:
+                if info_hash in present_hashes:
+                    resolved[index] = info_hash
+                    unresolved.remove(index)
+                    break
+        if unresolved:
+            attempt += 1
+            log.info("Waiting for torrents to load in qBittorrent")
+            sleep(1)
+    return resolved
 
 
 def wait_torrent_loaded(qbt_client, torrent):
@@ -470,7 +527,7 @@ def _skip_conflicting_torrent(args, path, torrent, exc):
     return TorrentStartResult(info_hash=info_hash, skipped_reason=message)
 
 
-def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
+def _prepare_torrent(args, path, temp_prefix, download_prefix):
     try:
         torrent = torrent_decode(path)
     except Exception as exc:
@@ -486,40 +543,87 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         args, torrent, temp_prefix, download_prefix
     )
     match_existing_files = args.match_size and existing_location is not None
+    return PreparedTorrent(
+        path=path,
+        torrent=torrent,
+        download_path=download_path,
+        temp_path=temp_path,
+        existing_location=existing_location,
+        match_existing_files=match_existing_files,
+    )
+
+
+def _torrent_add_kwargs(args, item):
+    return {
+        "download_path": item.temp_path,
+        "save_path": item.download_path,
+        "tags": ["library"],
+        "use_auto_torrent_management": False,
+        "is_stopped": args.stop or item.match_existing_files,
+        "add_to_top_of_queue": False,
+    }
+
+
+def _add_prepared_torrent(args, qbt_client, item):
     try:
         qbt_client.torrents_add(
-            torrent_files=path,
-            download_path=temp_path,
-            save_path=download_path,
-            tags=["library"],
-            use_auto_torrent_management=False,
-            is_stopped=args.stop or match_existing_files,
-            add_to_top_of_queue=False,
+            torrent_files=item.path,
+            **_torrent_add_kwargs(args, item),
         )
     except Exception as exc:
         import qbittorrentapi
 
         if isinstance(exc, qbittorrentapi.Conflict409Error):
-            existing = _find_existing_torrent(qbt_client, torrent)
+            existing = _find_existing_torrent(qbt_client, item.torrent)
             if existing is not None:
-                return _skip_existing_torrent(args, qbt_client, path, torrent, existing)
-            return _skip_conflicting_torrent(args, path, torrent, exc)
+                return _skip_existing_torrent(args, qbt_client, item.path, item.torrent, existing)
+            return _skip_conflicting_torrent(args, item.path, item.torrent, exc)
         if isinstance(exc, qbittorrentapi.UnsupportedMediaType415Error):
             message = f"qBittorrent rejected invalid torrent: {_format_error(exc)}"
             raise TorrentStartError(message) from exc
         raise
-    info_hash = wait_torrent_loaded(qbt_client, torrent)
+    return None
+
+
+def _add_prepared_torrent_batch(args, qbt_client, items):
+    torrent_files = {
+        f"{index}_{item.path.name}": item.path.read_bytes()
+        for index, item in enumerate(items)
+    }
+    response = qbt_client.torrents_add(
+        torrent_files=torrent_files,
+        **_torrent_add_kwargs(args, items[0]),
+    )
+    if isinstance(response, str) and response.strip() not in {"", "Ok."}:
+        message = f"qBittorrent rejected batch add: {response.strip()}"
+        raise TorrentStartError(message)
+
+
+def _finish_prepared_torrent(args, qbt_client, item):
+    info_hash = wait_torrent_loaded(qbt_client, item.torrent)
     if not info_hash:
         return TorrentStartResult()
-    if match_existing_files:
-        match_files_and_check(qbt_client, info_hash, existing_location)
+    if item.match_existing_files:
+        match_files_and_check(qbt_client, info_hash, item.existing_location)
     if not args.stop:
         qbt_client.torrents_start(info_hash)
     if args.force_start is not None:
         qbt_client.torrents_set_force_start(args.force_start, torrent_hashes=info_hash)
     if args.delete_torrent:
-        trash(args, path)
+        trash(args, item.path)
     return TorrentStartResult(info_hash=info_hash)
+
+
+def _start_prepared_torrent(args, qbt_client, item):
+    result = _add_prepared_torrent(args, qbt_client, item)
+    if result is not None:
+        return result
+    return _finish_prepared_torrent(args, qbt_client, item)
+
+
+def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
+    item = _prepare_torrent(args, path, temp_prefix, download_prefix)
+    return _start_prepared_torrent(args, qbt_client, item)
 
 
 def _wait_for_recheck(qbt_client, info_hash, max_attempts=900, start_grace_attempts=600):
@@ -541,7 +645,32 @@ def _wait_for_recheck(qbt_client, info_hash, max_attempts=900, start_grace_attem
     raise TimeoutError(message)
 
 
-def match_files_and_check(qbt_client, info_hash, search_path):
+def wait_for_rechecks(qbt_client, info_hashes, max_attempts=900, start_grace_attempts=600):
+    pending = set(info_hashes)
+    if not pending:
+        return
+    saw_checking = dict.fromkeys(pending, False)
+    for attempt in range(max_attempts):
+        torrents = qbt_client.torrents_info(torrent_hashes=list(pending))
+        by_hash = {str(getattr(info, "hash", "")): info for info in torrents}
+        missing = pending - by_hash.keys()
+        if missing:
+            message = f"Torrents disappeared during recheck: {', '.join(sorted(missing))}"
+            raise ValueError(message)
+        for info_hash in list(pending):
+            state = str(getattr(by_hash[info_hash], "state", "")).casefold()
+            if "checking" in state:
+                saw_checking[info_hash] = True
+            elif saw_checking[info_hash] or attempt >= start_grace_attempts:
+                pending.remove(info_hash)
+        if not pending:
+            return
+        sleep(1 if any(saw_checking[info_hash] for info_hash in pending) else 0.1)
+    message = f"Timed out waiting for torrent recheck: {', '.join(sorted(pending))}"
+    raise TimeoutError(message)
+
+
+def _match_and_rename_files(qbt_client, info_hash, search_path):
     from library.torrent import torrent_match_files
 
     torrent_files = [
@@ -567,22 +696,21 @@ def match_files_and_check(qbt_client, info_hash, search_path):
             old_path=rename.old_path,
             new_path=rename.new_path,
         )
+    return result
 
-    print("Checking torrent before starting")
-    qbt_client.torrents_recheck(torrent_hashes=[info_hash])
-    _wait_for_recheck(qbt_client, info_hash)
 
+def _failed_file_renames(qbt_client, info_hash, result):
     files_by_index = {
         int(file.index): file for file in qbt_client.torrents_files(torrent_hash=info_hash)
     }
-    failed = [
+    return [
         rename
         for rename in result.renames
         if float(getattr(files_by_index.get(rename.index), "progress", 0)) < 1
     ]
-    if not failed:
-        return
 
+
+def _revert_failed_file_renames(qbt_client, info_hash, failed):
     for rename in failed:
         print(f"Reverting failed file match {rename.new_path} -> {rename.old_path}")
         qbt_client.torrents_rename_file(
@@ -591,9 +719,77 @@ def match_files_and_check(qbt_client, info_hash, search_path):
             new_path=rename.old_path,
         )
 
+
+def match_files_and_check(qbt_client, info_hash, search_path):
+    result = _match_and_rename_files(qbt_client, info_hash, search_path)
+
+    print("Checking torrent before starting")
+    qbt_client.torrents_recheck(torrent_hashes=[info_hash])
+    _wait_for_recheck(qbt_client, info_hash)
+
+    failed = _failed_file_renames(qbt_client, info_hash, result)
+    if not failed:
+        return
+
+    _revert_failed_file_renames(qbt_client, info_hash, failed)
+
     print("Checking torrent after reverting failed remaps")
     qbt_client.torrents_recheck(torrent_hashes=[info_hash])
     _wait_for_recheck(qbt_client, info_hash)
+
+
+def _revert_failed_batch_renames(qbt_client, pending, outcomes):
+    failed_hashes = []
+    for info_hash, result in pending:
+        try:
+            failed = _failed_file_renames(qbt_client, info_hash, result)
+            if failed:
+                _revert_failed_file_renames(qbt_client, info_hash, failed)
+                failed_hashes.append(info_hash)
+        except Exception as exc:
+            outcomes[info_hash] = exc
+        else:
+            outcomes[info_hash] = None
+
+    if not failed_hashes:
+        return
+    print("Checking torrents after reverting failed remaps")
+    try:
+        qbt_client.torrents_recheck(torrent_hashes=failed_hashes)
+        wait_for_rechecks(qbt_client, failed_hashes)
+    except Exception as exc:
+        for info_hash in failed_hashes:
+            outcomes[info_hash] = exc
+    else:
+        for info_hash in failed_hashes:
+            outcomes[info_hash] = None
+
+
+def match_files_and_check_batch(qbt_client, entries):
+    outcomes = {}
+    pending = []
+    for info_hash, search_path in entries:
+        try:
+            result = _match_and_rename_files(qbt_client, info_hash, search_path)
+        except Exception as exc:
+            outcomes[info_hash] = exc
+        else:
+            pending.append((info_hash, result))
+    if not pending:
+        return outcomes
+
+    info_hashes = [info_hash for info_hash, _result in pending]
+    print("Checking torrents before starting")
+    try:
+        qbt_client.torrents_recheck(torrent_hashes=info_hashes)
+        wait_for_rechecks(qbt_client, info_hashes)
+    except Exception as exc:
+        for info_hash in info_hashes:
+            outcomes[info_hash] = exc
+        return outcomes
+
+    _revert_failed_batch_renames(qbt_client, pending, outcomes)
+    return outcomes
 
 
 def _report_failed_torrent(path, reason, report_output):
@@ -603,33 +799,193 @@ def _report_failed_torrent(path, reason, report_output):
         print(f"{FAILED_PREFIX}{_single_line(path)}\t{reason}", flush=True)
 
 
+def _call_torrent_hashes(info_hashes, call):
+    if not info_hashes:
+        return {}
+    try:
+        call(info_hashes)
+    except Exception as exc:
+        log.debug("Batch qBittorrent operation failed; retrying individually: %s", exc)
+        errors = {}
+        for info_hash in info_hashes:
+            try:
+                call([info_hash])
+            except Exception as item_exc:
+                errors[info_hash] = item_exc
+        return errors
+    return {}
+
+
+def _match_placed_torrents(qbt_client, placed):
+    matching = [
+        (index, item, info_hash)
+        for index, item, info_hash in placed
+        if item.match_existing_files
+    ]
+    if not matching:
+        return {}
+    try:
+        return match_files_and_check_batch(
+            qbt_client,
+            [(info_hash, item.existing_location) for _index, item, info_hash in matching],
+        )
+    except Exception as exc:
+        return {info_hash: exc for _index, _item, info_hash in matching}
+
+
+def _split_ready_torrents(placed, match_outcomes, outcomes):
+    ready = []
+    for index, item, info_hash in placed:
+        if item.match_existing_files and match_outcomes.get(info_hash) is not None:
+            outcomes[index] = match_outcomes[info_hash]
+        else:
+            ready.append((index, item, info_hash))
+    return ready
+
+
+def _finish_ready_torrents(args, qbt_client, ready, outcomes):
+    ready_hashes = [info_hash for _index, _item, info_hash in ready]
+    start_errors = {}
+    if not args.stop and ready_hashes:
+        start_errors = _call_torrent_hashes(
+            ready_hashes,
+            lambda hashes: qbt_client.torrents_start(torrent_hashes=hashes),
+        )
+    force_errors = {}
+    if args.force_start is not None and ready_hashes:
+        force_errors = _call_torrent_hashes(
+            ready_hashes,
+            lambda hashes: qbt_client.torrents_set_force_start(
+                args.force_start,
+                torrent_hashes=hashes,
+            ),
+        )
+
+    for index, item, info_hash in ready:
+        error = start_errors.get(info_hash) or force_errors.get(info_hash)
+        if error is not None:
+            outcomes[index] = error
+            continue
+        if args.delete_torrent:
+            trash(args, item.path)
+        outcomes[index] = TorrentStartResult(info_hash=info_hash)
+
+
+def _finish_prepared_torrents(args, qbt_client, items):
+    outcomes = [None] * len(items)
+    if not items:
+        return outcomes
+    try:
+        loaded_hashes = wait_torrents_loaded(qbt_client, [item.torrent for item in items])
+    except Exception as exc:
+        return [exc] * len(items)
+
+    placed = []
+    for index, (item, info_hash) in enumerate(zip(items, loaded_hashes, strict=True)):
+        if info_hash:
+            placed.append((index, item, info_hash))
+        else:
+            outcomes[index] = TorrentStartResult()
+
+    match_outcomes = _match_placed_torrents(qbt_client, placed)
+    ready = _split_ready_torrents(placed, match_outcomes, outcomes)
+    _finish_ready_torrents(args, qbt_client, ready, outcomes)
+    return outcomes
+
+
+def _batch_groups(items):
+    group = []
+    group_key = None
+    for item in items:
+        item_key = (item.temp_path, item.download_path, item.match_existing_files)
+        if group and (item_key != group_key or len(group) >= BATCH_SIZE):
+            yield group
+            group = []
+        if not group:
+            group_key = item_key
+        group.append(item)
+    if group:
+        yield group
+
+
+def _record_exception(path, exc, report_output, failures):
+    reason = _format_error(exc)
+    if not isinstance(exc, TorrentStartError):
+        log.debug("Unexpected error starting torrent %s", path, exc_info=True)
+    _report_failed_torrent(path, reason, report_output)
+    failures.append((path, reason))
+
+
+def _record_result(path, result, report_output, failures):
+    if result.skipped_reason is not None:
+        if report_output and result.info_hash:
+            print(
+                f"{SKIPPED_PREFIX}{result.info_hash}\t{_single_line(path)}\t{_single_line(result.skipped_reason)}",
+                flush=True,
+            )
+    elif result.info_hash:
+        if report_output:
+            print(f"{ADDED_PREFIX}{result.info_hash}", flush=True)
+    else:
+        reason = "qBittorrent did not load torrent after adding"
+        _report_failed_torrent(path, reason, report_output)
+        failures.append((path, reason))
+
+
+def _add_single_item(args, qbt_client, item, report_output, failures):
+    try:
+        result = _add_prepared_torrent(args, qbt_client, item)
+    except Exception as exc:
+        _record_exception(item.path, exc, report_output, failures)
+        return False
+    if result is not None:
+        _record_result(item.path, result, report_output, failures)
+        return False
+    return True
+
+
+def _add_prepared_group(args, qbt_client, group, report_output, failures):
+    if len(group) == 1:
+        return [group[0]] if _add_single_item(args, qbt_client, group[0], report_output, failures) else []
+
+    try:
+        _add_prepared_torrent_batch(args, qbt_client, group)
+    except Exception as batch_exc:
+        log.info(
+            "Batch add failed for %s torrents; retrying individually: %s",
+            len(group),
+            _format_error(batch_exc),
+        )
+        placed = [
+            item
+            for item in group
+            if _add_single_item(args, qbt_client, item, report_output, failures)
+        ]
+        return placed
+    return list(group)
+
+
 def _start_torrents(args, qbt_client, paths, temp_prefix, download_prefix):
     report_output = bool(os.environ.get(REPORT_ADDED_ENV))
     failures = []
+    prepared_items = []
+
     for path in paths:
         try:
-            result = _start_torrent(args, qbt_client, path, temp_prefix, download_prefix)
+            prepared_items.append(_prepare_torrent(args, path, temp_prefix, download_prefix))
         except Exception as exc:
-            reason = _format_error(exc)
-            if not isinstance(exc, TorrentStartError):
-                log.debug("Unexpected error starting torrent %s", path, exc_info=True)
-            _report_failed_torrent(path, reason, report_output)
-            failures.append((path, reason))
-            continue
+            _record_exception(path, exc, report_output, failures)
 
-        if result.skipped_reason is not None:
-            if report_output and result.info_hash:
-                print(
-                    f"{SKIPPED_PREFIX}{result.info_hash}\t{_single_line(path)}\t{_single_line(result.skipped_reason)}",
-                    flush=True,
-                )
-        elif result.info_hash:
-            if report_output:
-                print(f"{ADDED_PREFIX}{result.info_hash}", flush=True)
+    placed_items = []
+    for group in _batch_groups(prepared_items):
+        placed_items.extend(_add_prepared_group(args, qbt_client, group, report_output, failures))
+
+    outcomes = _finish_prepared_torrents(args, qbt_client, placed_items)
+    for item, outcome in zip(placed_items, outcomes, strict=True):
+        if isinstance(outcome, Exception):
+            _record_exception(item.path, outcome, report_output, failures)
         else:
-            reason = "qBittorrent did not load torrent after adding"
-            _report_failed_torrent(path, reason, report_output)
-            failures.append((path, reason))
+            _record_result(item.path, outcome, report_output, failures)
 
     if failures:
         log.error("%s of %s torrents failed to start", len(failures), len(paths))
