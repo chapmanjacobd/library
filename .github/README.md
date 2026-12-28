@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.4.2; 153 subcommands)
+    library (v4.4.3; 153 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -5039,9 +5039,16 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     reverted to their original torrent paths.
 
     Torrents already present in qBittorrent are skipped with a warning. Any
-    announce trackers from the torrent file that are missing from the existing
-    qBittorrent torrent are added; existing trackers are kept. For private
-    torrents, only trackers on the same domain as an existing tracker are merged.
+    qBittorrent 409 conflict is treated as already present and skipped, even if
+    the existing torrent cannot be found. Announce trackers from the torrent
+    file that are missing from the existing qBittorrent torrent are added;
+    existing trackers are kept. For private torrents, only trackers on the same
+    domain as an existing tracker are merged.
+
+    Torrents that share download and temp paths are added to qBittorrent in
+    batches; if a batch fails, each torrent is retried individually. Torrent
+    loading waits, file rechecks, starts, and force-start updates are also
+    batched across added torrents.
 
     When both options are provided, the existing files must satisfy both the
     expected paths and the expected sizes. Torrents without a match are added
