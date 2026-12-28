@@ -7,6 +7,7 @@ from library import usage
 from library.database.add.torrents_add import get_tracker_domain, torrent_decode
 from library.utils import arggroups, argparse_utils, processes
 from library.utils.log_utils import log
+from library.utils.path_utils import tld_from_url
 from library.utils.shell_utils import trash
 
 REPORT_ADDED_ENV = "LIBRARY_TORRENTS_START_REPORT_ADDED"
@@ -402,6 +403,9 @@ def _merge_torrent_trackers(qbt_client, existing, torrent):
     except Exception:
         log.debug("Unable to read trackers for existing torrent %s", existing.hash, exc_info=True)
         return []
+    if getattr(torrent, "private", False):
+        existing_domains = {tld_from_url(url) for url in existing_urls}
+        torrent_urls = [url for url in torrent_urls if tld_from_url(url) in existing_domains]
     missing = [url for url in torrent_urls if url not in existing_urls]
     if not missing:
         return []

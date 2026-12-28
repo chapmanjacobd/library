@@ -570,6 +570,109 @@ def test_start_torrent_skips_already_added_and_merges_trackers(monkeypatch, tmp_
     assert trashed == [path]
 
 
+def test_start_torrent_skips_private_already_added_and_only_merges_same_domain_trackers(
+    monkeypatch, tmp_path: Path
+):
+    class Conflict409Error(Exception):
+        pass
+
+    class UnsupportedMediaType415Error(Exception):
+        pass
+
+    qbittorrentapi = ModuleType("qbittorrentapi")
+    qbittorrentapi.Conflict409Error = Conflict409Error
+    qbittorrentapi.UnsupportedMediaType415Error = UnsupportedMediaType415Error
+    monkeypatch.setitem(sys.modules, "qbittorrentapi", qbittorrentapi)
+
+    torrent = SimpleNamespace(
+        name=lambda: "Private Example",
+        num_files=lambda: 1,
+        private=True,
+        info_hashes=lambda: SimpleNamespace(
+            has_v1=lambda: True,
+            v1="hash1",
+            has_v2=lambda: False,
+        ),
+        trackers=lambda: [
+            SimpleNamespace(url="https://tracker.example.net/new-announce"),
+            SimpleNamespace(url="https://other.example.org/announce"),
+        ],
+    )
+    added_trackers = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**_kwargs):
+            raise Conflict409Error("Conflict")
+
+        @staticmethod
+        def torrents_info(*, torrent_hashes):
+            assert torrent_hashes == ["hash1"]
+            return [SimpleNamespace(name="Private Example", hash="hash1")]
+
+        @staticmethod
+        def torrents_trackers(*, torrent_hash):
+            assert torrent_hash == "hash1"
+            return [SimpleNamespace(url="https://tracker.example.net/old-announce")]
+
+        @staticmethod
+        def torrents_add_trackers(torrent_hash, *, urls):
+            added_trackers.append((torrent_hash, urls))
+
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda _path: torrent)
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), None),
+    )
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=False,
+        stop=False,
+        force_start=None,
+        delete_torrent=False,
+        tracker_dirnames=False,
+    )
+
+    result = torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
+    )
+
+    assert result.info_hash == "hash1"
+    assert result.skipped_reason == (
+        "already in qBittorrent: Private Example (hash1); "
+        "added trackers: https://tracker.example.net/new-announce"
+    )
+    assert added_trackers == [("hash1", ["https://tracker.example.net/new-announce"])]
+
+
+def test_merge_private_torrent_trackers_ignores_new_domains():
+    admin_trackers = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_trackers(*, torrent_hash):
+            assert torrent_hash == "hash1"
+            return [SimpleNamespace(url="https://tracker.example.net/old-announce")]
+
+        @staticmethod
+        def torrents_add_trackers(torrent_hash, *, urls):
+            admin_trackers.append((torrent_hash, urls))
+
+    torrent = SimpleNamespace(
+        private=True,
+        trackers=lambda: [SimpleNamespace(url="https://other.example.org/announce")],
+    )
+
+    assert (
+        torrents_start._merge_torrent_trackers(  # ruff: ignore[private-member-access]
+            FakeQBit(), SimpleNamespace(hash="hash1"), torrent
+        )
+        == []
+    )
+    assert admin_trackers == []
+
+
 def test_start_torrents_reports_failed_path_and_continues(monkeypatch, tmp_path: Path, capsys):
     monkeypatch.setenv(torrents_start.REPORT_ADDED_ENV, "1")
     bad = tmp_path / "bad.torrent"

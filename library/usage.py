@@ -2336,7 +2336,8 @@ torrents_start = """library torrent start [--prefix /mnt/d/] [--match-path] [--m
 
     Torrents already present in qBittorrent are skipped with a warning. Any
     announce trackers from the torrent file that are missing from the existing
-    qBittorrent torrent are added; existing trackers are kept.
+    qBittorrent torrent are added; existing trackers are kept. For private
+    torrents, only trackers on the same domain as an existing tracker are merged.
 
     When both options are provided, the existing files must satisfy both the
     expected paths and the expected sizes. Torrents without a match are added
