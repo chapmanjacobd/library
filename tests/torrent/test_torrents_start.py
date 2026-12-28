@@ -673,6 +673,66 @@ def test_merge_private_torrent_trackers_ignores_new_domains():
     assert admin_trackers == []
 
 
+def test_start_torrent_skips_conflict_without_matching_existing_torrent(monkeypatch, tmp_path: Path):
+    class Conflict409Error(Exception):
+        pass
+
+    class UnsupportedMediaType415Error(Exception):
+        pass
+
+    qbittorrentapi = ModuleType("qbittorrentapi")
+    qbittorrentapi.Conflict409Error = Conflict409Error
+    qbittorrentapi.UnsupportedMediaType415Error = UnsupportedMediaType415Error
+    monkeypatch.setitem(sys.modules, "qbittorrentapi", qbittorrentapi)
+
+    torrent = SimpleNamespace(
+        name=lambda: "Example",
+        num_files=lambda: 1,
+        private=False,
+        info_hashes=lambda: SimpleNamespace(
+            has_v1=lambda: True,
+            v1="hash1",
+            has_v2=lambda: False,
+        ),
+    )
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**_kwargs):
+            raise Conflict409Error("Conflict")
+
+        @staticmethod
+        def torrents_info(*, torrent_hashes):
+            assert torrent_hashes == ["hash1"]
+            return []
+
+    trashed = []
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda _path: torrent)
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), None),
+    )
+    monkeypatch.setattr(torrents_start, "trash", lambda _args, path: trashed.append(path))
+    path = tmp_path / "example.torrent"
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=False,
+        stop=False,
+        force_start=None,
+        delete_torrent=True,
+        tracker_dirnames=False,
+    )
+
+    result = torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), path, Path("/temp"), Path("/save")
+    )
+
+    assert result.info_hash == "hash1"
+    assert result.skipped_reason == "qBittorrent conflict: Conflict409Error: Conflict"
+    assert trashed == [path]
+
+
 def test_start_torrents_reports_failed_path_and_continues(monkeypatch, tmp_path: Path, capsys):
     monkeypatch.setenv(torrents_start.REPORT_ADDED_ENV, "1")
     bad = tmp_path / "bad.torrent"

@@ -371,8 +371,19 @@ def _find_existing_torrent(qbt_client, torrent):
     try:
         torrents = qbt_client.torrents_info(torrent_hashes=info_hashes)
     except Exception:
-        return None
-    return torrents[0] if torrents else None
+        torrents = []
+    if torrents:
+        return torrents[0]
+    if len(info_hashes) > 1:
+        for info_hash in info_hashes:
+            try:
+                torrents = qbt_client.torrents_info(torrent_hashes=info_hash)
+            except Exception as exc:
+                log.debug("Unable to look up torrent %s: %s", info_hash, exc)
+                continue
+            if torrents:
+                return torrents[0]
+    return None
 
 
 def _torrent_tracker_urls(torrent):
@@ -446,6 +457,19 @@ def _skip_existing_torrent(args, qbt_client, path, torrent, existing):
     return TorrentStartResult(info_hash=info_hash or None, skipped_reason=message)
 
 
+def _skip_conflicting_torrent(args, path, torrent, exc):
+    try:
+        info_hash = _torrent_info_hashes(torrent)[0]
+    except Exception as hash_exc:
+        log.debug("Unable to determine hash for conflicting torrent %s: %s", path, hash_exc)
+        info_hash = None
+    message = f"qBittorrent conflict: {_format_error(exc)}"
+    log.warning("Skipping torrent %s: %s", path, message)
+    if args.delete_torrent:
+        trash(args, path)
+    return TorrentStartResult(info_hash=info_hash, skipped_reason=message)
+
+
 def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
     try:
         torrent = torrent_decode(path)
@@ -479,8 +503,7 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
             existing = _find_existing_torrent(qbt_client, torrent)
             if existing is not None:
                 return _skip_existing_torrent(args, qbt_client, path, torrent, existing)
-            message = f"qBittorrent conflict: {_format_error(exc)}"
-            raise TorrentStartError(message) from exc
+            return _skip_conflicting_torrent(args, path, torrent, exc)
         if isinstance(exc, qbittorrentapi.UnsupportedMediaType415Error):
             message = f"qBittorrent rejected invalid torrent: {_format_error(exc)}"
             raise TorrentStartError(message) from exc
@@ -594,15 +617,15 @@ def _start_torrents(args, qbt_client, paths, temp_prefix, download_prefix):
             failures.append((path, reason))
             continue
 
-        if result.info_hash:
+        if result.skipped_reason is not None:
+            if report_output and result.info_hash:
+                print(
+                    f"{SKIPPED_PREFIX}{result.info_hash}\t{_single_line(path)}\t{_single_line(result.skipped_reason)}",
+                    flush=True,
+                )
+        elif result.info_hash:
             if report_output:
-                if result.skipped_reason:
-                    print(
-                        f"{SKIPPED_PREFIX}{result.info_hash}\t{_single_line(path)}\t{_single_line(result.skipped_reason)}",
-                        flush=True,
-                    )
-                else:
-                    print(f"{ADDED_PREFIX}{result.info_hash}", flush=True)
+                print(f"{ADDED_PREFIX}{result.info_hash}", flush=True)
         else:
             reason = "qBittorrent did not load torrent after adding"
             _report_failed_torrent(path, reason, report_output)
