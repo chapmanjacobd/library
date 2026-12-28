@@ -212,3 +212,18 @@ def test_start_allocated_downloads_only_trashes_added_torrents(monkeypatch, tmp_
     allocate_torrents._start_allocated_downloads(args, disks)  # ruff: ignore[private-member-access]
 
     assert trashed == [str(added)]
+
+
+def test_failed_torrents_parses_remote_failures():
+    stdout = "\n".join(
+        [
+            f"{torrents_start.ADDED_PREFIX}hash_added",
+            f"{torrents_start.FAILED_PREFIX}/tmp/example.torrent\talready in qBittorrent: Example (hash1)",
+            f"{torrents_start.FAILED_PREFIX}/tmp/other.torrent\tinvalid torrent file: Torrent file is empty",
+        ]
+    )
+
+    assert allocate_torrents._failed_torrents(stdout) == [  # ruff: ignore[private-member-access]
+        ("/tmp/example.torrent", "already in qBittorrent: Example (hash1)"),
+        ("/tmp/other.torrent", "invalid torrent file: Torrent file is empty"),
+    ]

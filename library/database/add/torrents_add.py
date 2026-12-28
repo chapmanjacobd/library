@@ -57,6 +57,17 @@ def get_tracker_domain(torrent):
 
 
 def torrent_decode(path):
+    path = Path(path)
+    if not path.exists():
+        message = f"Torrent file not found: {path}"
+        raise FileNotFoundError(message)
+    if not path.is_file():
+        message = f"Torrent path is not a file: {path}"
+        raise ValueError(message)
+    if path.stat().st_size == 0:
+        message = f"Torrent file is empty: {path}"
+        raise ValueError(message)
+
     import libtorrent as lt
 
     limits = {

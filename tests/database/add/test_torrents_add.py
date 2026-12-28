@@ -30,6 +30,19 @@ def test_parse_args_accepts_delete_unplayable(monkeypatch, tmp_path):
     assert args.delete_unplayable is True
 
 
+def test_torrent_decode_rejects_missing_and_empty_files(tmp_path):
+    missing = tmp_path / "missing.torrent"
+    empty = tmp_path / "empty.torrent"
+    empty.touch()
+
+    with pytest.raises(FileNotFoundError, match="Torrent file not found"):
+        torrents_add.torrent_decode(missing)
+    with pytest.raises(ValueError, match="Torrent file is empty"):
+        torrents_add.torrent_decode(empty)
+    with pytest.raises(ValueError, match="Torrent path is not a file"):
+        torrents_add.torrent_decode(tmp_path)
+
+
 @pytest.mark.parametrize("delete_unplayable", [False, True])
 def test_torrents_add_deletes_corrupt_or_empty_torrents(monkeypatch, tmp_path, delete_unplayable):
     path = tmp_path / "bad.torrent"

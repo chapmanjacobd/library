@@ -2,6 +2,8 @@ from pathlib import Path
 import sys
 from types import ModuleType, SimpleNamespace
 
+import pytest
+
 from library.torrent import torrents_start
 
 
@@ -464,3 +466,104 @@ def test_start_torrent_adds_normally_without_size_match(monkeypatch, tmp_path: P
 
     assert [event[0] for event in events] == ["add", "start"]
     assert events[0][1]["is_stopped"] is False
+
+
+def test_start_torrent_reports_invalid_torrent(monkeypatch, tmp_path: Path):
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**_kwargs):
+            raise AssertionError("invalid torrent should not be sent to qBittorrent")
+
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_decode",
+        lambda _path: (_ for _ in ()).throw(RuntimeError("expected value in bencoded string")),
+    )
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=False,
+        stop=False,
+        force_start=None,
+        delete_torrent=False,
+        tracker_dirnames=False,
+    )
+
+    with pytest.raises(torrents_start.TorrentStartError, match=r"^invalid torrent file: RuntimeError: expected value"):
+        torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+            args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
+        )
+
+
+def test_start_torrent_reports_already_added_torrent(monkeypatch, tmp_path: Path):
+    class Conflict409Error(Exception):
+        pass
+
+    class UnsupportedMediaType415Error(Exception):
+        pass
+
+    qbittorrentapi = ModuleType("qbittorrentapi")
+    qbittorrentapi.Conflict409Error = Conflict409Error
+    qbittorrentapi.UnsupportedMediaType415Error = UnsupportedMediaType415Error
+    monkeypatch.setitem(sys.modules, "qbittorrentapi", qbittorrentapi)
+
+    torrent = SimpleNamespace(
+        name=lambda: "Example",
+        num_files=lambda: 1,
+        info_hashes=lambda: SimpleNamespace(
+            has_v1=lambda: True,
+            v1="hash1",
+            has_v2=lambda: False,
+        ),
+    )
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**_kwargs):
+            raise Conflict409Error("Conflict")
+
+        @staticmethod
+        def torrents_info(*, torrent_hashes):
+            assert torrent_hashes == ["hash1"]
+            return [SimpleNamespace(name="Example", hash="hash1")]
+
+    monkeypatch.setattr(torrents_start, "torrent_decode", lambda _path: torrent)
+    monkeypatch.setattr(
+        torrents_start,
+        "torrent_paths_with_location",
+        lambda *_args: (Path("/save"), Path("/temp"), None),
+    )
+    args = SimpleNamespace(
+        match_path=False,
+        match_size=False,
+        stop=False,
+        force_start=None,
+        delete_torrent=False,
+        tracker_dirnames=False,
+    )
+
+    with pytest.raises(torrents_start.TorrentStartError, match=r"^already in qBittorrent: Example \(hash1\)$"):
+        torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+            args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
+        )
+
+
+def test_start_torrents_reports_failed_path_and_continues(monkeypatch, tmp_path: Path, capsys):
+    monkeypatch.setenv(torrents_start.REPORT_ADDED_ENV, "1")
+    bad = tmp_path / "bad.torrent"
+    good = tmp_path / "good.torrent"
+
+    def fake_start(_args, _qbt_client, path, _temp_prefix, _download_prefix):
+        if path == bad:
+            raise torrents_start.TorrentStartError("invalid torrent file: empty")
+        return "goodhash"
+
+    monkeypatch.setattr(torrents_start, "_start_torrent", fake_start)
+
+    failures = torrents_start._start_torrents(  # ruff: ignore[private-member-access]
+        SimpleNamespace(), object(), [bad, good], Path("/temp"), Path("/save")
+    )
+
+    assert failures == [(bad, "invalid torrent file: empty")]
+    stdout = capsys.readouterr().out
+    assert f"{torrents_start.FAILED_PREFIX}{bad}\tinvalid torrent file: empty" in stdout
+    assert f"{torrents_start.ADDED_PREFIX}goodhash" in stdout

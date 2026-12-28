@@ -267,6 +267,16 @@ def _added_torrent_hashes(stdout):
     }
 
 
+def _failed_torrents(stdout):
+    failures = []
+    for line in stdout.splitlines():
+        if not line.startswith(torrents_start.FAILED_PREFIX):
+            continue
+        path, _sep, reason = line[len(torrents_start.FAILED_PREFIX) :].partition("\t")
+        failures.append((path.strip(), reason.strip() or "unknown error"))
+    return failures
+
+
 def _trash_added_torrents(args, torrent_files_chunk, file_hashes, added_hashes):
     if not args.delete_torrent:
         return
@@ -301,6 +311,14 @@ def _start_torrents_chunk(args, ssh, disk, torrent_files_chunk):
             "torrents-start exited %s on %s; leaving unadded torrent files in place",
             result.returncode,
             disk["host"],
+        )
+    failed_torrents = _failed_torrents(result.stdout)
+    for torrent_path, reason in failed_torrents:
+        log.warning(
+            "Failed to add torrent %s on %s: %s",
+            torrent_path,
+            disk["host"],
+            reason,
         )
     added_hashes = _added_torrent_hashes(result.stdout)
     if not added_hashes:
