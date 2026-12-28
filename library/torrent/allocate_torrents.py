@@ -267,6 +267,20 @@ def _added_torrent_hashes(stdout):
     }
 
 
+def _skipped_torrents(stdout):
+    skipped = []
+    for line in stdout.splitlines():
+        if not line.startswith(torrents_start.SKIPPED_PREFIX):
+            continue
+        payload = line[len(torrents_start.SKIPPED_PREFIX) :]
+        info_hash, sep, rest = payload.partition("\t")
+        if not sep:
+            continue
+        path, _sep, reason = rest.partition("\t")
+        skipped.append((info_hash.strip(), path.strip(), reason.strip() or "already present"))
+    return skipped
+
+
 def _failed_torrents(stdout):
     failures = []
     for line in stdout.splitlines():
@@ -320,14 +334,23 @@ def _start_torrents_chunk(args, ssh, disk, torrent_files_chunk):
             disk["host"],
             reason,
         )
-    added_hashes = _added_torrent_hashes(result.stdout)
-    if not added_hashes:
+    skipped_torrents = _skipped_torrents(result.stdout)
+    for _info_hash, torrent_path, reason in skipped_torrents:
         log.warning(
-            "torrents-start reported no added torrents for %s files on %s",
+            "Skipped torrent %s on %s: %s",
+            torrent_path,
+            disk["host"],
+            reason,
+        )
+    added_hashes = _added_torrent_hashes(result.stdout)
+    handled_hashes = added_hashes | {info_hash for info_hash, _path, _reason in skipped_torrents}
+    if not handled_hashes:
+        log.warning(
+            "torrents-start reported no added or skipped torrents for %s files on %s",
             len(torrent_files_chunk),
             disk["host"],
         )
-    return added_hashes
+    return handled_hashes
 
 
 def _start_disk_downloads(args, disk, paramiko, torrent_files):

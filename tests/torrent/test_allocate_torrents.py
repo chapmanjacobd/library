@@ -214,6 +214,37 @@ def test_start_allocated_downloads_only_trashes_added_torrents(monkeypatch, tmp_
     assert trashed == [str(added)]
 
 
+def test_start_torrents_chunk_logs_skipped_torrent(monkeypatch, caplog):
+    monkeypatch.setattr(allocate_torrents.argparse_utils, "forward_arggroups", lambda *_args, **_kwargs: [])
+    stdout = (
+        f"{torrents_start.SKIPPED_PREFIX}hash1\t/tmp/example.torrent\t"
+        "already in qBittorrent: Example (hash1)\n"
+    )
+    monkeypatch.setattr(
+        allocate_torrents.remote_processes,
+        "cmd",
+        lambda *_args, **_kwargs: SimpleNamespace(returncode=0, stdout=stdout, stderr=""),
+    )
+
+    handled = allocate_torrents._start_torrents_chunk(  # ruff: ignore[private-member-access]
+        SimpleNamespace(),
+        object(),
+        {"host": "example.com", "mountpoint": "/mnt/example"},
+        ["/tmp/example.torrent"],
+    )
+
+    assert handled == {"hash1"}
+    assert "Skipped torrent /tmp/example.torrent on example.com: already in qBittorrent" in caplog.text
+
+
+def test_skipped_torrents_parses_remote_skips():
+    stdout = f"{torrents_start.SKIPPED_PREFIX}hash1\t/tmp/example.torrent\talready in qBittorrent: Example (hash1)"
+
+    assert allocate_torrents._skipped_torrents(stdout) == [  # ruff: ignore[private-member-access]
+        ("hash1", "/tmp/example.torrent", "already in qBittorrent: Example (hash1)")
+    ]
+
+
 def test_failed_torrents_parses_remote_failures():
     stdout = "\n".join(
         [

@@ -1,4 +1,5 @@
 import getpass, os, shutil, time
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from time import sleep
 
@@ -10,11 +11,18 @@ from library.utils.shell_utils import trash
 
 REPORT_ADDED_ENV = "LIBRARY_TORRENTS_START_REPORT_ADDED"
 ADDED_PREFIX = "TORRENTS_START_ADDED "
+SKIPPED_PREFIX = "TORRENTS_START_SKIPPED "
 FAILED_PREFIX = "TORRENTS_START_FAILED "
 
 
 class TorrentStartError(RuntimeError):
     pass
+
+
+@dataclass
+class TorrentStartResult:
+    info_hash: str | None = None
+    skipped_reason: str | None = None
 
 
 def parse_args():
@@ -366,6 +374,74 @@ def _find_existing_torrent(qbt_client, torrent):
     return torrents[0] if torrents else None
 
 
+def _torrent_tracker_urls(torrent):
+    urls = []
+    try:
+        trackers = torrent.trackers()
+    except Exception:
+        return urls
+    for tracker in trackers:
+        try:
+            url = tracker.url
+        except Exception as exc:
+            log.debug("Unable to read tracker URL: %s", exc)
+            continue
+        if url and url not in urls:
+            urls.append(url)
+    return urls
+
+
+def _merge_torrent_trackers(qbt_client, existing, torrent):
+    torrent_urls = _torrent_tracker_urls(torrent)
+    if not torrent_urls:
+        return []
+    try:
+        existing_urls = {
+            str(tracker.url) for tracker in qbt_client.torrents_trackers(torrent_hash=existing.hash)
+        }
+    except Exception:
+        log.debug("Unable to read trackers for existing torrent %s", existing.hash, exc_info=True)
+        return []
+    missing = [url for url in torrent_urls if url not in existing_urls]
+    if not missing:
+        return []
+    qbt_client.torrents_add_trackers(torrent_hash=existing.hash, urls=missing)
+    return missing
+
+
+def _existing_torrent_details(existing, torrent):
+    info_hash = str(getattr(existing, "hash", None) or "")
+    if not info_hash:
+        try:
+            info_hash = _torrent_info_hashes(torrent)[0]
+        except Exception as exc:
+            log.debug("Unable to determine existing torrent hash: %s", exc)
+    name = getattr(existing, "name", None) or "unknown name"
+    details = f"{name} ({info_hash})" if info_hash else str(name)
+    return info_hash, details
+
+
+def _skip_existing_torrent(args, qbt_client, path, torrent, existing):
+    info_hash, details = _existing_torrent_details(existing, torrent)
+    message = f"already in qBittorrent: {details}"
+    try:
+        added_trackers = _merge_torrent_trackers(qbt_client, existing, torrent)
+    except Exception as exc:
+        log.warning(
+            "Unable to add trackers to existing torrent %s (%s): %s",
+            path,
+            details,
+            _format_error(exc),
+        )
+        added_trackers = []
+    if added_trackers:
+        message += f"; added trackers: {', '.join(added_trackers)}"
+    log.warning("Skipping torrent %s: %s", path, message)
+    if args.delete_torrent:
+        trash(args, path)
+    return TorrentStartResult(info_hash=info_hash or None, skipped_reason=message)
+
+
 def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
     try:
         torrent = torrent_decode(path)
@@ -398,12 +474,8 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         if isinstance(exc, qbittorrentapi.Conflict409Error):
             existing = _find_existing_torrent(qbt_client, torrent)
             if existing is not None:
-                name = getattr(existing, "name", None) or "unknown name"
-                info_hash = getattr(existing, "hash", None)
-                details = f"{name} ({info_hash})" if info_hash else str(name)
-                message = f"already in qBittorrent: {details}"
-            else:
-                message = f"qBittorrent conflict: {_format_error(exc)}"
+                return _skip_existing_torrent(args, qbt_client, path, torrent, existing)
+            message = f"qBittorrent conflict: {_format_error(exc)}"
             raise TorrentStartError(message) from exc
         if isinstance(exc, qbittorrentapi.UnsupportedMediaType415Error):
             message = f"qBittorrent rejected invalid torrent: {_format_error(exc)}"
@@ -411,7 +483,7 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         raise
     info_hash = wait_torrent_loaded(qbt_client, torrent)
     if not info_hash:
-        return None
+        return TorrentStartResult()
     if match_existing_files:
         match_files_and_check(qbt_client, info_hash, existing_location)
     if not args.stop:
@@ -420,7 +492,7 @@ def _start_torrent(args, qbt_client, path, temp_prefix, download_prefix):
         qbt_client.torrents_set_force_start(args.force_start, torrent_hashes=info_hash)
     if args.delete_torrent:
         trash(args, path)
-    return info_hash
+    return TorrentStartResult(info_hash=info_hash)
 
 
 def _wait_for_recheck(qbt_client, info_hash, max_attempts=900, start_grace_attempts=600):
@@ -509,7 +581,7 @@ def _start_torrents(args, qbt_client, paths, temp_prefix, download_prefix):
     failures = []
     for path in paths:
         try:
-            info_hash = _start_torrent(args, qbt_client, path, temp_prefix, download_prefix)
+            result = _start_torrent(args, qbt_client, path, temp_prefix, download_prefix)
         except Exception as exc:
             reason = _format_error(exc)
             if not isinstance(exc, TorrentStartError):
@@ -518,9 +590,15 @@ def _start_torrents(args, qbt_client, paths, temp_prefix, download_prefix):
             failures.append((path, reason))
             continue
 
-        if info_hash:
+        if result.info_hash:
             if report_output:
-                print(f"{ADDED_PREFIX}{info_hash}", flush=True)
+                if result.skipped_reason:
+                    print(
+                        f"{SKIPPED_PREFIX}{result.info_hash}\t{_single_line(path)}\t{_single_line(result.skipped_reason)}",
+                        flush=True,
+                    )
+                else:
+                    print(f"{ADDED_PREFIX}{result.info_hash}", flush=True)
         else:
             reason = "qBittorrent did not load torrent after adding"
             _report_failed_torrent(path, reason, report_output)

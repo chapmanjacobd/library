@@ -381,7 +381,7 @@ def test_start_torrent_does_not_trash_when_torrent_not_loaded(monkeypatch, tmp_p
         args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
     )
 
-    assert result is None
+    assert result.info_hash is None
     assert trashed == []
 
 
@@ -421,7 +421,7 @@ def test_start_torrent_trashes_after_loaded(monkeypatch, tmp_path: Path):
         args, FakeQBit(), path, Path("/temp"), Path("/save")
     )
 
-    assert result == "hash"
+    assert result.info_hash == "hash"
     assert trashed == [path]
 
 
@@ -494,7 +494,7 @@ def test_start_torrent_reports_invalid_torrent(monkeypatch, tmp_path: Path):
         )
 
 
-def test_start_torrent_reports_already_added_torrent(monkeypatch, tmp_path: Path):
+def test_start_torrent_skips_already_added_and_merges_trackers(monkeypatch, tmp_path: Path):
     class Conflict409Error(Exception):
         pass
 
@@ -514,7 +514,12 @@ def test_start_torrent_reports_already_added_torrent(monkeypatch, tmp_path: Path
             v1="hash1",
             has_v2=lambda: False,
         ),
+        trackers=lambda: [
+            SimpleNamespace(url="https://example.com/announce"),
+            SimpleNamespace(url="https://tracker.example.net/announce"),
+        ],
     )
+    added_trackers = []
 
     class FakeQBit:
         @staticmethod
@@ -526,44 +531,72 @@ def test_start_torrent_reports_already_added_torrent(monkeypatch, tmp_path: Path
             assert torrent_hashes == ["hash1"]
             return [SimpleNamespace(name="Example", hash="hash1")]
 
+        @staticmethod
+        def torrents_trackers(*, torrent_hash):
+            assert torrent_hash == "hash1"
+            return [SimpleNamespace(url="https://example.com/announce")]
+
+        @staticmethod
+        def torrents_add_trackers(torrent_hash, *, urls):
+            added_trackers.append((torrent_hash, urls))
+
+    trashed = []
     monkeypatch.setattr(torrents_start, "torrent_decode", lambda _path: torrent)
     monkeypatch.setattr(
         torrents_start,
         "torrent_paths_with_location",
         lambda *_args: (Path("/save"), Path("/temp"), None),
     )
+    monkeypatch.setattr(torrents_start, "trash", lambda _args, path: trashed.append(path))
+    path = tmp_path / "example.torrent"
     args = SimpleNamespace(
         match_path=False,
         match_size=False,
         stop=False,
         force_start=None,
-        delete_torrent=False,
+        delete_torrent=True,
         tracker_dirnames=False,
     )
 
-    with pytest.raises(torrents_start.TorrentStartError, match=r"^already in qBittorrent: Example \(hash1\)$"):
-        torrents_start._start_torrent(  # ruff: ignore[private-member-access]
-            args, FakeQBit(), tmp_path / "example.torrent", Path("/temp"), Path("/save")
-        )
+    result = torrents_start._start_torrent(  # ruff: ignore[private-member-access]
+        args, FakeQBit(), path, Path("/temp"), Path("/save")
+    )
+
+    assert result.info_hash == "hash1"
+    assert result.skipped_reason == (
+        "already in qBittorrent: Example (hash1); added trackers: https://tracker.example.net/announce"
+    )
+    assert added_trackers == [("hash1", ["https://tracker.example.net/announce"])]
+    assert trashed == [path]
 
 
 def test_start_torrents_reports_failed_path_and_continues(monkeypatch, tmp_path: Path, capsys):
     monkeypatch.setenv(torrents_start.REPORT_ADDED_ENV, "1")
     bad = tmp_path / "bad.torrent"
     good = tmp_path / "good.torrent"
+    skipped = tmp_path / "skipped.torrent"
 
     def fake_start(_args, _qbt_client, path, _temp_prefix, _download_prefix):
         if path == bad:
             raise torrents_start.TorrentStartError("invalid torrent file: empty")
-        return "goodhash"
+        if path == skipped:
+            return torrents_start.TorrentStartResult(
+                info_hash="existinghash",
+                skipped_reason="already in qBittorrent: Example (existinghash)",
+            )
+        return torrents_start.TorrentStartResult(info_hash="goodhash")
 
     monkeypatch.setattr(torrents_start, "_start_torrent", fake_start)
 
     failures = torrents_start._start_torrents(  # ruff: ignore[private-member-access]
-        SimpleNamespace(), object(), [bad, good], Path("/temp"), Path("/save")
+        SimpleNamespace(), object(), [bad, good, skipped], Path("/temp"), Path("/save")
     )
 
     assert failures == [(bad, "invalid torrent file: empty")]
     stdout = capsys.readouterr().out
     assert f"{torrents_start.FAILED_PREFIX}{bad}\tinvalid torrent file: empty" in stdout
     assert f"{torrents_start.ADDED_PREFIX}goodhash" in stdout
+    assert (
+        f"{torrents_start.SKIPPED_PREFIX}existinghash\t{skipped}\talready in qBittorrent: Example (existinghash)"
+        in stdout
+    )
