@@ -55,13 +55,30 @@ def parse_args():
 
 
 def _torrent_info_hashes(torrent):
-    info_hashes = []
-    info_hashes_obj = torrent.info_hashes()
-    if info_hashes_obj.has_v1():
-        info_hashes.append(str(info_hashes_obj.v1))
-    if info_hashes_obj.has_v2():
-        info_hashes.append(str(info_hashes_obj.v2))
-    return info_hashes
+    hashes = []
+    info_hashes_method = getattr(torrent, "info_hashes", None)
+    if callable(info_hashes_method):
+        try:
+            info_hashes_obj = info_hashes_method()
+            if info_hashes_obj.has_v1():
+                hashes.append(str(info_hashes_obj.v1))
+            if info_hashes_obj.has_v2():
+                hashes.append(str(info_hashes_obj.v2))
+        except Exception as exc:
+            log.debug("Unable to read info hashes: %s", exc)
+    info_hash_method = getattr(torrent, "info_hash", None)
+    if callable(info_hash_method):
+        try:
+            legacy_hash = str(info_hash_method())
+        except Exception as exc:
+            log.debug("Unable to read legacy info hash: %s", exc)
+        else:
+            if legacy_hash and set(legacy_hash) != {"0"} and legacy_hash not in hashes:
+                hashes.append(legacy_hash)
+    return hashes
+
+
+torrent_hashes = _torrent_info_hashes
 
 
 def _torrent_hashes_for_lookup(torrent):

@@ -214,6 +214,34 @@ def test_start_allocated_downloads_only_trashes_added_torrents(monkeypatch, tmp_
     assert trashed == [str(added)]
 
 
+def test_trash_added_torrents_matches_any_torrent_hash_version(monkeypatch, tmp_path: Path):
+    path = tmp_path / "example.torrent"
+    path.write_bytes(b"example")
+    torrent = SimpleNamespace(
+        info_hashes=lambda: SimpleNamespace(
+            has_v1=lambda: True,
+            v1="v1hash",
+            has_v2=lambda: True,
+            v2="v2fullhash",
+        ),
+        info_hash=lambda: "v2truncatedhash",
+    )
+    monkeypatch.setattr(allocate_torrents, "torrent_decode", lambda _path: torrent)
+    file_hashes = allocate_torrents._decode_torrent_hashes([str(path)])  # ruff: ignore[private-member-access]
+    trashed = []
+    monkeypatch.setattr(allocate_torrents, "trash", lambda _args, path, **_kwargs: trashed.append(path))
+
+    allocate_torrents._trash_added_torrents(  # ruff: ignore[private-member-access]
+        SimpleNamespace(delete_torrent=True),
+        [str(path)],
+        file_hashes,
+        {"v1hash"},
+    )
+
+    assert file_hashes[str(path)] == {"v1hash", "v2fullhash", "v2truncatedhash"}
+    assert trashed == [str(path)]
+
+
 def test_start_torrents_chunk_logs_skipped_torrent(monkeypatch, caplog):
     monkeypatch.setattr(allocate_torrents.argparse_utils, "forward_arggroups", lambda *_args, **_kwargs: [])
     stdout = (

@@ -253,7 +253,11 @@ def _decode_torrent_hashes(torrent_files):
     file_hashes = {}
     for torrent_file in torrent_files:
         try:
-            file_hashes[torrent_file] = str(torrent_decode(torrent_file).info_hash())
+            torrent = torrent_decode(torrent_file)
+            hashes = set(torrents_start.torrent_hashes(torrent))
+            if not hashes:
+                hashes.add(str(torrent.info_hash()))
+            file_hashes[torrent_file] = hashes
         except Exception:
             log.exception("Unable to read torrent %s; leaving it in the queue", torrent_file)
     return file_hashes
@@ -295,7 +299,7 @@ def _trash_added_torrents(args, torrent_files_chunk, file_hashes, added_hashes):
     if not args.delete_torrent:
         return
     for torrent_file in torrent_files_chunk:
-        if file_hashes.get(torrent_file) in added_hashes:
+        if file_hashes.get(torrent_file, set()) & added_hashes:
             log.debug("Trashed %s", torrent_file)
             trash(args, torrent_file, detach=False)
 
