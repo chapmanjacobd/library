@@ -2503,6 +2503,15 @@ torrents_exts = """library filesystem torrents exts PATH ...
 """
 
 
+torrents_sort = """library filesystem torrents sort TORRENT_FOLDER FILES_FOLDER
+
+    Move each .torrent file into ../complete, ../partial, or ../new based on
+    whether its files exist under FILES_FOLDER.
+
+        library fs torrents sort ~/torrents ~/downloads
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
