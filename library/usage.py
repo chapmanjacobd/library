@@ -2543,6 +2543,18 @@ torrents_fs_dedupe = """library filesystem torrents dedupe [--by-date | --suffix
 """
 
 
+infer_types = """library database infer-types DATABASE TABLE [--rows 1000] [--loss] [--force] [--create] [--apply]
+
+    Sample a DuckDB table and infer the best-supported type for each column.
+    Print ALTER statements by default, or CREATE TABLE with --create. Use
+    --apply to execute generated ALTER statements; --force uses TRY_CAST.
+
+        library database infer-types video.duckdb media
+        library database infer-types --create video.duckdb media
+        library database infer-types --apply video.duckdb media
+"""
+
+
 update_rows = """library database update rows [--pk path] DATABASE TABLE DATA
 
     Update rows matching primary keys read from stdin. DATA is SQL assignment

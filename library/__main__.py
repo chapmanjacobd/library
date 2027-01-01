@@ -79,6 +79,7 @@ progs = {
         "database check": "Check SQLite integrity and foreign keys",
         "database optimize": "Re-optimize database",
         "database convert": "Convert SQLite databases to DuckDB",
+        "database infer-types": "Infer and optionally apply DuckDB column types",
     },
     "File and folder subcommands": {
         "folder merge move": "Move files and merge folders in BSD/rsync style, rename if possible",

@@ -71,6 +71,7 @@ COMMANDS = (
     CommandSpec('database check', 'database-check', ('check-db',), 'library.database.manage.maintenance.database_check'),
     CommandSpec('database optimize', 'optimize-db', ('optimize',), 'library.database.manage.optimize_db.optimize_db'),
     CommandSpec('database convert', 'convert-db', ('db-convert', 'to-duckdb'), 'library.database.manage.convert_db.convert_db'),
+    CommandSpec('database infer-types', 'infer-types', (), 'library.database.manage.infer_types.infer_types'),
     CommandSpec('folder merge move', 'merge-mv', ('mv',), 'library.folder.merge_mv.merge_mv'),
     CommandSpec('folder merge copy', 'merge-cp', ('cp',), 'library.folder.merge_mv.merge_cp'),
     CommandSpec('folder merge relative-move', 'relmv', ('relmv',), 'library.folder.merge_mv.rel_mv'),
