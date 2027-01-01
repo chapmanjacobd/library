@@ -372,7 +372,7 @@ _lb_complete() {
             ;;
         'database stats words'|'db stats words'|'databases stats words'|stats-words|stats_words|statswords|'database stats words '*|'db stats words '*|'databases stats words '*|'stats-words '*|'stats_words '*|'statswords '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --all-rows' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
@@ -2384,7 +2384,7 @@ _lb_complete() {
             ;;
         'torrent match'|'torrents match'|torrent-match|torrent_match|torrentmatch|'torrent match '*|'torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --threads --min-pieces --add --add-to-qbittorrent --start --skip-checking --host --port --username --password' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --threads --min-pieces --threshold --add --add-to-qbittorrent --start --skip-checking --host --port --username --password' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
@@ -2653,7 +2653,7 @@ _lb_complete() {
             return 0
             ;;
         torrent|torrents)
-            COMPREPLY=($(compgen -W 'allocate info start remaining dump match match-files audit xfer setting file-counts file-priority errors exfoliate trumped prioritize dedupe promote set-defaults' -- "$cur"))
+            COMPREPLY=($(compgen -W 'allocate info start remaining dump match match-files audit xfer setting refresh file-counts file-priority errors exfoliate trumped prioritize dedupe promote set-defaults' -- "$cur"))
             return 0
             ;;
         video|videos)

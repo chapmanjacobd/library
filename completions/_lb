@@ -338,7 +338,7 @@ _lb() {
             ;;
         'database stats words'|'db stats words'|'databases stats words'|'stats-words'|'stats_words'|'statswords'|'database stats words '*|'db stats words '*|'databases stats words '*|'stats-words '*|'stats_words '*|'statswords '*)
             if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help'
+                compadd -- '-h' '--help' '--all-rows'
                 return
             fi
             _files
@@ -2382,7 +2382,7 @@ _lb() {
             ;;
         'torrent match'|'torrents match'|'torrent-match'|'torrent_match'|'torrentmatch'|'torrent match '*|'torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
             if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help' '--threads' '--min-pieces' '--add' '--add-to-qbittorrent' '--start' '--skip-checking' '--host' '--port' '--username' '--password'
+                compadd -- '-h' '--help' '--threads' '--min-pieces' '--threshold' '--add' '--add-to-qbittorrent' '--start' '--skip-checking' '--host' '--port' '--username' '--password'
                 return
             fi
             _files

@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from library import usage
 from library.utils import arggroups, argparse_utils, db_utils
 from library.utils.log_utils import log
+
+if TYPE_CHECKING:
+    import argparse
+
+MAX_FOREIGN_KEY_ROWS = 20
 
 
 def _backup_parser(argv: list[str] | None = None) -> argparse.Namespace:
@@ -33,7 +38,7 @@ def database_backup(argv: list[str] | None = None) -> None:
 
 def _check_parser(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse_utils.ArgumentParser(usage=usage.database_check)
-    parser.add_argument("database", metavar="DATABASE", help="SQLite database to check")
+    parser.add_argument("database", metavar="DATABASE", nargs="+", help="SQLite database(s) to check")
     parser.add_argument("--full", action="store_true", help="Run PRAGMA integrity_check instead of quick_check")
     parser.add_argument(
         "--fix-foreign-keys",
@@ -47,34 +52,40 @@ def _check_parser(argv: list[str] | None = None) -> argparse.Namespace:
 
 def database_check(argv: list[str] | None = None) -> None:
     args = _check_parser(argv)
-    result = db_utils.check_database(
-        args.database,
-        full=args.full,
-        fix_foreign_keys=args.fix_foreign_keys,
-    )
+    failed = False
+    for database in args.database:
+        if len(args.database) > 1:
+            print(f"database: {database}")
 
-    integrity_ok = all(item == "ok" for item in result["integrity"])
-    if integrity_ok:
-        print("integrity: ok")
-    else:
-        for item in result["integrity"]:
-            log.error("%s", item)
-        print("integrity: FAILED")
+        result = db_utils.check_database(
+            database,
+            full=args.full,
+            fix_foreign_keys=args.fix_foreign_keys,
+        )
+        failed = failed or not result["ok"]
 
-    foreign_keys = result["foreign_keys"]
-    if foreign_keys:
-        count = len(foreign_keys)
-        print(f"foreign_keys: {count} violation(s)")
-        for row in foreign_keys[:20]:
-            print(f"  {row['table']} rowid={row['rowid']} -> {row['parent']} (fkid={row['fkid']})")
-        if count > 20:
-            print(f"  ... {count - 20} more")
-        if args.fix_foreign_keys:
-            print(f"deleted: {result['fixed_foreign_keys']} row(s)")
+        integrity_ok = all(item == "ok" for item in result["integrity"])
+        if integrity_ok:
+            print("integrity: ok")
         else:
-            print("Run with --fix-foreign-keys to delete these rows")
-    else:
-        print("foreign_keys: ok")
+            for item in result["integrity"]:
+                log.error("%s", item)
+            print("integrity: FAILED")
 
-    if not result["ok"] and not args.fix_foreign_keys:
+        foreign_keys = result["foreign_keys"]
+        if foreign_keys:
+            count = len(foreign_keys)
+            print(f"foreign_keys: {count} violation(s)")
+            for row in foreign_keys[:MAX_FOREIGN_KEY_ROWS]:
+                print(f"  {row['table']} rowid={row['rowid']} -> {row['parent']} (fkid={row['fkid']})")
+            if count > MAX_FOREIGN_KEY_ROWS:
+                print(f"  ... {count - MAX_FOREIGN_KEY_ROWS} more")
+            if args.fix_foreign_keys:
+                print(f"deleted: {result['fixed_foreign_keys']} row(s)")
+            else:
+                print("Run with --fix-foreign-keys to delete these rows")
+        else:
+            print("foreign_keys: ok")
+
+    if failed and not args.fix_foreign_keys:
         raise SystemExit(1)

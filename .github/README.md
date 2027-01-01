@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.4.3; 173 subcommands)
+    library (v4.4.3; 174 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -2388,9 +2388,10 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
 <details><summary>Aggregate media size by words in paths</summary>
 
     $ library database stats words -h
-    usage: library database stats words DATABASE [TABLE]
+    usage: library database stats words DATABASE [TABLE] [--all-rows]
 
     Aggregate media size and count by words found in path names.
+    Paths are deduplicated by default; use --all-rows to include every row.
 
         library database stats words video.db
         library database stats words video.db media
@@ -2562,9 +2563,10 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
 <details><summary>Check SQLite integrity and foreign keys</summary>
 
     $ library database check -h
-    usage: library database check DATABASE [--full] [--fix-foreign-keys]
+    usage: library database check DATABASE ... [--full] [--fix-foreign-keys]
 
     Run SQLite quick_check (or integrity_check with --full) and foreign_key_check.
+    Multiple databases may be checked in one invocation.
 
         library database check video.db
         library database check video.db --full
@@ -5163,6 +5165,8 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
         library torrent match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
 
     Use --min-pieces to require more than one matching piece.
+    Use --threshold 95 to require at least 95% of each torrent's bytes to match
+    before reporting or adding it.
 
 
 </details>
@@ -5227,9 +5231,11 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     $ library torrent setting -h
     usage: library torrent setting KEY [VALUE]
 
-    Show or update a qBittorrent application preference. KEY matches exactly or
-    as a substring; ambiguous substring matches prompt for selection.
+    Show or update a qBittorrent application preference. Without VALUE, show
+    matching preferences. KEY matches exactly or as a substring; ambiguous
+    substring updates prompt for selection.
 
+        library torrent setting save_path
         library torrent setting save_path /mnt/media
         library torrent setting dl_limit 10MiB
 

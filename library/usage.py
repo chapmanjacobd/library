@@ -121,9 +121,10 @@ stats = """library database stats DATABASE TIME_COLUMN
         14 media
 """
 
-stats_words = """library database stats words DATABASE [TABLE]
+stats_words = """library database stats words DATABASE [TABLE] [--all-rows]
 
     Aggregate media size and count by words found in path names.
+    Paths are deduplicated by default; use --all-rows to include every row.
 
         library database stats words video.db
         library database stats words video.db media
@@ -2370,6 +2371,8 @@ torrent_match = """library torrent match TORRENT_DIRECTORY SEARCH_DIRECTORY ...
         library torrent match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
 
     Use --min-pieces to require more than one matching piece.
+    Use --threshold 95 to require at least 95% of each torrent's bytes to match
+    before reporting or adding it.
 """
 
 torrent_match_files = """library torrent match-files SEARCH_DIRECTORY [TORRENT_SEARCH ...]
@@ -2407,9 +2410,11 @@ torrents_xfer = """library torrent xfer
 
 torrents_setting = """library torrent setting KEY [VALUE]
 
-    Show or update a qBittorrent application preference. KEY matches exactly or
-    as a substring; ambiguous substring matches prompt for selection.
+    Show or update a qBittorrent application preference. Without VALUE, show
+    matching preferences. KEY matches exactly or as a substring; ambiguous
+    substring updates prompt for selection.
 
+        library torrent setting save_path
         library torrent setting save_path /mnt/media
         library torrent setting dl_limit 10MiB
 """
@@ -2794,9 +2799,10 @@ database_backup = """library database backup DATABASE [--output BACKUP] [--overw
         library database backup video.db --output /mnt/backups/video.db
 """
 
-database_check = """library database check DATABASE [--full] [--fix-foreign-keys]
+database_check = """library database check DATABASE ... [--full] [--fix-foreign-keys]
 
     Run SQLite quick_check (or integrity_check with --full) and foreign_key_check.
+    Multiple databases may be checked in one invocation.
 
         library database check video.db
         library database check video.db --full

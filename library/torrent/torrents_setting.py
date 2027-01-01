@@ -9,7 +9,7 @@ def parse_args():
     arggroups.debug(parser)
 
     parser.add_argument("key")
-    parser.add_argument("value", type=strings.load_string)
+    parser.add_argument("value", nargs="?", type=strings.load_string)
     args = parser.parse_args()
     arggroups.args_post(args, parser)
     return args
@@ -27,7 +27,7 @@ def torrents_setting() -> None:
     if len(existing) == 0:
         processes.exit_error(f"No matches for {args.key} in {preferences.keys()}")
 
-    if args.value and len(existing.keys()) > 1:
+    if args.value not in {None, ""} and len(existing.keys()) > 1:
         selected_keys = processes.fzf_select(existing.keys(), multi=False)
         existing = {k: v for k, v in existing.items() if k in selected_keys}
         args.key = selected_keys[0]
@@ -35,10 +35,11 @@ def torrents_setting() -> None:
     printing.extended_view(existing)
     print()
 
+    if args.value in {None, ""}:
+        return
+
     if args.key not in existing:
         processes.exit_error(f"{args.key} not in {existing.keys()}")
-    if isinstance(args.value, str) and not args.value:
-        processes.exit_error("Value not set")
 
     new_pref = {args.key: args.value}
     printing.extended_view(new_pref)

@@ -73,9 +73,7 @@ def _make_fk_violation_db(path):
     with sqlite3.connect(path) as conn:
         conn.execute("PRAGMA foreign_keys = OFF")
         conn.execute("CREATE TABLE parent (id INTEGER PRIMARY KEY)")
-        conn.execute(
-            "CREATE TABLE child (id INTEGER PRIMARY KEY, parent_id INTEGER REFERENCES parent(id))"
-        )
+        conn.execute("CREATE TABLE child (id INTEGER PRIMARY KEY, parent_id INTEGER REFERENCES parent(id))")
         conn.execute("INSERT INTO parent (id) VALUES (1)")
         conn.execute("INSERT INTO child (id, parent_id) VALUES (1, 1)")
         conn.execute("INSERT INTO child (id, parent_id) VALUES (2, 999)")
@@ -112,3 +110,19 @@ def test_check_command_exit_code_and_fix(tmp_path, capsys):
     assert "deleted: 1 row" in capsys.readouterr().out
     lb(["database", "check", str(source)])
     assert capsys.readouterr().out.splitlines() == ["integrity: ok", "foreign_keys: ok"]
+
+
+def test_check_command_accepts_multiple_databases(tmp_path, capsys):
+    first = _make_db(tmp_path / "first.db")
+    second = _make_db(tmp_path / "second.db")
+
+    lb(["database", "check", str(first), str(second)])
+
+    assert capsys.readouterr().out.splitlines() == [
+        f"database: {first}",
+        "integrity: ok",
+        "foreign_keys: ok",
+        f"database: {second}",
+        "integrity: ok",
+        "foreign_keys: ok",
+    ]

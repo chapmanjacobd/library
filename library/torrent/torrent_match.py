@@ -1,5 +1,7 @@
 import argparse
 import hashlib
+import operator
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -8,6 +10,8 @@ from pathlib import PurePosixPath
 from library import usage
 from library.database.add import torrents_add
 from library.utils import arggroups, argparse_utils, printing, strings
+
+PERCENT = 100
 
 
 @dataclass(frozen=True)
@@ -31,6 +35,11 @@ def parse_args() -> argparse.Namespace:
         help="Minimum number of matching pieces (default: 1)",
     )
     parser.add_argument(
+        "--threshold",
+        type=float,
+        help="Minimum percentage of each torrent's bytes that must match",
+    )
+    parser.add_argument(
         "--add",
         "--add-to-qbittorrent",
         dest="add_to_qbittorrent",
@@ -51,6 +60,8 @@ def parse_args() -> argparse.Namespace:
         parser.error("--threads must be at least 1")
     if args.min_pieces < 1:
         parser.error("--min-pieces must be at least 1")
+    if args.threshold is not None and not 0 <= args.threshold <= PERCENT:
+        parser.error(f"--threshold must be between 0 and {PERCENT}")
     return args
 
 
@@ -147,6 +158,7 @@ def match_file(path: Path, file: TorrentFile, min_pieces: int) -> dict | None:
         "matched_bytes": matched_bytes,
         "checked_bytes": checked_bytes,
         "unchecked_bytes": file.size - checked_bytes,
+        "torrent_size": total_size,
         **({"torrent_path": str(file.torrent_path)} if file.torrent_path is not None else {}),
     }
 
@@ -182,7 +194,7 @@ def match_torrents(torrent_paths: list[Path], search_paths: list[Path], min_piec
                 continue
             if match:
                 matches.append(match)
-    return sorted(matches, key=lambda row: (row["torrent"], row["torrent_file"], row["candidate"]))
+    return sorted(matches, key=operator.itemgetter("torrent", "torrent_file", "candidate"))
 
 
 def print_matches(matches: list[dict]) -> None:
@@ -204,20 +216,26 @@ def print_matches(matches: list[dict]) -> None:
     rows = []
     for name, data in progress.items():
         percent = data["matched"] / data["total"] * 100 if data["total"] else 0
-        rows.append(
-            {
-                "torrent": name,
-                "percent": f"{percent:.1f}%",
-                "matched": strings.file_size(data["matched"]),
-                "files": len(data["files"]),
-            }
-        )
+        rows.append({
+            "torrent": name,
+            "percent": f"{percent:.1f}%",
+            "matched": strings.file_size(data["matched"]),
+            "files": len(data["files"]),
+        })
     printing.table(sorted(rows, key=lambda row: (-float(row["percent"].rstrip("%")), row["torrent"])))
     print(f"\n{len(progress)} torrents with at least one matching file.")
 
 
 def derive_save_path(candidate: str | Path, torrent_file: str | Path) -> Path:
-    """Derive a qBittorrent save root without allowing torrent path traversal."""
+    """Derive a qBittorrent save root without allowing torrent path traversal.
+
+    Returns:
+        The derived qBittorrent save root.
+
+    Raises:
+        ValueError: If the torrent path is unsafe or no save root can be derived.
+
+    """
     candidate_path = Path(candidate).expanduser()
     if not candidate_path.is_absolute():
         candidate_path = candidate_path.absolute()
@@ -293,10 +311,42 @@ def add_matches_to_qbittorrent(matches: list[dict], args: argparse.Namespace) ->
         print(f"[ADDED] {addition['torrent_path']}")
 
 
+def filter_matches_by_threshold(matches: list[dict], threshold: float | None) -> list[dict]:
+    if threshold is None:
+        return matches
+
+    grouped: dict[tuple[str, str | None], list[dict]] = defaultdict(list)
+    for match in matches:
+        torrent_key = str(match.get("torrent_path") or match["torrent"])
+        save_path = None
+        if match.get("torrent_path"):
+            save_path = str(derive_save_path(match["candidate"], match["torrent_file"]))
+        grouped[torrent_key, save_path].append(match)
+
+    eligible = set()
+    for key, grouped_matches in grouped.items():
+        matched_bytes = sum(match["matched_bytes"] for match in grouped_matches)
+        torrent_size = max(match["torrent_size"] for match in grouped_matches)
+        percent = matched_bytes / torrent_size * 100 if torrent_size else 0
+        if percent >= threshold:
+            eligible.add(key)
+
+    return [
+        match
+        for match in matches
+        if (
+            str(match.get("torrent_path") or match["torrent"]),
+            str(derive_save_path(match["candidate"], match["torrent_file"])) if match.get("torrent_path") else None,
+        )
+        in eligible
+    ]
+
+
 def torrent_match() -> None:
     args = parse_args()
     torrent_paths_list = sorted(iter_torrent_paths(args.torrent_directory))
     matches = match_torrents(torrent_paths_list, args.search_directories, args.min_pieces, args.threads)
+    matches = filter_matches_by_threshold(matches, args.threshold)
     print_matches(matches)
     if args.add_to_qbittorrent:
         add_matches_to_qbittorrent(matches, args)

@@ -32,6 +32,25 @@ def test_word_stats_aggregates_unique_path_words_and_ignores_deleted(tmp_path):
     }
 
 
+def test_word_stats_can_include_duplicate_rows(tmp_path):
+    database = tmp_path / "media.db"
+    conn = sqlite3.connect(database)
+    conn.execute("CREATE TABLE media (path TEXT, size INTEGER, time_deleted INTEGER)")
+    conn.executemany(
+        "INSERT INTO media VALUES (?, ?, ?)",
+        [
+            ("/library/Science/Fiction/book.mkv", 100, 0),
+            ("/library/Science/Fiction/book.mkv", 100, 0),
+        ],
+    )
+    conn.commit()
+    conn.close()
+
+    rows = {row["name"]: row for row in word_stats(str(database), all_rows=True)}
+
+    assert rows["book"] == {"name": "book", "total": "200Bytes", "median": "100Bytes", "count": 2}
+
+
 def test_word_stats_reads_duckdb(tmp_path):
     duckdb = pytest.importorskip("duckdb")
     database = tmp_path / "media.duckdb"

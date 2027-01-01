@@ -31,7 +31,8 @@ class FakeTorrent:
         self._piece_length = piece_length
         self.storage = FakeStorage("video.mkv", len(data), 0)
 
-    def name(self):
+    @staticmethod
+    def name():
         return "video"
 
     def files(self):
@@ -71,6 +72,7 @@ def test_match_file_checks_each_wholly_contained_piece(tmp_path: Path):
         "matched_bytes": 8,
         "checked_bytes": 8,
         "unchecked_bytes": 0,
+        "torrent_size": 8,
     }
 
 
@@ -80,6 +82,31 @@ def test_derive_save_path_rejects_unsafe_torrent_paths(tmp_path: Path):
     assert torrent_match.derive_save_path(candidate, "video.mkv") == tmp_path / "library"
     with pytest.raises(ValueError, match="Unsafe"):
         torrent_match.derive_save_path(candidate, "../video.mkv")
+
+
+def test_threshold_filters_torrents_by_matched_bytes(tmp_path: Path):
+    matches = [
+        {
+            "torrent": "video",
+            "torrent_path": str(tmp_path / "video.torrent"),
+            "torrent_file": "video.mkv",
+            "candidate": str(tmp_path / "library" / "video.mkv"),
+            "matched_bytes": 95,
+            "torrent_size": 100,
+        },
+        {
+            "torrent": "other",
+            "torrent_path": str(tmp_path / "other.torrent"),
+            "torrent_file": "other.mkv",
+            "candidate": str(tmp_path / "library" / "other.mkv"),
+            "matched_bytes": 94,
+            "torrent_size": 100,
+        },
+    ]
+
+    filtered = torrent_match.filter_matches_by_threshold(matches, 95)
+
+    assert [match["torrent"] for match in filtered] == ["video"]
 
 
 def test_add_matches_to_qbittorrent_is_confirmed_paused_and_hash_checks(monkeypatch, tmp_path: Path):
@@ -95,7 +122,8 @@ def test_add_matches_to_qbittorrent_is_confirmed_paused_and_hash_checks(monkeypa
     calls = []
 
     class FakeQBit:
-        def torrents_add(self, **kwargs):
+        @staticmethod
+        def torrents_add(**kwargs):
             calls.append(kwargs)
 
     monkeypatch.setattr("library.utils.devices.confirm", lambda _message: True)

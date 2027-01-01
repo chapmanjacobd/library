@@ -14,13 +14,24 @@ def parse_args() -> argparse.Namespace:
     parser = argparse_utils.ArgumentParser(usage=usage.stats_words)
     parser.add_argument("database", help="SQLite or DuckDB database to query")
     parser.add_argument("table", nargs="?", default="media", help="Table containing path and size columns")
+    parser.add_argument(
+        "--all-rows",
+        action="store_true",
+        help="Include duplicate rows instead of deduplicating paths",
+    )
     args = parser.parse_args()
     if not VALID_IDENTIFIER.fullmatch(args.table):
         parser.error(f"invalid table name: {args.table!r}")
     return args
 
 
-def word_stats(database: str | None = None, table: str = "media", *, db=None) -> list[dict]:
+def word_stats(
+    database: str | None = None,
+    table: str = "media",
+    *,
+    db=None,
+    all_rows: bool = False,
+) -> list[dict]:
     owns_db = db is None
     if owns_db:
         db = db_utils.connect(SimpleNamespace(database=str(database), verbose=0, _duckdb_read_only=True))
@@ -35,8 +46,11 @@ def word_stats(database: str | None = None, table: str = "media", *, db=None) ->
 
         where = " WHERE COALESCE(time_deleted, 0) = 0" if "time_deleted" in columns else ""
         groups = defaultdict(list)
-        # A path can belong to several playlists; size/word stats are for unique media.
-        query = f"SELECT path, MAX(size) AS size FROM {table}{where} GROUP BY path"  # ruff: ignore[hardcoded-sql-expression] - table is validated above
+        if all_rows:
+            query = f"SELECT path, size FROM {table}{where}"  # ruff: ignore[suspicious-sql-string-construction] - table is validated above
+        else:
+            # A path can belong to several playlists; size/word stats are for unique media.
+            query = f"SELECT path, MAX(size) AS size FROM {table}{where} GROUP BY path"  # ruff: ignore[suspicious-sql-string-construction] - table is validated above
         for path, size in db.execute(query):
             if path and size is not None:
                 sentence = strings.path_to_sentence(path)
@@ -50,15 +64,13 @@ def word_stats(database: str | None = None, table: str = "media", *, db=None) ->
     for word, sizes in groups.items():
         total = sum(sizes)
         median = nums.safe_median(sizes) or 0
-        results.append(
-            {
-                "name": word,
-                "total": strings.file_size(total),
-                "median": strings.file_size(median),
-                "count": len(sizes),
-                "_total": total,
-            }
-        )
+        results.append({
+            "name": word,
+            "total": strings.file_size(total),
+            "median": strings.file_size(median),
+            "count": len(sizes),
+            "_total": total,
+        })
 
     results.sort(key=operator.itemgetter("_total"))
     for row in results:
@@ -70,6 +82,6 @@ def stats_words() -> None:
     args = parse_args()
     db = db_utils.connect(SimpleNamespace(database=args.database, verbose=0, _duckdb_read_only=True))
     try:
-        printing.table(word_stats(table=args.table, db=db))
+        printing.table(word_stats(table=args.table, db=db, all_rows=args.all_rows))
     finally:
         db.conn.close()

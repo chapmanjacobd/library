@@ -2531,7 +2531,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'database stats words' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--all-rows'); return }
             New-FileCompletion
         }
         'database stats year-in-review' {
@@ -3359,7 +3359,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'torrent match' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--threads', '--min-pieces', '--add', '--add-to-qbittorrent', '--start', '--skip-checking', '--host', '--port', '--username', '--password'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--threads', '--min-pieces', '--threshold', '--add', '--add-to-qbittorrent', '--start', '--skip-checking', '--host', '--port', '--username', '--password'); return }
             New-FileCompletion
         }
         'torrent match-files' {
@@ -3497,7 +3497,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-Completion @('border', 'clean', 'group', 'interleave', 'markdown', 'sanitize-html', 'sort', 'extract', 'expand', 'combinations', 'nouns', 'timestamps', 'dates', 'times', 'convert')
         }
         'torrent' {
-            New-Completion @('allocate', 'info', 'start', 'remaining', 'dump', 'match', 'match-files', 'audit', 'xfer', 'setting', 'file-counts', 'file-priority', 'errors', 'exfoliate', 'trumped', 'prioritize', 'dedupe', 'promote', 'set-defaults')
+            New-Completion @('allocate', 'info', 'start', 'remaining', 'dump', 'match', 'match-files', 'audit', 'xfer', 'setting', 'refresh', 'file-counts', 'file-priority', 'errors', 'exfoliate', 'trumped', 'prioritize', 'dedupe', 'promote', 'set-defaults')
         }
         'video' {
             New-Completion @('extract', 'detect', 'create', 'concat')
