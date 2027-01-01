@@ -15,7 +15,7 @@ def parse_args():
     parser.add_argument("table", help="Table name")
     parser.add_argument("data", help="Key=Value data to update (SQL injection allowed)")
     args = parser.parse_args()
-    arggroups.args_post(args, parser)
+    arggroups.args_post(args, parser, connect_db=False)
     return args
 
 

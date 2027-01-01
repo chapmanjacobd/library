@@ -22,7 +22,7 @@ def parse_args():
         "group_by", choices=["hour", "day", "week", "month", "year"], help="Group by hour, day, week, month, or year."
     )
     args = parser.parse_args()
-    arggroups.args_post(args, parser)
+    arggroups.args_post(args, parser, connect_db=False)
     return args
 
 

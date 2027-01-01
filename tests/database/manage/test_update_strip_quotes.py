@@ -18,3 +18,12 @@ def test_update_strip_quotes_removes_matching_enclosing_quotes(tmp_path):
     with sqlite3.connect(database) as connection:
         paths = [row[0] for row in connection.execute("SELECT path FROM media ORDER BY id")]
     assert paths == ["/m/quoted", "/m/single", "/m/plain"]
+
+
+def test_update_strip_quotes_missing_database_creates_empty_db_like_sqlite_connect(tmp_path):
+    from library.__main__ import library as lb
+
+    database = tmp_path / "missing.db"
+    lb(["database", "update", "strip-quotes", "--no-config", str(database), "path"])
+
+    assert database.exists()

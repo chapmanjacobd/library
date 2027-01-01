@@ -79,7 +79,7 @@ def _validate_request_delay(args, parser):
     return {}
 
 
-def args_post(args, parser, create_db=False):
+def args_post(args, parser, create_db=False, connect_db=True):
     args.ext = tuple(s.lstrip(".").lower() for s in args.ext)
     parser_defaults = get_argparse_defaults(parser) | _validate_request_delay(args, parser)
     args.defaults = {k: v for k, v in args.__dict__.items() if parser_defaults.get(k, None) == v}
@@ -130,7 +130,7 @@ def args_post(args, parser, create_db=False):
                         args.db.conn.execute("PRAGMA application_id = 0x" + bytes("XKLB", "ASCII").hex())  # type: ignore
                 except sqlite3.OperationalError:
                     pass
-    elif getattr(args, "database", False):
+    elif connect_db and getattr(args, "database", False):
         args.db = db_utils.connect(args)
 
     if getattr(args, "timeout", False):

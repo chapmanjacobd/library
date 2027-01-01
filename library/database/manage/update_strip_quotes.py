@@ -16,7 +16,7 @@ def parse_args():
     parser.add_argument("database", help="Path to the SQLite database file")
     parser.add_argument("columns", nargs="+", help="Column names to process")
     args = parser.parse_args()
-    arggroups.args_post(args, parser)
+    arggroups.args_post(args, parser, connect_db=False)
     return args
 
 
