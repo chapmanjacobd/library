@@ -2444,6 +2444,15 @@ torrents_errors = """library torrent errors [TORRENT_FILTERS ...]
 """
 
 
+torrents_exfoliate = """library torrent exfoliate [--tag library-trumped]
+
+    Tag stalled, stuck, or dead incomplete torrents in qBittorrent.
+
+        library torrent exfoliate
+        library torrent exfoliate --host seedbox
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
