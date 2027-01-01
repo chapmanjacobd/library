@@ -1,10 +1,12 @@
 import operator
 from typing import Any
 
+from tabulate import tabulate
+
 from library import usage
 from library.utils import arggroups, argparse_utils, duck_utils, printing
 
-SUPPORTED_TYPES = [
+ALTER_SUPPORTED_TYPES = [
     "UTINYINT",
     "USMALLINT",
     "UINTEGER",
@@ -25,9 +27,8 @@ SUPPORTED_TYPES = [
     "INTERVAL",
     "BOOLEAN",
     "UUID",
-    "VARCHAR",
-    "BLOB",
 ]
+CREATE_SUPPORTED_TYPES = [*ALTER_SUPPORTED_TYPES, "VARCHAR", "BLOB"]
 MAX_LOSS_ROWS = 50
 
 
@@ -36,8 +37,14 @@ def parse_args():
     parser.add_argument("--rows", type=int, default=1000, help="Number of rows to sample for type inference")
     parser.add_argument("--loss", action="store_true", help="Print records that would not round-trip")
     parser.add_argument("--force", action="store_true", help="Use TRY_CAST instead of CAST")
-    parser.add_argument("--create", action="store_true", help="Print a CREATE TABLE statement instead of ALTER statements")
-    parser.add_argument("--apply", action="store_true", help="Execute the generated ALTER statements")
+    parser.add_argument(
+        "--create", action="store_true", help="Print a CREATE TABLE statement instead of ALTER statements"
+    )
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Compatibility flag; generated ALTER statements still require confirmation unless --no-confirm is used",
+    )
     arggroups.debug(parser)
     parser.add_argument("db_file", help="Path to the DuckDB file")
     parser.add_argument("table_name", help="Table to inspect or modify")
@@ -60,7 +67,14 @@ def count_valid_casts(conn, table_name: str, col_name: str, target_type: str, ro
     return result[0] if result else 0
 
 
-def infer_column_types(conn, table_name: str, rows: int, *, skip_primary_key: bool = True) -> dict[str, list[tuple[str, int]]]:
+def infer_column_types(
+    conn,
+    table_name: str,
+    rows: int,
+    *,
+    skip_primary_key: bool = True,
+    include_string_types: bool = False,
+) -> dict[str, list[tuple[str, int]]]:
     columns = conn.execute(f"PRAGMA table_info({table_name})").fetchall()  # ruff: ignore[suspicious-sql-string-construction] - table is a CLI identifier
     inferred_types = {}
 
@@ -73,7 +87,8 @@ def infer_column_types(conn, table_name: str, rows: int, *, skip_primary_key: bo
 
         print(f"Analyzing column: {col_name}...")
         type_matches = []
-        for dtype in SUPPORTED_TYPES:
+        supported_types = CREATE_SUPPORTED_TYPES if include_string_types else ALTER_SUPPORTED_TYPES
+        for dtype in supported_types:
             valid_rows = count_valid_casts(conn, table_name, col_name, dtype, rows)
             if valid_rows > 1:
                 type_matches.append((dtype, valid_rows))
@@ -159,19 +174,24 @@ def infer_types() -> None:
     duckdb = duck_utils.import_duckdb()
     conn = duckdb.connect(args.db_file)
 
-    inferred_types = infer_column_types(conn, args.table_name, args.rows, skip_primary_key=not args.create)
+    inferred_types = infer_column_types(
+        conn,
+        args.table_name,
+        args.rows,
+        skip_primary_key=not args.create,
+        include_string_types=args.create,
+    )
     column_types = {
         row[1]: row[2]
         for row in conn.execute(f"PRAGMA table_info({args.table_name})").fetchall()  # ruff: ignore[suspicious-sql-string-construction] - table is a CLI identifier
     }
 
-    if args.loss:
-        print("\nTop inferred types for each column:")
-        for col_name, matches in inferred_types.items():
-            print(f"\nColumn: {col_name}")
-            if matches:
-                printing.table(matches[:3])
-                show_data_loss(conn, args.table_name, col_name, matches[0][0])
+    print("\nTop 3 inferred types for each column:")
+    for col_name, matches in inferred_types.items():
+        print(f"\nColumn: {col_name}")
+        print(tabulate(matches[:3], headers=["Type", "Valid Rows"], tablefmt="pretty"))
+        if args.loss and matches:
+            show_data_loss(conn, args.table_name, col_name, matches[0][0])
 
     if args.create:
         print("\nGenerated CREATE TABLE statement:")
@@ -183,7 +203,16 @@ def infer_types() -> None:
     for statement in alter_statements:
         print(statement)
 
-    if args.apply and alter_statements:
-        for statement in alter_statements:
-            conn.execute(statement)
-        print("Statements executed successfully.")
+    if alter_statements and not args.simulate:
+        if args.no_confirm:
+            execute_alter_statements(conn, alter_statements)
+        else:
+            confirm = input("\nDo you want to execute these statements? (y/n): ").strip().lower()
+            if confirm == "y":
+                execute_alter_statements(conn, alter_statements)
+
+
+def execute_alter_statements(conn, alter_statements) -> None:
+    for statement in alter_statements:
+        conn.execute(statement)
+    print("Statements executed successfully.")
