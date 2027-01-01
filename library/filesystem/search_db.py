@@ -8,22 +8,23 @@ SAMPLE_ROWS = 40
 
 
 def _should_use_duckdb(args) -> bool:
-    if getattr(args, "duckdb", False):
-        return True
     database = str(getattr(args, "database", None) or "")
     table = str(getattr(args, "search_table", "") or "")
-    if duck_utils.is_duckdb_path(database) or database in {"", ":memory:"}:
+    if getattr(args, "duckdb", False) or duck_utils.is_duckdb_path(database) or database in {"", ":memory:"}:
         return True
     if "/" in table or "\\" in table or table.lower().endswith(".parquet"):
         return True
     path = Path(database)
-    if path.is_file():
-        try:
-            with path.open("rb") as file:
-                return not file.read(16).startswith(b"SQLite format 3\x00")
-        except OSError:
-            return False
-    return False
+    if not path.is_file():
+        return False
+    try:
+        with path.open("rb") as file:
+            header = file.read(16)
+    except OSError:
+        return False
+    if header:
+        return not header.startswith(b"SQLite format 3\x00")
+    return path.suffix.lower() not in {".db", ".sqlite", ".sqlite3"}
 
 
 def parse_args() -> argparse.Namespace:
