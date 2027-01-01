@@ -361,6 +361,19 @@ def test_nested_alias_dispatches_with_canonical_program(monkeypatch):
     assert called == [("library filesystem list", ["--db", "files.db"])]
 
 
+def test_legacy_torrent_dump_alias_dispatches_to_filesystem_command(monkeypatch):
+    called = []
+
+    def record_call():
+        called.append((sys.argv[0], sys.argv[1:]))
+
+    monkeypatch.setattr("library.filesystem.torrents.dump.torrents_dump", record_call)
+
+    lb(["torrent", "dump", "--trackers", "torrents"])
+
+    assert called == [("library filesystem torrents dump", ["--trackers", "torrents"])]
+
+
 def test_fs_du_alias_dispatches_to_disk_usage(monkeypatch):
     called = []
 
@@ -694,9 +707,11 @@ def test_new_feature_commands_route_to_canonical_targets(command, target):
 
 
 def test_torrent_commands_are_nested_under_torrent():
-    assert nested_target(["torrent", "match"]) == ("torrent-match", 2)
     assert nested_target(["torrent", "match-files"]) == ("torrent-match-files", 2)
     assert nested_target(["torrent", "audit"]) == ("torrent-audit", 2)
+    assert nested_target(["filesystem", "torrents", "match"]) == ("torrent-match", 3)
+    assert nested_target(["filesystem", "torrents", "promote"]) == ("torrents-promote", 3)
+    assert nested_target(["torrent", "dump"]) == ("torrents-dump", 2)
 
 
 def test_json_key_renaming_is_nested_under_json():

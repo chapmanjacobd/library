@@ -1,4 +1,4 @@
-from library.torrent.torrents_dump import aggregate_trackers
+from library.filesystem.torrents.dump import aggregate_trackers
 
 
 def test_aggregate_trackers():

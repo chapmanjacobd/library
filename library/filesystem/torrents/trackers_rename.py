@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from library import usage
-from library.torrent.torrents_dump import gen_torrents
+from library.filesystem.torrents.dump import gen_torrents
 from library.utils import arggroups, argparse_utils
 
 

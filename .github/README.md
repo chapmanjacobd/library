@@ -33,7 +33,7 @@ Internet Archive downloads), and `cdx_toolkit` (used by the
 
     pip install "library[deluxe]"
 
-Torrent metadata commands (`database add torrents` and `torrent dump`) require
+Torrent metadata commands (`database add torrents` and `filesystem torrents dump`) require
 the `libtorrent` Python bindings. They are included by `library[deluxe]` on
 Python 3.12 and 3.13. On Python 3.14, libtorrent-rasterbar bindings are
 usually provided by distro packages rather than PyPI:
@@ -484,10 +484,6 @@ flat commands are now only reachable through a group (for example
     ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
     │ torrent remaining      │ Overview of torrents by mountpoint (qBittorrent-nox)                          │
     ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
-    │ torrent dump           │ Print torrent file info                                                       │
-    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
-    │ torrent match          │ Match files on disk against torrent piece hashes                              │
-    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
     │ torrent match-files    │ Match qBittorrent file paths to existing files                                │
     ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
     │ torrent audit          │ Find qBittorrent duplicate and orphan files                                   │
@@ -510,16 +506,20 @@ flat commands are now only reachable through a group (for example
     ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
     │ torrent dedupe         │ Find and remove duplicate qBittorrent torrents across hosts                   │
     ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
-    │ torrent promote        │ Sort torrent files by size and move the top matches to a start directory      │
-    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
     │ torrent set-defaults   │ Apply default qBittorrent speed limits and queue settings                     │
     ╰────────────────────────┴───────────────────────────────────────────────────────────────────────────────╯
 
     Torrent file subcommands:
     ╭─────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────╮
+    │ filesystem torrents dump            │ Print torrent file info                                                           │
+    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+    │ filesystem torrents match           │ Match files on disk against torrent piece hashes                                  │
+    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
     │ filesystem torrents exts            │ Count file extensions inside .torrent files                                       │
     ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
     │ filesystem torrents sort            │ Sort .torrent files into complete, partial, and new folders                       │
+    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+    │ filesystem torrents promote         │ Sort torrent files by size and move the top matches to a start directory          │
     ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
     │ filesystem torrents trackers remove │ Remove tracker URLs from .torrent files unless allowlisted                        │
     ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
@@ -5135,42 +5135,6 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 
 </details>
 
-###### torrent dump
-
-<details><summary>Print torrent file info</summary>
-
-    $ library torrent dump -h
-    usage: library torrent dump [--trackers] PATH ...
-
-    View torrent file metadata via libtorrent
-
-    Aggregate torrent metadata by tracker domain:
-
-        library torrent dump --trackers PATH ...
-
-
-</details>
-
-###### torrent match
-
-<details><summary>Match files on disk against torrent piece hashes</summary>
-
-    $ library torrent match -h
-    usage: library torrent match TORRENT_DIRECTORY SEARCH_DIRECTORY ...
-
-    Match files on disk against torrent piece hashes. Files are indexed by size
-    first, then checked against pieces that are wholly contained in each torrent
-    file. Partial boundary pieces are reported as unchecked.
-
-        library torrent match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
-
-    Use --min-pieces to require more than one matching piece.
-    Use --threshold 95 to require at least 95% of each torrent's bytes to match
-    before reporting or adding it.
-
-
-</details>
-
 ###### torrent match-files
 
 <details><summary>Match qBittorrent file paths to existing files</summary>
@@ -5330,9 +5294,9 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     usage: library torrent prioritize
 
     Rank incomplete qBittorrent torrents tagged 'library' by progress, private
-    status, remaining size, seeder availability, seeders, leechers, file count,
-    and tracker count, then move them to the bottom of the queue in the opposite
-    priority order.
+    status, remaining size, availability, download speed, ETA, seeders, leechers,
+    file count, and tracker count, then move them to the bottom of the queue in
+    the opposite priority order.
 
         library torrent prioritize
 
@@ -5358,22 +5322,6 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 
 </details>
 
-###### torrent promote
-
-<details><summary>Sort torrent files by size and move the top matches to a start directory</summary>
-
-    $ library torrent promote -h
-    usage: library torrent promote [--out DIR] [-n N] [--trackers] PATH ...
-
-    Sort .torrent files by total/average/median file size or file count and
-    move the top N to ../start (optionally grouped by tracker domain).
-
-        library torrent promote ~/Downloads
-        library torrent promote --reverse --avg -n 5 ~/Downloads
-
-
-</details>
-
 ###### torrent set-defaults
 
 <details><summary>Apply default qBittorrent speed limits and queue settings</summary>
@@ -5389,6 +5337,42 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 </details>
 
 ### Torrent file subcommands
+
+###### filesystem torrents dump
+
+<details><summary>Print torrent file info</summary>
+
+    $ library filesystem torrents dump -h
+    usage: library filesystem torrents dump [--trackers] PATH ...
+
+    View torrent file metadata via libtorrent
+
+    Aggregate torrent metadata by tracker domain:
+
+        library filesystem torrents dump --trackers PATH ...
+
+
+</details>
+
+###### filesystem torrents match
+
+<details><summary>Match files on disk against torrent piece hashes</summary>
+
+    $ library filesystem torrents match -h
+    usage: library filesystem torrents match TORRENT_DIRECTORY SEARCH_DIRECTORY ...
+
+    Match files on disk against torrent piece hashes. Files are indexed by size
+    first, then checked against pieces that are wholly contained in each torrent
+    file. Partial boundary pieces are reported as unchecked.
+
+        library filesystem torrents match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
+
+    Use --min-pieces to require more than one matching piece.
+    Use --threshold 95 to require at least 95% of each torrent's bytes to match
+    before reporting or adding it.
+
+
+</details>
 
 ###### filesystem torrents exts
 
@@ -5415,6 +5399,22 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     whether its files exist under FILES_FOLDER.
 
         library fs torrents sort ~/torrents ~/downloads
+
+
+</details>
+
+###### filesystem torrents promote
+
+<details><summary>Sort torrent files by size and move the top matches to a start directory</summary>
+
+    $ library filesystem torrents promote -h
+    usage: library filesystem torrents promote [--out DIR] [-n N] [--trackers] PATH ...
+
+    Sort .torrent files by total/average/median file size or file count and
+    move the top N to ../start (optionally grouped by tracker domain).
+
+        library filesystem torrents promote ~/Downloads
+        library filesystem torrents promote --reverse --avg -n 5 ~/Downloads
 
 
 </details>

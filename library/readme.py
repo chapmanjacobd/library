@@ -71,7 +71,7 @@ Internet Archive downloads), and `cdx_toolkit` (used by the
 
     pip install "library[deluxe]"
 
-Torrent metadata commands (`database add torrents` and `torrent dump`) require
+Torrent metadata commands (`database add torrents` and `filesystem torrents dump`) require
 the `libtorrent` Python bindings. They are included by `library[deluxe]` on
 Python 3.12 and 3.13. On Python 3.14, libtorrent-rasterbar bindings are
 usually provided by distro packages rather than PyPI:

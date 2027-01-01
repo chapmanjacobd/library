@@ -1,7 +1,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from library.torrent import torrents_promote
+from library.filesystem.torrents import promote as torrents_promote
 
 
 def test_get_tracker_dirname_uses_tld_from_announce_url():

@@ -620,9 +620,36 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
+        'filesystem torrents dump'|'fs torrents dump'|'filesystems torrents dump'|torrent-dump|torrent_dump|torrentdump|torrents-dump|torrents_dump|torrentsdump|'filesystem torrents dump '*|'fs torrents dump '*|'filesystems torrents dump '*|'torrent-dump '*|'torrent_dump '*|'torrentdump '*|'torrents-dump '*|'torrents_dump '*|'torrentsdump '*)
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=($(compgen -W '-h --help --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --trackers --from-json --json' -- "$cur"))
+                return 0
+            fi
+            compopt -o default 2>/dev/null || true
+            COMPREPLY=()
+            return 0
+            ;;
         'filesystem torrents exts'|'fs torrents exts'|'filesystems torrents exts'|torrents-exts|torrents_exts|torrentsexts|'filesystem torrents exts '*|'fs torrents exts '*|'filesystems torrents exts '*|'torrents-exts '*|'torrents_exts '*|'torrentsexts '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
+                return 0
+            fi
+            compopt -o default 2>/dev/null || true
+            COMPREPLY=()
+            return 0
+            ;;
+        'filesystem torrents match'|'fs torrents match'|'filesystems torrents match'|torrent-match|torrent_match|torrentmatch|'filesystem torrents match '*|'fs torrents match '*|'filesystems torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=($(compgen -W '-h --help --threads --min-pieces --threshold --add --add-to-qbittorrent --start --skip-checking --host --port --username --password' -- "$cur"))
+                return 0
+            fi
+            compopt -o default 2>/dev/null || true
+            COMPREPLY=()
+            return 0
+            ;;
+        'filesystem torrents promote'|'fs torrents promote'|'filesystems torrents promote'|torrents-promote|torrents_promote|torrentspromote|'filesystem torrents promote '*|'fs torrents promote '*|'filesystems torrents promote '*|'torrents-promote '*|'torrents_promote '*|'torrentspromote '*)
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=($(compgen -W '-h --help --out -o -n --tracker-dirnames --trackers --reverse -r --file-count --count --average --avg --priority --median --mid --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
@@ -1467,7 +1494,7 @@ _lb_complete() {
             return 0
             ;;
         'filesystem torrents'|'fs torrents'|'filesystems torrents')
-            COMPREPLY=($(compgen -W 'exts sort trackers dedupe' -- "$cur"))
+            COMPREPLY=($(compgen -W 'dump match exts sort promote trackers dedupe' -- "$cur"))
             return 0
             ;;
         'filesystem usage'|'filesystem du'|'fs usage'|'fs du'|'filesystems usage'|'filesystems du'|disk-usage|disk_usage|diskusage|du|usage)
@@ -2292,7 +2319,7 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent dump'|'torrents dump'|torrent-dump|torrent_dump|torrentdump|torrents-dump|torrents_dump|torrentsdump|'torrent dump '*|'torrents dump '*|'torrent-dump '*|'torrent_dump '*|'torrentdump '*|'torrents-dump '*|'torrents_dump '*|'torrentsdump '*)
+        'torrent dump'|'torrents dump'|'torrent dump '*|'torrents dump '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --trackers --from-json --json' -- "$cur"))
                 return 0
@@ -2382,15 +2409,6 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
-        'torrent match'|'torrents match'|torrent-match|torrent_match|torrentmatch|'torrent match '*|'torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
-            if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --threads --min-pieces --threshold --add --add-to-qbittorrent --start --skip-checking --host --port --username --password' -- "$cur"))
-                return 0
-            fi
-            compopt -o default 2>/dev/null || true
-            COMPREPLY=()
-            return 0
-            ;;
         'torrent match-files'|'torrents match-files'|torrent-match-files|torrent_match_files|torrentmatchfiles|'torrent match-files '*|'torrents match-files '*|'torrent-match-files '*|'torrent_match_files '*|'torrentmatchfiles '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --all --same-extension --no-same-extension --same-ext --no-same-ext --check --recheck --host --port --username --password --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
@@ -2403,15 +2421,6 @@ _lb_complete() {
         'torrent prioritize'|'torrents prioritize'|torrent-prioritize|torrent_prioritize|torrentprioritize|torrents-prioritize|torrents_prioritize|torrentsprioritize|'torrent prioritize '*|'torrents prioritize '*|'torrent-prioritize '*|'torrent_prioritize '*|'torrentprioritize '*|'torrents-prioritize '*|'torrents_prioritize '*|'torrentsprioritize '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --host --port --username --password --stop-words --ignore-words --duplicates --no-duplicates --dups --no-dups --unique --no-unique --uniq --no-uniq -U --regex-sort -rs --regexs -re --word-sorts -ws -wu --line-sorts -ls -lu --compat --preprocess --no-preprocess --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
-                return 0
-            fi
-            compopt -o default 2>/dev/null || true
-            COMPREPLY=()
-            return 0
-            ;;
-        'torrent promote'|'torrents promote'|torrent-promote|torrent_promote|torrentpromote|torrents-promote|torrents_promote|torrentspromote|'torrent promote '*|'torrents promote '*|'torrent-promote '*|'torrent_promote '*|'torrentpromote '*|'torrents-promote '*|'torrents_promote '*|'torrentspromote '*)
-            if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --out -o -n --tracker-dirnames --trackers --reverse -r --file-count --count --average --avg --priority --median --mid --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --from-json --json' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
@@ -2653,7 +2662,7 @@ _lb_complete() {
             return 0
             ;;
         torrent|torrents)
-            COMPREPLY=($(compgen -W 'allocate info start remaining dump match match-files audit xfer setting refresh file-counts file-priority errors exfoliate trumped prioritize dedupe promote set-defaults' -- "$cur"))
+            COMPREPLY=($(compgen -W 'allocate info start remaining match-files audit xfer setting refresh file-counts file-priority errors exfoliate trumped prioritize dedupe set-defaults dump' -- "$cur"))
             return 0
             ;;
         video|videos)

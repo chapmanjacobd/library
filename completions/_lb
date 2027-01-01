@@ -570,9 +570,33 @@ _lb() {
             _files
             return
             ;;
+        'filesystem torrents dump'|'fs torrents dump'|'filesystems torrents dump'|'torrent-dump'|'torrent_dump'|'torrentdump'|'torrents-dump'|'torrents_dump'|'torrentsdump'|'filesystem torrents dump '*|'fs torrents dump '*|'filesystems torrents dump '*|'torrent-dump '*|'torrent_dump '*|'torrentdump '*|'torrents-dump '*|'torrents_dump '*|'torrentsdump '*)
+            if [[ $cur == -* ]]; then
+                compadd -- '-h' '--help' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--trackers' '--from-json' '--json'
+                return
+            fi
+            _files
+            return
+            ;;
         'filesystem torrents exts'|'fs torrents exts'|'filesystems torrents exts'|'torrents-exts'|'torrents_exts'|'torrentsexts'|'filesystem torrents exts '*|'fs torrents exts '*|'filesystems torrents exts '*|'torrents-exts '*|'torrents_exts '*|'torrentsexts '*)
             if [[ $cur == -* ]]; then
                 compadd -- '-h' '--help' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--from-json' '--json'
+                return
+            fi
+            _files
+            return
+            ;;
+        'filesystem torrents match'|'fs torrents match'|'filesystems torrents match'|'torrent-match'|'torrent_match'|'torrentmatch'|'filesystem torrents match '*|'fs torrents match '*|'filesystems torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
+            if [[ $cur == -* ]]; then
+                compadd -- '-h' '--help' '--threads' '--min-pieces' '--threshold' '--add' '--add-to-qbittorrent' '--start' '--skip-checking' '--host' '--port' '--username' '--password'
+                return
+            fi
+            _files
+            return
+            ;;
+        'filesystem torrents promote'|'fs torrents promote'|'filesystems torrents promote'|'torrents-promote'|'torrents_promote'|'torrentspromote'|'filesystem torrents promote '*|'fs torrents promote '*|'filesystems torrents promote '*|'torrents-promote '*|'torrents_promote '*|'torrentspromote '*)
+            if [[ $cur == -* ]]; then
+                compadd -- '-h' '--help' '--out' '-o' '-n' '--tracker-dirnames' '--trackers' '--reverse' '-r' '--file-count' '--count' '--average' '--avg' '--priority' '--median' '--mid' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--from-json' '--json'
                 return
             fi
             _files
@@ -1474,8 +1498,11 @@ _lb() {
             ;;
         'filesystem torrents'|'fs torrents'|'filesystems torrents')
             local -a commands=(
+                'dump:Print torrent file info'
+                'match:Match files on disk against torrent piece hashes'
                 'exts:Count file extensions inside .torrent files'
                 'sort:Sort .torrent files into complete, partial, and new folders'
+                'promote:Sort torrent files by size and move the top matches to a start directory'
                 'trackers:trackers command'
                 'dedupe:Find duplicate .torrent files by file list, date, suffix pair, or name similarity'
             )
@@ -2296,7 +2323,7 @@ _lb() {
             _files
             return
             ;;
-        'torrent dump'|'torrents dump'|'torrent-dump'|'torrent_dump'|'torrentdump'|'torrents-dump'|'torrents_dump'|'torrentsdump'|'torrent dump '*|'torrents dump '*|'torrent-dump '*|'torrent_dump '*|'torrentdump '*|'torrents-dump '*|'torrents_dump '*|'torrentsdump '*)
+        'torrent dump'|'torrents dump'|'torrent dump '*|'torrents dump '*)
             if [[ $cur == -* ]]; then
                 compadd -- '-h' '--help' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--trackers' '--from-json' '--json'
                 return
@@ -2380,14 +2407,6 @@ _lb() {
             _files
             return
             ;;
-        'torrent match'|'torrents match'|'torrent-match'|'torrent_match'|'torrentmatch'|'torrent match '*|'torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
-            if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help' '--threads' '--min-pieces' '--threshold' '--add' '--add-to-qbittorrent' '--start' '--skip-checking' '--host' '--port' '--username' '--password'
-                return
-            fi
-            _files
-            return
-            ;;
         'torrent match-files'|'torrents match-files'|'torrent-match-files'|'torrent_match_files'|'torrentmatchfiles'|'torrent match-files '*|'torrents match-files '*|'torrent-match-files '*|'torrent_match_files '*|'torrentmatchfiles '*)
             if [[ $cur == -* ]]; then
                 compadd -- '-h' '--help' '--all' '--same-extension' '--no-same-extension' '--same-ext' '--no-same-ext' '--check' '--recheck' '--host' '--port' '--username' '--password' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
@@ -2399,14 +2418,6 @@ _lb() {
         'torrent prioritize'|'torrents prioritize'|'torrent-prioritize'|'torrent_prioritize'|'torrentprioritize'|'torrents-prioritize'|'torrents_prioritize'|'torrentsprioritize'|'torrent prioritize '*|'torrents prioritize '*|'torrent-prioritize '*|'torrent_prioritize '*|'torrentprioritize '*|'torrents-prioritize '*|'torrents_prioritize '*|'torrentsprioritize '*)
             if [[ $cur == -* ]]; then
                 compadd -- '-h' '--help' '--host' '--port' '--username' '--password' '--stop-words' '--ignore-words' '--duplicates' '--no-duplicates' '--dups' '--no-dups' '--unique' '--no-unique' '--uniq' '--no-uniq' '-U' '--regex-sort' '-rs' '--regexs' '-re' '--word-sorts' '-ws' '-wu' '--line-sorts' '-ls' '-lu' '--compat' '--preprocess' '--no-preprocess' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
-                return
-            fi
-            _files
-            return
-            ;;
-        'torrent promote'|'torrents promote'|'torrent-promote'|'torrent_promote'|'torrentpromote'|'torrents-promote'|'torrents_promote'|'torrentspromote'|'torrent promote '*|'torrents promote '*|'torrent-promote '*|'torrent_promote '*|'torrentpromote '*|'torrents-promote '*|'torrents_promote '*|'torrentspromote '*)
-            if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help' '--out' '-o' '-n' '--tracker-dirnames' '--trackers' '--reverse' '-r' '--file-count' '--count' '--average' '--avg' '--priority' '--median' '--mid' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--from-json' '--json'
                 return
             fi
             _files
@@ -2779,8 +2790,6 @@ _lb() {
                 'info:List torrents (qBittorrent-nox)'
                 'start:Start torrents (qBittorrent-nox)'
                 'remaining:Overview of torrents by mountpoint (qBittorrent-nox)'
-                'dump:Print torrent file info'
-                'match:Match files on disk against torrent piece hashes'
                 'match-files:Match qBittorrent file paths to existing files'
                 'audit:Find qBittorrent duplicate and orphan files'
                 'xfer:Show qBittorrent transfer status and speeds'
@@ -2792,8 +2801,8 @@ _lb() {
                 'trumped:Tag completed qBittorrent torrents reported deleted by their tracker'
                 'prioritize:Rank incomplete library-tagged torrents and move the best to the queue bottom'
                 'dedupe:Find and remove duplicate qBittorrent torrents across hosts'
-                'promote:Sort torrent files by size and move the top matches to a start directory'
                 'set-defaults:Apply default qBittorrent speed limits and queue settings'
+                'dump:Print torrent file info'
             )
             _describe -t commands 'command' commands
             return

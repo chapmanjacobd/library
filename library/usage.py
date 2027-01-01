@@ -2353,22 +2353,22 @@ torrents_start = """library torrent start [--prefix /mnt/d/] [--match-path] [--m
     normally.
 """
 
-torrents_dump = """library torrent dump [--trackers] PATH ...
+torrents_dump = """library filesystem torrents dump [--trackers] PATH ...
 
     View torrent file metadata via libtorrent
 
     Aggregate torrent metadata by tracker domain:
 
-        library torrent dump --trackers PATH ...
+        library filesystem torrents dump --trackers PATH ...
 """
 
-torrent_match = """library torrent match TORRENT_DIRECTORY SEARCH_DIRECTORY ...
+torrent_match = """library filesystem torrents match TORRENT_DIRECTORY SEARCH_DIRECTORY ...
 
     Match files on disk against torrent piece hashes. Files are indexed by size
     first, then checked against pieces that are wholly contained in each torrent
     file. Partial boundary pieces are reported as unchecked.
 
-        library torrent match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
+        library filesystem torrents match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
 
     Use --min-pieces to require more than one matching piece.
     Use --threshold 95 to require at least 95% of each torrent's bytes to match
@@ -2494,13 +2494,13 @@ torrents_dedupe = """library torrent dedupe [--hashes] [--cross-seed] [--min-age
 """
 
 
-torrents_promote = """library torrent promote [--out DIR] [-n N] [--trackers] PATH ...
+torrents_promote = """library filesystem torrents promote [--out DIR] [-n N] [--trackers] PATH ...
 
     Sort .torrent files by total/average/median file size or file count and
     move the top N to ../start (optionally grouped by tracker domain).
 
-        library torrent promote ~/Downloads
-        library torrent promote --reverse --avg -n 5 ~/Downloads
+        library filesystem torrents promote ~/Downloads
+        library filesystem torrents promote --reverse --avg -n 5 ~/Downloads
 """
 
 

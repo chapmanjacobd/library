@@ -188,8 +188,6 @@ progs = {
         "torrent info": "List torrents (qBittorrent-nox)",
         "torrent start": "Start torrents (qBittorrent-nox)",
         "torrent remaining": "Overview of torrents by mountpoint (qBittorrent-nox)",
-        "torrent dump": "Print torrent file info",
-        "torrent match": "Match files on disk against torrent piece hashes",
         "torrent match-files": "Match qBittorrent file paths to existing files",
         "torrent audit": "Find qBittorrent duplicate and orphan files",
         "torrent xfer": "Show qBittorrent transfer status and speeds",
@@ -201,12 +199,14 @@ progs = {
         "torrent trumped": "Tag completed qBittorrent torrents reported deleted by their tracker",
         "torrent prioritize": "Rank incomplete library-tagged torrents and move the best to the queue bottom",
         "torrent dedupe": "Find and remove duplicate qBittorrent torrents across hosts",
-        "torrent promote": "Sort torrent files by size and move the top matches to a start directory",
         "torrent set-defaults": "Apply default qBittorrent speed limits and queue settings",
     },
     "Torrent file subcommands": {
+        "filesystem torrents dump": "Print torrent file info",
+        "filesystem torrents match": "Match files on disk against torrent piece hashes",
         "filesystem torrents exts": "Count file extensions inside .torrent files",
         "filesystem torrents sort": "Sort .torrent files into complete, partial, and new folders",
+        "filesystem torrents promote": "Sort torrent files by size and move the top matches to a start directory",
         "filesystem torrents trackers remove": "Remove tracker URLs from .torrent files unless allowlisted",
         "filesystem torrents trackers rename": "Rewrite tracker URL substrings in .torrent files",
         "filesystem torrents dedupe": "Find duplicate .torrent files by file list, date, suffix pair, or name similarity",
@@ -310,6 +310,7 @@ NESTED_COMMAND_ALIASES = {
 NESTED_PATH_ALIASES = {
     ("video", "create", "images"): ("video", "create", "slideshow"),
     ("text", "convert"): ("document", "convert"),
+    ("torrent", "dump"): ("filesystem", "torrents", "dump"),
 }
 
 for _group in NESTED_COMMANDS:
@@ -420,6 +421,20 @@ def _canonical_nested_path(path: list[str]) -> tuple[str, ...]:
     return canonical_path
 
 
+def _nested_path_alias_delta(path: list[str]) -> int:
+    if not path:
+        return 0
+
+    normalized_path = (
+        NESTED_GROUP_ALIASES.get(path[0], path[0]),
+        *[NESTED_COMMAND_ALIASES.get(part, part) for part in path[1:]],
+    )
+    for alias, target in NESTED_PATH_ALIASES.items():
+        if normalized_path[: len(alias)] == alias:
+            return len(alias) - len(target)
+    return 0
+
+
 def nested_target(path: list[str]) -> tuple[str, int] | None:
     if not path:
         return None
@@ -427,7 +442,7 @@ def nested_target(path: list[str]) -> tuple[str, int] | None:
     canonical_path = _canonical_nested_path(path)
     target = _nested_target_canonical(list(canonical_path))
     if target is not None:
-        return target
+        return target[0], target[1] + _nested_path_alias_delta(path)
 
     # Also accept compact spellings such as `db fs update` for `database update filesystem`
     # (the resource and the operation swapped), regardless of which group alias was used.

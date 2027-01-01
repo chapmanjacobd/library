@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from library.torrent import torrent_match
+from library.filesystem.torrents import match as torrent_match
 from library.torrent import torrents_start
-from library.torrent.torrent_match import TorrentFile, contained_piece_spans, match_file
+from library.filesystem.torrents.match import TorrentFile, contained_piece_spans, match_file
 
 
 class FakeStorage:
