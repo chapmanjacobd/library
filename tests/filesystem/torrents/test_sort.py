@@ -3,6 +3,17 @@ from types import SimpleNamespace
 from library.filesystem.torrents import sort
 
 
+class FakeStorage:
+    def __init__(self, names):
+        self.names = names
+
+    def num_files(self):
+        return len(self.names)
+
+    def file_path(self, index):
+        return self.names[index]
+
+
 def test_check_torrents_moves_complete_partial_and_new(tmp_path, monkeypatch):
     torrent_dir = tmp_path / "torrents"
     files_dir = tmp_path / "files"
@@ -19,9 +30,7 @@ def test_check_torrents_moves_complete_partial_and_new(tmp_path, monkeypatch):
     monkeypatch.setattr(
         sort,
         "load_torrent",
-        lambda path: SimpleNamespace(
-            files=[SimpleNamespace(name=name) for name in torrents[path.name]]
-        ),
+        lambda path: SimpleNamespace(files=lambda: FakeStorage(torrents[path.name])),
     )
 
     sort.check_torrents(torrent_dir, files_dir)

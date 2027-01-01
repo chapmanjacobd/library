@@ -18,11 +18,12 @@ def parse_args():
 def check_torrents(torrent_folder: Path, files_folder: Path) -> None:
     for torrent_file in torrent_folder.glob("*.torrent"):
         torrent = load_torrent(torrent_file)
+        storage = torrent.files()
 
         no_files_exist = True
         all_files_exist = True
-        for file in torrent.files:
-            path = files_folder / file.name
+        for index in range(storage.num_files()):
+            path = files_folder / storage.file_path(index)
             if path.exists() and path.stat().st_size > 0:
                 no_files_exist = False
             else:

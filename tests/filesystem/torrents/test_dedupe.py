@@ -97,7 +97,7 @@ def test_show_similar_torrents_calls_cluster_paths_with_args(monkeypatch, capsys
         return [{"grouped_paths": paths, "common_path": "/tmp"}]
 
     monkeypatch.setattr(dedupe.cluster_sort, "cluster_paths", fake_cluster_paths)
-    monkeypatch.setattr(dedupe, "load_torrent", lambda _path: SimpleNamespace(total_size=100))
+    monkeypatch.setattr(dedupe, "load_torrent", lambda _path: SimpleNamespace(total_size=lambda: 100))
 
     args = SimpleNamespace(
         paths=["a.torrent", "b.torrent"],
@@ -131,7 +131,7 @@ def test_dedupe_by_date_expands_directories_recursively(tmp_path, monkeypatch, c
     monkeypatch.setattr(
         dedupe,
         "load_torrent",
-        lambda path: SimpleNamespace(files=[SimpleNamespace(length=len(path.name))]),
+        lambda path: SimpleNamespace(total_size=lambda: len(path.name)),
     )
     args = SimpleNamespace(
         paths=[str(tmp_path)],

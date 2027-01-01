@@ -8,24 +8,26 @@ from urllib.parse import urlparse
 import humanize
 
 from library import usage
-from library.utils import arggroups, argparse_utils, iterables
+from library.filesystem.torrents._common import load_torrent
+from library.utils import arggroups, argparse_utils
 from library.utils.log_utils import log
 
 
-def load_torrent(path: Path):
-    from torrentool.api import Torrent
-
-    return Torrent.from_file(path)
-
-
 def get_tracker_dirname(torrent) -> str | None:
-    if torrent.announce_urls is None:
+    trackers = list(torrent.trackers())
+    if not trackers:
         return torrent.source
 
-    log.debug(torrent.announce_urls)
+    log.debug(trackers)
 
-    for tracker in iterables.flatten(torrent.announce_urls):
-        url = urlparse(tracker)
+    for tracker in sorted(trackers, key=lambda tracker: (tracker.source, tracker.tier)):
+        try:
+            tracker_url = tracker.url
+        except UnicodeDecodeError:
+            continue
+        if not tracker_url:
+            continue
+        url = urlparse(tracker_url)
         host = url.hostname or ""
         domain = ".".join(host.rsplit(".", 2)[-2:]).lower()
         return f"seed/{domain}"
@@ -45,11 +47,13 @@ def _size_value(args, file_sizes: list[int]):
 
 def _extract_torrent_file(args, torrent_file: Path):
     torrent = load_torrent(torrent_file)
+    storage = torrent.files()
+    file_paths = [storage.file_path(index) for index in range(storage.num_files())]
+    file_sizes = [storage.file_size(index) for index in range(storage.num_files())]
 
-    if args.ext and not set(args.ext).intersection(Path(file.name).suffix[1:] for file in torrent.files):
+    if args.ext and not set(args.ext).intersection(Path(file_path).suffix[1:] for file_path in file_paths):
         return None
 
-    file_sizes = [file.length for file in torrent.files]
     torrent_size = _size_value(args, file_sizes)
 
     dir_name = Path(args.out) if args.out else torrent_file.parent / ".." / "start"

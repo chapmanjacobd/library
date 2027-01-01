@@ -27,7 +27,7 @@ def count_extensions(paths) -> Counter:
     exts = Counter()
     for torrent_file in torrent_paths:
         for file in torrent_files(torrent_file):
-            exts[Path(file.name).suffix] += 1
+            exts[Path(file).suffix] += 1
     return exts
 
 

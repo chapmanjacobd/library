@@ -233,7 +233,7 @@ def dedupe_by_date(args) -> None:
             except Exception:
                 print(file)
                 raise
-            sizes[file] = sum(f.length for f in torrent.files)
+            sizes[file] = int(torrent.total_size())
         file_to_remove = max(files, key=lambda f: sizes[f])
         if args.delete_files and not args.simulate:
             _remove_file(file_to_remove)
@@ -258,7 +258,7 @@ def find_suffix_pairs(paths):
 
 
 def _torrent_total_size(path: Path) -> int:
-    return sum(f.length for f in load_torrent(path).files)
+    return int(load_torrent(path).total_size())
 
 
 def dedupe_suffix_pairs(args) -> None:
@@ -285,7 +285,7 @@ def show_similar_torrents(args) -> None:
         print("Duplicate groups:")
 
     for group in groups:
-        torrents = [(path, load_torrent(Path(path)).total_size) for path in group["grouped_paths"]]
+        torrents = [(path, int(load_torrent(Path(path)).total_size())) for path in group["grouped_paths"]]
         torrents = sorted(torrents, key=operator.itemgetter(1), reverse=not args.small)
 
         if args.only_originals:
