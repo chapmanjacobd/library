@@ -42,6 +42,7 @@ def audit_torrents(torrents, excluded=(), file_getter=torrents_info.torrent_file
     filesystem_paths = set()
     known_by_path = defaultdict(dict)
     scanned_roots = set()
+    matched_by_root = defaultdict(lambda: defaultdict(int))
 
     for torrent in torrents:
         torrent_name = str(getattr(torrent, "name", "torrent"))
@@ -62,17 +63,20 @@ def audit_torrents(torrents, excluded=(), file_getter=torrents_info.torrent_file
                 candidate = root if root.is_file() else root / relative
                 if candidate.is_file():
                     known_by_path[candidate.resolve()][torrent_key] = torrent_name
+                    matched_by_root[torrent_key][root] += 1
 
     duplicates = {
-        path: set(torrent_names.values())
-        for path, torrent_names in known_by_path.items()
-        if len(torrent_names) > 1
+        path: set(torrent_names.values()) for path, torrent_names in known_by_path.items() if len(torrent_names) > 1
     }
     orphans = sorted(filesystem_paths - set(known_by_path))
+    multi_root = {
+        torrent_key: dict(root_counts) for torrent_key, root_counts in matched_by_root.items() if len(root_counts) > 1
+    }
     return {
         "scanned_roots": sorted(scanned_roots),
         "duplicates": duplicates,
         "orphans": orphans,
+        "multi_root": multi_root,
     }
 
 
@@ -84,6 +88,14 @@ def torrent_audit() -> None:
     if args.dirs:
         for path in result["scanned_roots"]:
             print("DIRECTORY", path, sep="\t")
+
+    for torrent_key, root_counts in result["multi_root"].items():
+        print(
+            "MULTI_ROOT",
+            torrent_key,
+            ", ".join(f"{root}={count}" for root, count in sorted(root_counts.items())),
+            sep="\t",
+        )
 
     duplicates = result["duplicates"]
     print(f"DUPLICATES\t{len(duplicates)}")
