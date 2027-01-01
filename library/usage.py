@@ -2424,6 +2424,16 @@ torrents_file_counts = """library torrent file-counts [--folders]
 """
 
 
+torrents_file_priority = """library torrent file-priority [--priority 0] PATH ...
+
+    Set the qBittorrent file priority for incomplete torrent files matching PATH
+    values read from arguments or stdin.
+
+        library torrent file-priority /mnt/downloads/file.mkv
+        library torrent file-priority --priority 0 /mnt/downloads/file.mkv
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox

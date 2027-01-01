@@ -194,6 +194,7 @@ progs = {
         "torrent xfer": "Show qBittorrent transfer status and speeds",
         "torrent setting": "Show or update a qBittorrent preference",
         "torrent file-counts": "Print torrent total size and file count by torrent or folder",
+        "torrent file-priority": "Set qBittorrent file priority for incomplete torrent files by path",
     },
     "Database updating subcommands": {
         "database update filesystem": "Update local media",
