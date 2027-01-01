@@ -187,10 +187,10 @@ def dedupe_exact(args) -> None:
         _print_delete_rationale(sorted_metadata)
         duplicate = choose_duplicate(sorted_group)
         if args.simulate:
-            print("Would remove", duplicate["path"])
+            print("Would trash", duplicate["path"])
             continue
         if args.no_confirm or devices.confirm("Delete?"):
-            _remove_file(duplicate["path"])
+            shell_utils.trash(args, duplicate["path"])
 
 
 def recursive_torrents(paths) -> list[Path]:
