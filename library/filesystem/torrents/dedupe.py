@@ -14,6 +14,7 @@ from library.utils import arggroups, argparse_utils, devices, nums, printing, sh
 
 DEFAULT_MIN_SIZE = 2 * 1024 * 1024
 MIN_FILES = 2
+SIMILARITY_THRESHOLD = 0.3
 DATE_PATTERN = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
 
@@ -28,8 +29,12 @@ def parse_args():
     parser.add_argument("--size", action="store_true", help="Similar mode: print total size")
     parser.add_argument("--only-duplicates", action="store_true", help="Similar mode: print only duplicates")
     parser.add_argument("--only-originals", action="store_true", help="Similar mode: print only originals")
-    parser.add_argument("--min-size", type=nums.human_to_bytes, default="2MiB", help="Minimum file size for overlap checks")
+    parser.add_argument(
+        "--min-size", type=nums.human_to_bytes, default="2MiB", help="Minimum file size for overlap checks"
+    )
     parser.add_argument("-r", "--remove", dest="delete_files", action="store_true", help="Delete selected files")
+    arggroups.text_filtering(parser)
+    arggroups.cluster_sort(parser)
     arggroups.debug(parser)
     arggroups.paths_or_stdin(parser)
     args = parser.parse_args()
@@ -48,47 +53,53 @@ def _torrent_paths(paths) -> list[Path]:
     return torrent_files
 
 
-def _overlap_duplicate(first_files, second_files, min_size) -> bool:
-    if not first_files or not second_files:
-        return False
+def _compare_file_lists(first_files, second_files, min_size) -> tuple[bool, float | None]:
     if first_files == second_files:
-        return True
-    if (
-        len(first_files) >= MIN_FILES
-        and len(first_files) == len(second_files)
-        and sorted(f["size"] for f in first_files) == sorted(f["size"] for f in second_files)
-    ):
-        return True
+        return True, None
+
+    if len(first_files) > 1 and len(first_files) == len(second_files):
+        sizes1 = sorted(file["size"] for file in first_files)
+        sizes2 = sorted(file["size"] for file in second_files)
+        return sizes1 == sizes2, None
 
     if not (
         (len(first_files) >= MIN_FILES and len(second_files) > MIN_FILES)
         or (len(first_files) > MIN_FILES and len(second_files) >= MIN_FILES)
     ):
-        return False
-    lengths_set1 = {f["size"] for f in first_files if f["size"] > min_size}
-    lengths_set2 = {f["size"] for f in second_files if f["size"] > min_size}
+        return False, None
+
+    lengths_set1 = {file["size"] for file in first_files if file["size"] > min_size}
+    lengths_set2 = {file["size"] for file in second_files if file["size"] > min_size}
     if not lengths_set1 or not lengths_set2:
-        return False
-    return lengths_set1.issubset(lengths_set2) or lengths_set1.issuperset(lengths_set2)
+        return False, None
+
+    is_dupe = lengths_set1.issubset(lengths_set2) or lengths_set1.issuperset(lengths_set2)
+    overlap_lengths = lengths_set1.intersection(lengths_set2)
+    similarity = len(overlap_lengths) / len(first_files)
+    return is_dupe, similarity if similarity > SIMILARITY_THRESHOLD else None
 
 
-def find_duplicate_groups(torrents, min_size=DEFAULT_MIN_SIZE):
+def _overlap_duplicate(first_files, second_files, min_size) -> bool:
+    return _compare_file_lists(first_files, second_files, min_size)[0]
+
+
+def find_duplicate_groups(torrents, min_size=DEFAULT_MIN_SIZE, on_similar=None):
     duplicate_groups = []
-    used = set()
     for index, (path1, torrent1) in enumerate(torrents):
-        if path1 in used:
-            continue
         group = [(path1, torrent1)]
         for path2, torrent2 in torrents[index + 1 :]:
-            if path2 in used:
-                continue
-            if _overlap_duplicate(torrent1["files"], torrent2["files"], min_size):
+            is_dupe, similarity = _compare_file_lists(torrent1["files"], torrent2["files"], min_size)
+            if similarity is not None and on_similar is not None:
+                on_similar(torrent1, torrent2, similarity)
+            if is_dupe:
                 group.append((path2, torrent2))
-                used.add(path2)
         if len(group) > 1:
-            used.add(path1)
             duplicate_groups.append(group)
     return duplicate_groups
+
+
+def _resolved_time_uploaded(metadata) -> int | float:
+    return metadata.get("time_uploaded") or metadata.get("time_modified") or metadata.get("time_created") or 0
 
 
 def _detail_row(metadata) -> dict:
@@ -99,18 +110,25 @@ def _detail_row(metadata) -> dict:
     }
     return detail | {
         "size": strings.file_size(metadata["size"]),
-        "time_uploaded": strings.relative_datetime(metadata["time_uploaded"]),
+        "time_uploaded": strings.relative_datetime(_resolved_time_uploaded(metadata)),
     }
 
 
-def _comparison_table(first, second) -> None:
-    printing.table([_detail_row(first), _detail_row(second)])
+def _comparison_table(*metadatas) -> None:
+    printing.table([_detail_row(metadata) for metadata in metadatas])
+
+
+def _print_similar(first, second, similarity) -> None:
+    print()
+    print(strings.percent(similarity), "similar:")
+    _comparison_table(first, second)
+    print()
 
 
 def choose_duplicate(group):
     sorted_group = sorted(
         (metadata for _path, metadata in group),
-        key=lambda d: d["time_uploaded"] or d["time_modified"] or d["time_created"] or 0,
+        key=_resolved_time_uploaded,
     )
     first = sorted_group[0]
     second = sorted_group[1]
@@ -127,32 +145,52 @@ def choose_duplicate(group):
     return sorted_group[0]
 
 
+def _print_delete_rationale(sorted_metadata):
+    first = sorted_metadata[0]
+    second = sorted_metadata[1]
+    first_files = first["files"]
+    second_files = second["files"]
+    if len(first_files) != len(second_files):
+        lengths_set1 = {f["size"] for f in first_files}
+        lengths_set2 = {f["size"] for f in second_files}
+        if lengths_set1.issubset(lengths_set2):
+            print("Delete left (Older, fewer files)")
+        elif lengths_set1.issuperset(lengths_set2):
+            print("Delete right (Newer, fewer files)")
+        else:
+            print("Delete left (Older, file lists differ)")
+    else:
+        print("Delete left (Older, same file count)")
+
+
+def _remove_file(path) -> None:
+    try:
+        Path(path).unlink()
+    except OSError as exc:
+        print(f"Error removing {path}: {exc}")
+
+
 def dedupe_exact(args) -> None:
     torrent_files = recursive_torrents(args.paths)
     with ThreadPoolExecutor() as executor:
         metadata_results = executor.map(torrents_add.extract_metadata, torrent_files)
     torrents = list(zip(torrent_files, metadata_results, strict=True))
-    groups = find_duplicate_groups(torrents, min_size=args.min_size)
+    groups = find_duplicate_groups(torrents, min_size=args.min_size, on_similar=_print_similar)
 
     print()
     print(f"Exact duplicate groups ({len(groups)}):")
     for group in sorted(groups, key=len, reverse=True):
-        sorted_group = sorted(
-            group,
-            key=lambda item: item[1]["time_uploaded"]
-            or item[1]["time_modified"]
-            or item[1]["time_created"]
-            or 0,
-        )
-        for index in range(len(sorted_group) - 1):
-            _comparison_table(sorted_group[index][1], sorted_group[index + 1][1])
+        sorted_group = sorted(group, key=lambda item: _resolved_time_uploaded(item[1]))
+        _comparison_table(*(metadata for _path, metadata in sorted_group))
         print()
-        duplicate = choose_duplicate(group)
+        sorted_metadata = [metadata for _path, metadata in sorted_group]
+        _print_delete_rationale(sorted_metadata)
+        duplicate = choose_duplicate(sorted_group)
         if args.simulate:
-            print("Would trash", duplicate["path"])
+            print("Would remove", duplicate["path"])
             continue
         if args.no_confirm or devices.confirm("Delete?"):
-            shell_utils.trash(args, duplicate["path"])
+            _remove_file(duplicate["path"])
 
 
 def recursive_torrents(paths) -> list[Path]:
@@ -181,7 +219,7 @@ def group_by_date(paths) -> dict[str, list[Path]]:
 
 
 def dedupe_by_date(args) -> None:
-    paths = list(args.paths)
+    paths = list(shell_utils.gen_paths(args, [".torrent"]))
     clusters = group_by_date(paths)
     originals = 0
     for date, files in clusters.items():
@@ -190,11 +228,15 @@ def dedupe_by_date(args) -> None:
         print(len(files), date, sep="\t")
         sizes = {}
         for file in files:
-            torrent = load_torrent(file)
+            try:
+                torrent = load_torrent(file)
+            except Exception:
+                print(file)
+                raise
             sizes[file] = sum(f.length for f in torrent.files)
         file_to_remove = max(files, key=lambda f: sizes[f])
         if args.delete_files and not args.simulate:
-            shell_utils.trash(args, file_to_remove)
+            _remove_file(file_to_remove)
         else:
             for path, size in sizes.items():
                 print("\t", strings.file_size(size), path)
@@ -225,7 +267,7 @@ def dedupe_suffix_pairs(args) -> None:
         duplicate_size = _torrent_total_size(duplicate_file)
         file_to_remove = duplicate_file if original_size < duplicate_size else original_file
         if args.delete_files and not args.simulate:
-            shell_utils.trash(args, file_to_remove)
+            _remove_file(file_to_remove)
         else:
             print(file_to_remove)
 
@@ -234,8 +276,10 @@ def show_similar_torrents(args) -> None:
     paths = [str(path) for path in _torrent_paths(args.paths)]
     if not paths:
         return
-    groups = cluster_sort.cluster_paths(paths, n_clusters=max(1, int(len(paths) / 2.5)))
-    groups = sorted(groups, key=lambda d: (-len(d["grouped_paths"]), -len(d["common_prefix"])))
+    if getattr(args, "clusters", None) is None:
+        args.clusters = max(1, int(len(paths) / 2.5))
+    groups = cluster_sort.cluster_paths(args, paths)
+    groups = sorted(groups, key=lambda d: (-len(d["grouped_paths"]), -len(d["common_path"])))
 
     if not args.only_originals and not args.only_duplicates:
         print("Duplicate groups:")
