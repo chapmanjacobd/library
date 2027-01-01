@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.4.3; 153 subcommands)
+    library (v4.4.3; 170 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -277,6 +277,8 @@ flat commands are now only reachable through a group (for example
     │ database optimize               │ Re-optimize database                                        │
     ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
     │ database convert                │ Convert SQLite databases to DuckDB                          │
+    ├─────────────────────────────────┼─────────────────────────────────────────────────────────────┤
+    │ database infer-types            │ Infer and optionally apply DuckDB column types              │
     ╰─────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
     File and folder subcommands:
@@ -469,42 +471,77 @@ flat commands are now only reachable through a group (for example
     ╰────────────────────┴──────────────────────────────────────────────────────╯
 
     Torrent subcommands:
-    ╭────────────────────────┬───────────────────────────────────────────────────────╮
-    │ database add torrents  │ Add torrent info to SQLite                            │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ database add computers │ Add computer info to SQLite                           │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ torrent allocate       │ Use computers.db and torrents.db to allocate torrents │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ torrent info           │ List torrents (qBittorrent-nox)                       │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ torrent start          │ Start torrents (qBittorrent-nox)                      │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ torrent remaining      │ Overview of torrents by mountpoint (qBittorrent-nox)  │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ torrent dump           │ Print torrent file info                               │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ torrent match          │ Match files on disk against torrent piece hashes      │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ torrent match-files    │ Match qBittorrent file paths to existing files        │
-    ├────────────────────────┼───────────────────────────────────────────────────────┤
-    │ torrent audit          │ Find qBittorrent duplicate and orphan files           │
-    ╰────────────────────────┴───────────────────────────────────────────────────────╯
+    ╭────────────────────────┬───────────────────────────────────────────────────────────────────────────────╮
+    │ database add torrents  │ Add torrent info to SQLite                                                    │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ database add computers │ Add computer info to SQLite                                                   │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent allocate       │ Use computers.db and torrents.db to allocate torrents                         │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent info           │ List torrents (qBittorrent-nox)                                               │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent start          │ Start torrents (qBittorrent-nox)                                              │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent remaining      │ Overview of torrents by mountpoint (qBittorrent-nox)                          │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent dump           │ Print torrent file info                                                       │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent match          │ Match files on disk against torrent piece hashes                              │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent match-files    │ Match qBittorrent file paths to existing files                                │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent audit          │ Find qBittorrent duplicate and orphan files                                   │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent xfer           │ Show qBittorrent transfer status and speeds                                   │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent setting        │ Show or update a qBittorrent preference                                       │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent file-counts    │ Print torrent total size and file count by torrent or folder                  │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent file-priority  │ Set qBittorrent file priority for incomplete torrent files by path            │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent errors         │ Show errored torrents with tracker messages                                   │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent exfoliate      │ Tag stalled qBittorrent downloads as trashed                                  │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent trumped        │ Tag completed qBittorrent torrents reported deleted by their tracker          │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent prioritize     │ Rank incomplete library-tagged torrents and move the best to the queue bottom │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent dedupe         │ Find and remove duplicate qBittorrent torrents across hosts                   │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent promote        │ Sort torrent files by size and move the top matches to a start directory      │
+    ╰────────────────────────┴───────────────────────────────────────────────────────────────────────────────╯
+
+    Torrent file subcommands:
+    ╭─────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────╮
+    │ filesystem torrents exts            │ Count file extensions inside .torrent files                                       │
+    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+    │ filesystem torrents sort            │ Sort .torrent files into complete, partial, and new folders                       │
+    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+    │ filesystem torrents trackers remove │ Remove tracker URLs from .torrent files unless allowlisted                        │
+    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+    │ filesystem torrents trackers rename │ Rewrite tracker URL substrings in .torrent files                                  │
+    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+    │ filesystem torrents dedupe          │ Find duplicate .torrent files by file list, date, suffix pair, or name similarity │
+    ╰─────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────╯
 
     Database updating subcommands:
-    ╭────────────────────────────────┬─────────────────────────────────╮
-    │ database update filesystem     │ Update local media              │
-    ├────────────────────────────────┼─────────────────────────────────┤
-    │ database update video          │ Update online video media       │
-    ├────────────────────────────────┼─────────────────────────────────┤
-    │ database update open-directory │ Update open-directory media     │
-    ├────────────────────────────────┼─────────────────────────────────┤
-    │ database update gallery        │ Update online gallery media     │
-    ├────────────────────────────────┼─────────────────────────────────┤
-    │ database update reddit         │ Update reddit media             │
-    ├────────────────────────────────┼─────────────────────────────────┤
-    │ database update links          │ Update a link-scraping database │
-    ╰────────────────────────────────┴─────────────────────────────────╯
+    ╭────────────────────────────────┬──────────────────────────────────────────────╮
+    │ database update filesystem     │ Update local media                           │
+    ├────────────────────────────────┼──────────────────────────────────────────────┤
+    │ database update video          │ Update online video media                    │
+    ├────────────────────────────────┼──────────────────────────────────────────────┤
+    │ database update open-directory │ Update open-directory media                  │
+    ├────────────────────────────────┼──────────────────────────────────────────────┤
+    │ database update gallery        │ Update online gallery media                  │
+    ├────────────────────────────────┼──────────────────────────────────────────────┤
+    │ database update reddit         │ Update reddit media                          │
+    ├────────────────────────────────┼──────────────────────────────────────────────┤
+    │ database update links          │ Update a link-scraping database              │
+    ├────────────────────────────────┼──────────────────────────────────────────────┤
+    │ database update rows           │ Update table rows from primary keys on stdin │
+    ╰────────────────────────────────┴──────────────────────────────────────────────╯
 
     Help subcommands:
     ╭─────────────┬─────────────────────────────────────────────────╮
@@ -2404,13 +2441,14 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
 <details><summary>Dedupe similar media</summary>
 
     $ library database dedupe media -h
-    usage: library database dedupe media [--audio | --filesystem | --id | --title | --same-duration] [--limit LIMIT] DATABASE
+    usage: library database dedupe media [--audio | --filesystem | --id | --title | --same-duration | --torrent-quality] [--limit LIMIT] DATABASE
 
     Dedupe your files (not to be confused with the dedupe-db subcommand)
 
     The media-type flags (--audio, --filesystem) select a `profile`; the dedupe-key
-    flags (--id, --title, --same-duration) select a `strategy`. The two axes are
-    mutually exclusive, so pick exactly one.
+    flags (--id, --title, --same-duration, --torrent-quality) select a `strategy`. The two axes are
+    mutually exclusive, so pick exactly one. Use --torrent-quality for .torrent paths,
+    optionally with --similar THRESHOLD and --mark-deleted-only.
 
     Exact file matches
 
@@ -2576,6 +2614,24 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
     A converted database is a snapshot; rerun convert after writing to the
     SQLite source. DuckDB support is optional and lives in the deluxe
     dependency group.
+
+
+</details>
+
+###### database infer-types
+
+<details><summary>Infer and optionally apply DuckDB column types</summary>
+
+    $ library database infer-types -h
+    usage: library database infer-types DATABASE TABLE [--rows 1000] [--loss] [--force] [--create] [--apply]
+
+    Sample a DuckDB table and infer the best-supported type for each column.
+    Print ALTER statements by default, or CREATE TABLE with --create. Use
+    --apply to execute generated ALTER statements; --force uses TRY_CAST.
+
+        library database infer-types video.duckdb media
+        library database infer-types --create video.duckdb media
+        library database infer-types --apply video.duckdb media
 
 
 </details>
@@ -5144,6 +5200,244 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 
 </details>
 
+###### torrent xfer
+
+<details><summary>Show qBittorrent transfer status and speeds</summary>
+
+    $ library torrent xfer -h
+    usage: library torrent xfer
+
+    Show qBittorrent connection status, download/upload speeds, limits, and totals.
+
+        library torrent xfer
+
+
+</details>
+
+###### torrent setting
+
+<details><summary>Show or update a qBittorrent preference</summary>
+
+    $ library torrent setting -h
+    usage: library torrent setting KEY [VALUE]
+
+    Show or update a qBittorrent application preference. KEY matches exactly or
+    as a substring; ambiguous substring matches prompt for selection.
+
+        library torrent setting save_path /mnt/media
+        library torrent setting dl_limit 10MiB
+
+
+</details>
+
+###### torrent file-counts
+
+<details><summary>Print torrent total size and file count by torrent or folder</summary>
+
+    $ library torrent file-counts -h
+    usage: library torrent file-counts [--folders]
+
+    Print each torrent's total size and file count as tab-separated size/count.
+    With --folders, print one totals row per directory inside each torrent.
+
+        library torrent file-counts
+        library torrent file-counts --folders
+
+
+</details>
+
+###### torrent file-priority
+
+<details><summary>Set qBittorrent file priority for incomplete torrent files by path</summary>
+
+    $ library torrent file-priority -h
+    usage: library torrent file-priority [--priority 0] PATH ...
+
+    Set the qBittorrent file priority for incomplete torrent files matching PATH
+    values read from arguments or stdin.
+
+        library torrent file-priority /mnt/downloads/file.mkv
+        library torrent file-priority --priority 0 /mnt/downloads/file.mkv
+
+
+</details>
+
+###### torrent errors
+
+<details><summary>Show errored torrents with tracker messages</summary>
+
+    $ library torrent errors -h
+    usage: library torrent errors [TORRENT_FILTERS ...]
+
+    Show errored torrents with progress, ETA, remaining bytes, and tracker
+    error messages. Accepts the same filters as `library torrent info`.
+
+        library torrent errors
+        library torrent errors --host seedbox
+
+
+</details>
+
+###### torrent exfoliate
+
+<details><summary>Tag stalled qBittorrent downloads as trashed</summary>
+
+    $ library torrent exfoliate -h
+    usage: library torrent exfoliate [--tag library-trumped]
+
+    Tag stalled, stuck, or dead incomplete torrents in qBittorrent.
+
+        library torrent exfoliate
+        library torrent exfoliate --host seedbox
+
+
+</details>
+
+###### torrent trumped
+
+<details><summary>Tag completed qBittorrent torrents reported deleted by their tracker</summary>
+
+    $ library torrent trumped -h
+    usage: library torrent trumped [--tag library-trumped]
+
+    Tag completed torrents whose tracker reports them as deleted or unregistered.
+
+        library torrent trumped
+        library torrent trumped --host seedbox
+
+
+</details>
+
+###### torrent prioritize
+
+<details><summary>Rank incomplete library-tagged torrents and move the best to the queue bottom</summary>
+
+    $ library torrent prioritize -h
+    usage: library torrent prioritize
+
+    Rank incomplete qBittorrent torrents tagged 'library' by seeders, leechers,
+    remaining size, file count, tracker count, progress, and private status,
+    then move them to the bottom of the queue in the opposite priority order.
+
+        library torrent prioritize
+
+
+</details>
+
+###### torrent dedupe
+
+<details><summary>Find and remove duplicate qBittorrent torrents across hosts</summary>
+
+    $ library torrent dedupe -h
+    usage: library torrent dedupe [--hashes] [--cross-seed] [--min-age-days N] HOST ...
+
+    Find and remove duplicate torrents in one or more qBittorrent hosts.
+    By default, compare torrent names and file sizes; younger duplicates can
+    be cross-seeded onto the original files with --cross-seed. With --hashes,
+    only remove torrents that share an info hash across hosts.
+
+        library torrent dedupe localhost:8080 seedbox:8888
+        library torrent dedupe --hashes localhost:8080 seedbox:8888
+        library torrent dedupe --cross-seed --simulate localhost:8080
+
+
+</details>
+
+###### torrent promote
+
+<details><summary>Sort torrent files by size and move the top matches to a start directory</summary>
+
+    $ library torrent promote -h
+    usage: library torrent promote [--out DIR] [-n N] [--trackers] PATH ...
+
+    Sort .torrent files by total/average/median file size or file count and
+    move the top N to ../start (optionally grouped by tracker domain).
+
+        library torrent promote ~/Downloads
+        library torrent promote --reverse --avg -n 5 ~/Downloads
+
+
+</details>
+
+### Torrent file subcommands
+
+###### filesystem torrents exts
+
+<details><summary>Count file extensions inside .torrent files</summary>
+
+    $ library filesystem torrents exts -h
+    usage: library filesystem torrents exts PATH ...
+
+    Count file extensions across the file lists of .torrent files.
+
+        library fs torrents exts ~/Downloads
+
+
+</details>
+
+###### filesystem torrents sort
+
+<details><summary>Sort .torrent files into complete, partial, and new folders</summary>
+
+    $ library filesystem torrents sort -h
+    usage: library filesystem torrents sort TORRENT_FOLDER FILES_FOLDER
+
+    Move each .torrent file into ../complete, ../partial, or ../new based on
+    whether its files exist under FILES_FOLDER.
+
+        library fs torrents sort ~/torrents ~/downloads
+
+
+</details>
+
+###### filesystem torrents trackers remove
+
+<details><summary>Remove tracker URLs from .torrent files unless allowlisted</summary>
+
+    $ library filesystem torrents trackers remove -h
+    usage: library filesystem torrents trackers remove [--allowed URL ...] PATH ...
+
+    Remove announce URLs from .torrent files unless they match --allowed.
+
+        library fs torrents trackers remove --allowed https://tracker.example/announce ~/torrents
+
+
+</details>
+
+###### filesystem torrents trackers rename
+
+<details><summary>Rewrite tracker URL substrings in .torrent files</summary>
+
+    $ library filesystem torrents trackers rename -h
+    usage: library filesystem torrents trackers rename --replace OLD=NEW PATH ...
+
+    Rewrite announce URLs in .torrent files using substring replacements.
+
+        library fs torrents trackers rename --replace tracker.example=tracker2.example ~/torrents
+
+
+</details>
+
+###### filesystem torrents dedupe
+
+<details><summary>Find duplicate .torrent files by file list, date, suffix pair, or name similarity</summary>
+
+    $ library filesystem torrents dedupe -h
+    usage: library filesystem torrents dedupe [--by-date | --suffix-pairs | --similar] PATH ...
+
+    Find duplicate .torrent files. By default, group torrents with identical
+    file lists. With --by-date, group by YYYY-MM-DD in filename. With
+    --suffix-pairs, compare _2.torrent files with their base file. With
+    --similar, cluster torrent files by filename similarity. Add -r/--remove
+    to delete selected duplicate files; --simulate previews changes.
+
+        library fs torrents dedupe ~/torrents
+        library fs torrents dedupe --by-date --remove ~/torrents
+        library fs torrents dedupe --similar --size ~/torrents
+
+
+</details>
+
 ### Database updating subcommands
 
 ###### database update filesystem
@@ -5233,6 +5527,21 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     Fetch new links from each path previously saved
 
         library database update links links.db
+
+
+</details>
+
+###### database update rows
+
+<details><summary>Update table rows from primary keys on stdin</summary>
+
+    $ library database update rows -h
+    usage: library database update rows [--pk path] DATABASE TABLE DATA
+
+    Update rows matching primary keys read from stdin. DATA is SQL assignment
+    text such as "watched=1" or "time_downloaded=unixepoch()".
+
+        printf '/m/a\n/m/b\n' | library database update rows video.db media 'watched=1'
 
 
 </details>
