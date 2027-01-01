@@ -64,6 +64,7 @@ def sort_media(args, media):
     return sorted(
         media,
         key=lambda d: (
+            d["num_complete"] > 0,
             d["progress"] > 0,
             d["progress"] > PROGRESS_THRESHOLD,
             d["private"],
