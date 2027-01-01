@@ -2520,6 +2520,14 @@ torrents_trackers_remove = """library filesystem torrents trackers remove [--all
 """
 
 
+torrents_trackers_rename = """library filesystem torrents trackers rename --replace OLD=NEW PATH ...
+
+    Rewrite announce URLs in .torrent files using substring replacements.
+
+        library fs torrents trackers rename --replace tracker.example=tracker2.example ~/torrents
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
