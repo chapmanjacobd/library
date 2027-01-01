@@ -2472,6 +2472,19 @@ torrents_prioritize = """library torrent prioritize
 """
 
 
+torrents_dedupe = """library torrent dedupe [--hashes] [--cross-seed] [--min-age-days N] HOST ...
+
+    Find and remove duplicate torrents in one or more qBittorrent hosts.
+    By default, compare torrent names and file sizes; younger duplicates can
+    be cross-seeded onto the original files with --cross-seed. With --hashes,
+    only remove torrents that share an info hash across hosts.
+
+        library torrent dedupe localhost:8080 seedbox:8888
+        library torrent dedupe --hashes localhost:8080 seedbox:8888
+        library torrent dedupe --cross-seed --simulate localhost:8080
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox

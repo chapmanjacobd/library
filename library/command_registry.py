@@ -172,6 +172,7 @@ COMMANDS = (
     CommandSpec('torrent exfoliate', 'torrents-exfoliate', ('torrent-exfoliate',), 'library.torrent.torrents_exfoliate.torrents_exfoliate'),
     CommandSpec('torrent trumped', 'torrents-trumped', ('torrent-trumped',), 'library.torrent.torrents_trumped.torrents_trumped'),
     CommandSpec('torrent prioritize', 'torrents-prioritize', ('torrent-prioritize',), 'library.torrent.torrents_prioritize.torrents_prioritize'),
+    CommandSpec('torrent dedupe', 'torrents-dedupe', ('torrent-dedupe',), 'library.torrent.torrents_dedupe.torrents_dedupe'),
     CommandSpec('database update filesystem', 'fs-update', ('filesystem-update', 'xu'), 'library.database.add.fs_add.fs_update'),
     CommandSpec('database update video', 'tube-update', ('dlupdate', 'tu'), 'library.database.add.tube_add.tube_update'),
     CommandSpec('database update open-directory', 'web-update', ('web-dir-update',), 'library.database.add.web_add.web_update'),
