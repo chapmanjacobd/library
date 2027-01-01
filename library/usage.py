@@ -2414,6 +2414,16 @@ torrents_setting = """library torrent setting KEY [VALUE]
 """
 
 
+torrents_file_counts = """library torrent file-counts [--folders]
+
+    Print each torrent's total size and file count as tab-separated size/count.
+    With --folders, print one totals row per directory inside each torrent.
+
+        library torrent file-counts
+        library torrent file-counts --folders
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox

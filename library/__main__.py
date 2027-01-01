@@ -193,6 +193,7 @@ progs = {
         "torrent audit": "Find qBittorrent duplicate and orphan files",
         "torrent xfer": "Show qBittorrent transfer status and speeds",
         "torrent setting": "Show or update a qBittorrent preference",
+        "torrent file-counts": "Print torrent total size and file count by torrent or folder",
     },
     "Database updating subcommands": {
         "database update filesystem": "Update local media",
