@@ -149,7 +149,7 @@ flat commands are now only reachable through a group (for example
 `links extract`, `text extract`, and `torrent info`).
 
     $ library
-    library (v4.4.3; 170 subcommands)
+    library (v4.4.3; 173 subcommands)
 
     Media collection subcommands:
     ╭─────────────────────────────┬───────────────────────────────────────────────────────────────────────╮
@@ -511,6 +511,8 @@ flat commands are now only reachable through a group (for example
     │ torrent dedupe         │ Find and remove duplicate qBittorrent torrents across hosts                   │
     ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
     │ torrent promote        │ Sort torrent files by size and move the top matches to a start directory      │
+    ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────┤
+    │ torrent set-defaults   │ Apply default qBittorrent speed limits and queue settings                     │
     ╰────────────────────────┴───────────────────────────────────────────────────────────────────────────────╯
 
     Torrent file subcommands:
@@ -527,21 +529,25 @@ flat commands are now only reachable through a group (for example
     ╰─────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────╯
 
     Database updating subcommands:
-    ╭────────────────────────────────┬──────────────────────────────────────────────╮
-    │ database update filesystem     │ Update local media                           │
-    ├────────────────────────────────┼──────────────────────────────────────────────┤
-    │ database update video          │ Update online video media                    │
-    ├────────────────────────────────┼──────────────────────────────────────────────┤
-    │ database update open-directory │ Update open-directory media                  │
-    ├────────────────────────────────┼──────────────────────────────────────────────┤
-    │ database update gallery        │ Update online gallery media                  │
-    ├────────────────────────────────┼──────────────────────────────────────────────┤
-    │ database update reddit         │ Update reddit media                          │
-    ├────────────────────────────────┼──────────────────────────────────────────────┤
-    │ database update links          │ Update a link-scraping database              │
-    ├────────────────────────────────┼──────────────────────────────────────────────┤
-    │ database update rows           │ Update table rows from primary keys on stdin │
-    ╰────────────────────────────────┴──────────────────────────────────────────────╯
+    ╭────────────────────────────────┬──────────────────────────────────────────────────────────────────╮
+    │ database update filesystem     │ Update local media                                               │
+    ├────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ database update video          │ Update online video media                                        │
+    ├────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ database update open-directory │ Update open-directory media                                      │
+    ├────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ database update gallery        │ Update online gallery media                                      │
+    ├────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ database update reddit         │ Update reddit media                                              │
+    ├────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ database update links          │ Update a link-scraping database                                  │
+    ├────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ database update rows           │ Update table rows from primary keys on stdin                     │
+    ├────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ database update strip-quotes   │ Strip enclosing single or double quotes from table column values │
+    ├────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ database random-time           │ Print rows from a random hour/day/week/month/year group          │
+    ╰────────────────────────────────┴──────────────────────────────────────────────────────────────────╯
 
     Help subcommands:
     ╭─────────────┬─────────────────────────────────────────────────╮
@@ -5359,6 +5365,20 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 
 </details>
 
+###### torrent set-defaults
+
+<details><summary>Apply default qBittorrent speed limits and queue settings</summary>
+
+    $ library torrent set-defaults -h
+    usage: library torrent set-defaults --download-limit SIZE [--upload-limit SIZE]
+
+    Apply default qBittorrent speed limits, queue sizes, and disk settings.
+
+        library torrent set-defaults --download-limit 10MiB
+
+
+</details>
+
 ### Torrent file subcommands
 
 ###### filesystem torrents exts
@@ -5542,6 +5562,34 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     text such as "watched=1" or "time_downloaded=unixepoch()".
 
         printf '/m/a\n/m/b\n' | library database update rows video.db media 'watched=1'
+
+
+</details>
+
+###### database update strip-quotes
+
+<details><summary>Strip enclosing single or double quotes from table column values</summary>
+
+    $ library database update strip-quotes -h
+    usage: library database update strip-quotes DATABASE COLUMN ...
+
+    Strip matching single or double quotes around values in the given columns.
+
+        library database update strip-quotes video.db path title
+
+
+</details>
+
+###### database random-time
+
+<details><summary>Print rows from a random hour/day/week/month/year group</summary>
+
+    $ library database random-time -h
+    usage: library database random-time DATABASE TABLE COLUMN {hour,day,week,month,year}
+
+    Print rows from a randomly selected time group in a SQLite table.
+
+        library database random-time video.db media time_created year
 
 
 </details>

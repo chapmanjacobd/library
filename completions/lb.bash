@@ -488,6 +488,15 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
+        'database update strip-quotes'|'db update strip-quotes'|'databases update strip-quotes'|update-strip-quotes|update_strip_quotes|updatestripquotes|'database update strip-quotes '*|'db update strip-quotes '*|'databases update strip-quotes '*|'update-strip-quotes '*|'update_strip_quotes '*|'updatestripquotes '*)
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=($(compgen -W '-h --help --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
+                return 0
+            fi
+            compopt -o default 2>/dev/null || true
+            COMPREPLY=()
+            return 0
+            ;;
         'database update video'|'db update video'|'databases update video'|dlupdate|tu|tube-update|tube_update|tubeupdate|'database update video '*|'db update video '*|'databases update video '*|'dlupdate '*|'tu '*|'tube-update '*|'tube_update '*|'tubeupdate '*)
             case "$prev" in
                 --media-type)
@@ -1277,6 +1286,14 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
+        'database random-time'|'db random-time'|'databases random-time'|random-time|random_time|randomtime)
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=($(compgen -W '-h --help --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
+                return 0
+            fi
+            COMPREPLY=($(compgen -W 'time_created time_modified time_uploaded hour day week month year' -- "$cur"))
+            return 0
+            ;;
         'database redownload'|'db redownload'|'databases redownload'|re-dl|re-download|re_dl|re_download|redl|redownload|'database redownload '*|'db redownload '*|'databases redownload '*|'re-dl '*|'re-download '*|'re_dl '*|'re_download '*|'redl '*|'redownload '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --download-archive --limit -L -l -queue --queue --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --db -db --mark-deleted --soft-delete --mark-watched --delete-rows --override-trash --override-rm --trash-cmd --delete-files --trash --rm' -- "$cur"))
@@ -1313,7 +1330,7 @@ _lb_complete() {
             return 0
             ;;
         'database update'|'db update'|'databases update')
-            COMPREPLY=($(compgen -W 'filesystem fs video open-directory web gallery reddit links rows' -- "$cur"))
+            COMPREPLY=($(compgen -W 'filesystem fs video open-directory web gallery reddit links rows strip-quotes' -- "$cur"))
             return 0
             ;;
         'document adjust'|'doc adjust'|'docs adjust'|'documents adjust')
@@ -2416,6 +2433,15 @@ _lb_complete() {
             COMPREPLY=()
             return 0
             ;;
+        'torrent set-defaults'|'torrents set-defaults'|torrents-set-defaults|torrents_set_defaults|torrentssetdefaults|'torrent set-defaults '*|'torrents set-defaults '*|'torrents-set-defaults '*|'torrents_set_defaults '*|'torrentssetdefaults '*)
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=($(compgen -W '-h --help --host --port --username --password --download-limit --dl-limit --upload-limit --up-limit --ul-limit --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
+                return 0
+            fi
+            compopt -o default 2>/dev/null || true
+            COMPREPLY=()
+            return 0
+            ;;
         'torrent setting'|'torrents setting'|torrent-setting|torrent_setting|torrents-setting|torrents_setting|torrentsetting|torrentssetting|'torrent setting '*|'torrents setting '*|'torrent-setting '*|'torrent_setting '*|'torrents-setting '*|'torrents_setting '*|'torrentsetting '*|'torrentssetting '*)
             if [[ "$cur" == -* ]]; then
                 COMPREPLY=($(compgen -W '-h --help --host --port --username --password --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
@@ -2527,7 +2553,7 @@ _lb_complete() {
             return 0
             ;;
         database|db|databases)
-            COMPREPLY=($(compgen -W 'add download redownload search merge dedupe playlists history stats tail copy enrich export backup check optimize convert infer-types import update' -- "$cur"))
+            COMPREPLY=($(compgen -W 'add download redownload search merge dedupe playlists history stats tail copy enrich export backup check optimize convert infer-types import update random-time' -- "$cur"))
             return 0
             ;;
         document|doc|docs|documents)
@@ -2627,7 +2653,7 @@ _lb_complete() {
             return 0
             ;;
         torrent|torrents)
-            COMPREPLY=($(compgen -W 'allocate info start remaining dump match match-files audit xfer setting file-counts file-priority errors exfoliate trumped prioritize dedupe promote' -- "$cur"))
+            COMPREPLY=($(compgen -W 'allocate info start remaining dump match match-files audit xfer setting file-counts file-priority errors exfoliate trumped prioritize dedupe promote set-defaults' -- "$cur"))
             return 0
             ;;
         video|videos)

@@ -669,6 +669,18 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'update-rows *' { 'database update rows'; break }
         'update_rows *' { 'database update rows'; break }
         'updaterows *' { 'database update rows'; break }
+        'database update strip-quotes' { 'database update strip-quotes'; break }
+        'db update strip-quotes' { 'database update strip-quotes'; break }
+        'databases update strip-quotes' { 'database update strip-quotes'; break }
+        'update-strip-quotes' { 'database update strip-quotes'; break }
+        'update_strip_quotes' { 'database update strip-quotes'; break }
+        'updatestripquotes' { 'database update strip-quotes'; break }
+        'database update strip-quotes *' { 'database update strip-quotes'; break }
+        'db update strip-quotes *' { 'database update strip-quotes'; break }
+        'databases update strip-quotes *' { 'database update strip-quotes'; break }
+        'update-strip-quotes *' { 'database update strip-quotes'; break }
+        'update_strip_quotes *' { 'database update strip-quotes'; break }
+        'updatestripquotes *' { 'database update strip-quotes'; break }
         'database update video' { 'database update video'; break }
         'db update video' { 'database update video'; break }
         'databases update video' { 'database update video'; break }
@@ -1229,6 +1241,12 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'databases playlists *' { 'database playlists'; break }
         'pl *' { 'database playlists'; break }
         'playlists *' { 'database playlists'; break }
+        'database random-time' { 'database random-time'; break }
+        'db random-time' { 'database random-time'; break }
+        'databases random-time' { 'database random-time'; break }
+        'random-time' { 'database random-time'; break }
+        'random_time' { 'database random-time'; break }
+        'randomtime' { 'database random-time'; break }
         'database redownload' { 'database redownload'; break }
         'db redownload' { 'database redownload'; break }
         'databases redownload' { 'database redownload'; break }
@@ -2188,6 +2206,16 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
         'torrents-remaining *' { 'torrent remaining'; break }
         'torrents_remaining *' { 'torrent remaining'; break }
         'torrentsremaining *' { 'torrent remaining'; break }
+        'torrent set-defaults' { 'torrent set-defaults'; break }
+        'torrents set-defaults' { 'torrent set-defaults'; break }
+        'torrents-set-defaults' { 'torrent set-defaults'; break }
+        'torrents_set_defaults' { 'torrent set-defaults'; break }
+        'torrentssetdefaults' { 'torrent set-defaults'; break }
+        'torrent set-defaults *' { 'torrent set-defaults'; break }
+        'torrents set-defaults *' { 'torrent set-defaults'; break }
+        'torrents-set-defaults *' { 'torrent set-defaults'; break }
+        'torrents_set_defaults *' { 'torrent set-defaults'; break }
+        'torrentssetdefaults *' { 'torrent set-defaults'; break }
         'torrent setting' { 'torrent setting'; break }
         'torrents setting' { 'torrent setting'; break }
         'torrent-setting' { 'torrent setting'; break }
@@ -2553,6 +2581,10 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--pk', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
             New-FileCompletion
         }
+        'database update strip-quotes' {
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
+            New-FileCompletion
+        }
         'database update video' {
             switch -Exact ($prev) {
                 '--media-type' { New-Completion @('audio', 'video'); return }
@@ -2864,6 +2896,10 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--limit', '--queue', '-n', '-l', '-L', '--offset', '--sort', '-u', '--random', '-r', '--playlists', '--where', '-w', '--fts', '--no-fts', '--include', '--search', '-s', '--exclude', '-E', '--exact', '--flexible-search', '--or', '--flex', '--no-url-encode-search', '--online-media-only', '--online', '--local-media-only', '--local', '--sizes', '--size', '-S', '--bitrates', '-b', '--hide-deleted', '--no-hide-deleted', '--only-deleted', '--deleted', '--time-created', '--created-within', '--created-before', '--time-modified', '--modified-within', '--changed-within', '--modified-before', '--changed-before', '--deleted-within', '--deleted-before', '--time-deleted', '--downloaded-within', '--downloaded-before', '--portrait', '--no-video', '-vn', '--no-audio', '-an', '--no-subtitles', '--no-subtitle', '--no-subs', '--nosubs', '-sn', '--subtitles', '--subtitle', '-sy', '--played-within', '--played-before', '--partial', '-P', '--previous', '--recent', '--duration', '-d', '--duration-from-size', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
             New-FileCompletion
         }
+        'database random-time' {
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
+            New-Completion @('time_created', 'time_modified', 'time_uploaded', 'hour', 'day', 'week', 'month', 'year')
+        }
         'database redownload' {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--download-archive', '--limit', '-L', '-l', '-queue', '--queue', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--db', '-db', '--mark-deleted', '--soft-delete', '--mark-watched', '--delete-rows', '--override-trash', '--override-rm', '--trash-cmd', '--delete-files', '--trash', '--rm'); return }
             New-FileCompletion
@@ -2881,7 +2917,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'database update' {
-            New-Completion @('filesystem', 'fs', 'video', 'open-directory', 'web', 'gallery', 'reddit', 'links', 'rows')
+            New-Completion @('filesystem', 'fs', 'video', 'open-directory', 'web', 'gallery', 'reddit', 'links', 'rows', 'strip-quotes')
         }
         'document adjust' {
             New-Completion @('pdf')
@@ -3345,6 +3381,10 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--active', '--inactive', '--dead', '--now', '--no-now', '--fast', '--no-fast', '--dl-speed', '-D', '--ul-speed', '--up-speed', '-U', '--stopped', '--no-stopped', '--paused', '--no-paused', '--missing', '--no-missing', '--errored', '--no-errored', '--moving', '--no-moving', '--checking', '--no-checking', '--queued', '--no-queued', '--complete', '--uploading', '--upload', '--up', '--ul', '--seeding', '--completed', '--incomplete', '--downloading', '--download', '--down', '--dl', '--leeching', '--any-exists', '--no-any-exists', '--exists', '--no-exists', '--all-exists', '--no-all-exists', '--opened', '--no-opened', '--private', '--no-private', '--different-drives', '--no-different-drives', '--same-drives', '--path-search', '--sizes', '--size', '-S', '--avg-sizes', '--file-count', '--files', '--seeders', '--leechers', '--time-added', '--time-stalled', '--time-unseeded', '--time-active', '--time-downloading', '--time-seeding', '--time-uploading', '--time-completed', '--time-remaining', '--eta', '--priority', '--progress', '--remaining', '--downloaded', '--uploaded', '--downloaded-session', '--uploaded-session', '--ratio', '--tracker-count', '--trackers-count', '--file-counts', '--trackers', '--status', '--state', '--paths', '--tagged', '--no-tagged', '--tracker', '--no-tracker', '--limit', '-n', '-l', '-L', '--file-search', '-s', '--file-exclude', '--torrent-exclude', '-E', '--torrent-include', '-I', '--depth', '-d', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode'); return }
             New-FileCompletion
         }
+        'torrent set-defaults' {
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--download-limit', '--dl-limit', '--upload-limit', '--up-limit', '--ul-limit', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
+            New-FileCompletion
+        }
         'torrent setting' {
             if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
             New-FileCompletion
@@ -3397,7 +3437,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'database' {
-            New-Completion @('add', 'download', 'redownload', 'search', 'merge', 'dedupe', 'playlists', 'history', 'stats', 'tail', 'copy', 'enrich', 'export', 'backup', 'check', 'optimize', 'convert', 'infer-types', 'import', 'update')
+            New-Completion @('add', 'download', 'redownload', 'search', 'merge', 'dedupe', 'playlists', 'history', 'stats', 'tail', 'copy', 'enrich', 'export', 'backup', 'check', 'optimize', 'convert', 'infer-types', 'import', 'update', 'random-time')
         }
         'document' {
             New-Completion @('convert', 'adjust', 'pdf')
@@ -3457,7 +3497,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-Completion @('border', 'clean', 'group', 'interleave', 'markdown', 'sanitize-html', 'sort', 'extract', 'expand', 'combinations', 'nouns', 'timestamps', 'dates', 'times', 'convert')
         }
         'torrent' {
-            New-Completion @('allocate', 'info', 'start', 'remaining', 'dump', 'match', 'match-files', 'audit', 'xfer', 'setting', 'file-counts', 'file-priority', 'errors', 'exfoliate', 'trumped', 'prioritize', 'dedupe', 'promote')
+            New-Completion @('allocate', 'info', 'start', 'remaining', 'dump', 'match', 'match-files', 'audit', 'xfer', 'setting', 'file-counts', 'file-priority', 'errors', 'exfoliate', 'trumped', 'prioritize', 'dedupe', 'promote', 'set-defaults')
         }
         'video' {
             New-Completion @('extract', 'detect', 'create', 'concat')

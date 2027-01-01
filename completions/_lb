@@ -446,6 +446,14 @@ _lb() {
             _files
             return
             ;;
+        'database update strip-quotes'|'db update strip-quotes'|'databases update strip-quotes'|'update-strip-quotes'|'update_strip_quotes'|'updatestripquotes'|'database update strip-quotes '*|'db update strip-quotes '*|'databases update strip-quotes '*|'update-strip-quotes '*|'update_strip_quotes '*|'updatestripquotes '*)
+            if [[ $cur == -* ]]; then
+                compadd -- '-h' '--help' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
+                return
+            fi
+            _files
+            return
+            ;;
         'database update video'|'db update video'|'databases update video'|'dlupdate'|'tu'|'tube-update'|'tube_update'|'tubeupdate'|'database update video '*|'db update video '*|'databases update video '*|'dlupdate '*|'tu '*|'tube-update '*|'tube_update '*|'tubeupdate '*)
             case $prev in
                 '--media-type')
@@ -1267,6 +1275,14 @@ _lb() {
             _files
             return
             ;;
+        'database random-time'|'db random-time'|'databases random-time'|'random-time'|'random_time'|'randomtime')
+            if [[ $cur == -* ]]; then
+                compadd -- '-h' '--help' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--db' '-db' '--mark-deleted' '--soft-delete' '--mark-watched' '--delete-rows' '--override-trash' '--override-rm' '--trash-cmd' '--delete-files' '--trash' '--rm'
+                return
+            fi
+            compadd -- 'time_created' 'time_modified' 'time_uploaded' 'hour' 'day' 'week' 'month' 'year'
+            return
+            ;;
         'database redownload'|'db redownload'|'databases redownload'|'re-dl'|'re-download'|'re_dl'|'re_download'|'redl'|'redownload'|'database redownload '*|'db redownload '*|'databases redownload '*|'re-dl '*|'re-download '*|'re_dl '*|'re_download '*|'redl '*|'redownload '*)
             if [[ $cur == -* ]]; then
                 compadd -- '-h' '--help' '--download-archive' '--limit' '-L' '-l' '-queue' '--queue' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--db' '-db' '--mark-deleted' '--soft-delete' '--mark-watched' '--delete-rows' '--override-trash' '--override-rm' '--trash-cmd' '--delete-files' '--trash' '--rm'
@@ -1316,6 +1332,7 @@ _lb() {
                 'reddit:Update reddit media'
                 'links:Update a link-scraping database'
                 'rows:Update table rows from primary keys on stdin'
+                'strip-quotes:Strip enclosing single or double quotes from table column values'
             )
             _describe -t commands 'command' commands
             return
@@ -2409,6 +2426,14 @@ _lb() {
             _files
             return
             ;;
+        'torrent set-defaults'|'torrents set-defaults'|'torrents-set-defaults'|'torrents_set_defaults'|'torrentssetdefaults'|'torrent set-defaults '*|'torrents set-defaults '*|'torrents-set-defaults '*|'torrents_set_defaults '*|'torrentssetdefaults '*)
+            if [[ $cur == -* ]]; then
+                compadd -- '-h' '--help' '--host' '--port' '--username' '--password' '--download-limit' '--dl-limit' '--upload-limit' '--up-limit' '--ul-limit' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
+                return
+            fi
+            _files
+            return
+            ;;
         'torrent setting'|'torrents setting'|'torrent-setting'|'torrent_setting'|'torrents-setting'|'torrents_setting'|'torrentsetting'|'torrentssetting'|'torrent setting '*|'torrents setting '*|'torrent-setting '*|'torrent_setting '*|'torrents-setting '*|'torrents_setting '*|'torrentsetting '*|'torrentssetting '*)
             if [[ $cur == -* ]]; then
                 compadd -- '-h' '--help' '--host' '--port' '--username' '--password' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
@@ -2546,6 +2571,7 @@ _lb() {
                 'infer-types:Infer and optionally apply DuckDB column types'
                 'import:import command'
                 'update:update command'
+                'random-time:Print rows from a random hour/day/week/month/year group'
             )
             _describe -t commands 'command' commands
             return
@@ -2767,6 +2793,7 @@ _lb() {
                 'prioritize:Rank incomplete library-tagged torrents and move the best to the queue bottom'
                 'dedupe:Find and remove duplicate qBittorrent torrents across hosts'
                 'promote:Sort torrent files by size and move the top matches to a start directory'
+                'set-defaults:Apply default qBittorrent speed limits and queue settings'
             )
             _describe -t commands 'command' commands
             return
