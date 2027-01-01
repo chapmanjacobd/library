@@ -5232,11 +5232,12 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     usage: library torrent setting KEY [VALUE]
 
     Show or update a qBittorrent application preference. Without VALUE, show
-    matching preferences. KEY matches exactly or as a substring; ambiguous
-    substring updates prompt for selection.
+    matching preferences. An explicit empty VALUE clears supported preferences.
+    KEY matches exactly or as a substring; ambiguous updates prompt for selection.
 
         library torrent setting save_path
         library torrent setting save_path /mnt/media
+        library torrent setting announce_ip ''
         library torrent setting dl_limit 10MiB
 
 

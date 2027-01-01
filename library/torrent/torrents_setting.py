@@ -2,6 +2,35 @@ from library import usage
 from library.torrent import torrents_start
 from library.utils import arggroups, argparse_utils, objects, printing, processes, strings
 
+EMPTY_VALUE_PREFERENCES = frozenset({
+    "add_trackers",
+    "add_trackers_url",
+    "announce_ip",
+    "autorun_on_torrent_added_program",
+    "autorun_program",
+    "banned_IPs",
+    "bypass_auth_subnet_whitelist",
+    "current_interface_address",
+    "current_network_interface",
+    "dyndns_domain",
+    "dyndns_password",
+    "dyndns_username",
+    "i2p_address",
+    "ip_filter_path",
+    "mail_notification_email",
+    "mail_notification_password",
+    "mail_notification_sender",
+    "mail_notification_smtp",
+    "mail_notification_username",
+    "proxy_ip",
+    "proxy_password",
+    "proxy_username",
+    "web_ui_custom_http_headers",
+    "web_ui_https_cert_path",
+    "web_ui_https_key_path",
+    "web_ui_reverse_proxies_list",
+})
+
 
 def parse_args():
     parser = argparse_utils.ArgumentParser(usage=usage.torrents_setting)
@@ -27,7 +56,9 @@ def torrents_setting() -> None:
     if len(existing) == 0:
         processes.exit_error(f"No matches for {args.key} in {preferences.keys()}")
 
-    if args.value not in {None, ""} and len(existing.keys()) > 1:
+    is_empty = args.value is not None and not args.value
+    empty_update = is_empty and any(key in EMPTY_VALUE_PREFERENCES for key in existing)
+    if (args.value is not None and (args.value or empty_update)) and len(existing.keys()) > 1:
         selected_keys = processes.fzf_select(existing.keys(), multi=False)
         existing = {k: v for k, v in existing.items() if k in selected_keys}
         args.key = selected_keys[0]
@@ -35,7 +66,7 @@ def torrents_setting() -> None:
     printing.extended_view(existing)
     print()
 
-    if args.value in {None, ""}:
+    if args.value is None or (is_empty and args.key not in EMPTY_VALUE_PREFERENCES):
         return
 
     if args.key not in existing:
