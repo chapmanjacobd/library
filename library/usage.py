@@ -2452,7 +2452,7 @@ torrents_errors = """library torrent errors [TORRENT_FILTERS ...]
 """
 
 
-torrents_exfoliate = """library torrent exfoliate [--tag library-trumped]
+torrents_exfoliate = """library torrent exfoliate [--tag library-stalled]
 
     Tag stalled, stuck, or dead incomplete torrents in qBittorrent.
 
@@ -2461,7 +2461,7 @@ torrents_exfoliate = """library torrent exfoliate [--tag library-trumped]
 """
 
 
-torrents_trumped = """library torrent trumped [--tag library-trumped]
+torrents_trumped = """library torrent trumped [--tag library-tracker-deleted]
 
     Tag completed torrents whose tracker reports them as deleted or unregistered.
 

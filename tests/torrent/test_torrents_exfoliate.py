@@ -1,7 +1,14 @@
+import sys
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from library.torrent import torrents_exfoliate
+
+
+def test_exfoliate_defaults_to_stalled_tag(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["library torrent exfoliate"])
+
+    assert torrents_exfoliate.parse_args().tag == "library-stalled"
 
 
 def _state(**overrides):

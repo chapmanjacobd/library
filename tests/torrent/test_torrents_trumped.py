@@ -1,7 +1,14 @@
+import sys
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from library.torrent import torrents_trumped
+
+
+def test_trumped_defaults_to_tracker_deleted_tag(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["library torrent trumped"])
+
+    assert torrents_trumped.parse_args().tag == "library-tracker-deleted"
 
 
 def _state(**overrides):

@@ -5297,7 +5297,7 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 <details><summary>Tag stalled qBittorrent downloads as trashed</summary>
 
     $ library torrent exfoliate -h
-    usage: library torrent exfoliate [--tag library-trumped]
+    usage: library torrent exfoliate [--tag library-stalled]
 
     Tag stalled, stuck, or dead incomplete torrents in qBittorrent.
 
@@ -5312,7 +5312,7 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 <details><summary>Tag completed qBittorrent torrents reported deleted by their tracker</summary>
 
     $ library torrent trumped -h
-    usage: library torrent trumped [--tag library-trumped]
+    usage: library torrent trumped [--tag library-tracker-deleted]
 
     Tag completed torrents whose tracker reports them as deleted or unregistered.
 

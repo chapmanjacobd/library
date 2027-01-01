@@ -10,7 +10,7 @@ LOW_PROGRESS_THRESHOLD = 0.1
 def parse_args():
     parser = argparse_utils.ArgumentParser(usage=usage.torrents_exfoliate)
     arggroups.qBittorrent(parser)
-    parser.add_argument("--tag", default="library-trumped", help="Tag to apply to matching torrents")
+    parser.add_argument("--tag", default="library-stalled", help="Tag to apply to matching torrents")
     arggroups.debug(parser)
 
     args = parser.parse_args()
