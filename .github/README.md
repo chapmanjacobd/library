@@ -5329,9 +5329,10 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     $ library torrent prioritize -h
     usage: library torrent prioritize
 
-    Rank incomplete qBittorrent torrents tagged 'library' by seeders, leechers,
-    remaining size, file count, tracker count, progress, and private status,
-    then move them to the bottom of the queue in the opposite priority order.
+    Rank incomplete qBittorrent torrents tagged 'library' by progress, private
+    status, remaining size, seeder availability, seeders, leechers, file count,
+    and tracker count, then move them to the bottom of the queue in the opposite
+    priority order.
 
         library torrent prioritize
 
