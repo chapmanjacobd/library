@@ -3505,7 +3505,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-Completion @('border', 'clean', 'group', 'interleave', 'markdown', 'sanitize-html', 'sort', 'extract', 'expand', 'combinations', 'nouns', 'timestamps', 'dates', 'times', 'convert')
         }
         'torrent' {
-            New-Completion @('allocate', 'info', 'start', 'remaining', 'match-files', 'audit', 'xfer', 'setting', 'refresh', 'file-counts', 'file-priority', 'errors', 'exfoliate', 'trumped', 'prioritize', 'dedupe', 'set-defaults', 'dump')
+            New-Completion @('allocate', 'info', 'start', 'remaining', 'match-files', 'audit', 'xfer', 'setting', 'file-counts', 'file-priority', 'errors', 'exfoliate', 'trumped', 'prioritize', 'dedupe', 'set-defaults', 'dump')
         }
         'video' {
             New-Completion @('extract', 'detect', 'create', 'concat')

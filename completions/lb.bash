@@ -2662,7 +2662,7 @@ _lb_complete() {
             return 0
             ;;
         torrent|torrents)
-            COMPREPLY=($(compgen -W 'allocate info start remaining match-files audit xfer setting refresh file-counts file-priority errors exfoliate trumped prioritize dedupe set-defaults dump' -- "$cur"))
+            COMPREPLY=($(compgen -W 'allocate info start remaining match-files audit xfer setting file-counts file-priority errors exfoliate trumped prioritize dedupe set-defaults dump' -- "$cur"))
             return 0
             ;;
         video|videos)
