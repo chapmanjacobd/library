@@ -476,7 +476,11 @@ def _filter_duplicate_candidates(args, duplicates):
         ):
             continue
 
-        if not consts.PYTEST_RUNNING and not Path(duplicate["keep_path"]).resolve().exists():
+        if (
+            getattr(args, "strategy", None) != "torrent_quality"
+            and not consts.PYTEST_RUNNING
+            and not Path(duplicate["keep_path"]).resolve().exists()
+        ):
             continue
 
         deletion_paths.append(duplicate["duplicate_path"])
@@ -484,7 +488,44 @@ def _filter_duplicate_candidates(args, duplicates):
     return deletion_candidates
 
 
+def _delete_torrent_quality_duplicates(args, duplicates) -> None:
+    if not duplicates:
+        print("No duplicates found")
+        return
+
+    groups = defaultdict(list)
+    for duplicate in duplicates:
+        groups[duplicate["keep_path"]].append(duplicate["duplicate_path"])
+    for keep_path, duplicate_paths in groups.items():
+        print("ORIGINAL:", keep_path)
+        if len(duplicate_paths) == 1:
+            print("MATCHING:", duplicate_paths[0])
+        else:
+            print("MATCHES:")
+            for duplicate_path in duplicate_paths:
+                print("\t", duplicate_path)
+        print()
+
+    if args.simulate:
+        print(f"Would mark {len(duplicates)} row(s) deleted")
+        return
+
+    if not (getattr(args, "no_confirm", False) or devices.confirm(f"Mark {len(duplicates)} as deleted?")):
+        return
+
+    delete_files = getattr(args, "delete_files", False) and not getattr(args, "mark_deleted_only", False)
+    for duplicate in duplicates:
+        if delete_files:
+            shell_utils.trash(args, duplicate["duplicate_path"], detach=False)
+        db_media.mark_media_deleted(args, duplicate["duplicate_path"])
+    print(f"Marked {len(duplicates)} row(s) deleted")
+
+
 def _delete_duplicates(args, duplicates):
+    if getattr(args, "strategy", None) == "torrent_quality":
+        _delete_torrent_quality_duplicates(args, duplicates)
+        return
+
     if not duplicates:
         log.error("No duplicates found")
         raise SystemExit(1)

@@ -76,9 +76,84 @@ def test_torrent_quality_command_marks_duplicate_rows_deleted_only(tmp_path):
         )
         connection.commit()
 
-    lb(["database", "dedupe", "media", "--torrent-quality", "--mark-deleted-only", str(database)])
+    lb(["database", "dedupe", "media", "--torrent-quality", "--mark-deleted-only", "--no-confirm", str(database)])
 
     with sqlite3.connect(database) as connection:
         deleted = dict(connection.execute("SELECT path, time_deleted FROM media").fetchall())
     assert deleted["b/Movie.2020.720p.torrent"] == 0
     assert deleted["a/Movie.2020.1080p.torrent"] > 0
+
+
+def test_torrent_quality_default_marks_database_without_deleting_files(tmp_path, capsys):
+    import sqlite3
+
+    from library.__main__ import library as lb
+
+    keep = tmp_path / "Movie.2020.720p.torrent"
+    duplicate = tmp_path / "Movie.2020.1080p.torrent"
+    keep.write_bytes(b"keep")
+    duplicate.write_bytes(b"duplicate")
+    database = tmp_path / "media.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE media (path TEXT, time_deleted INTEGER DEFAULT 0)")
+        connection.executemany(
+            "INSERT INTO media (path) VALUES (?)",
+            [(str(duplicate),), (str(keep),)],
+        )
+        connection.commit()
+
+    lb(["database", "dedupe", "media", "--torrent-quality", "--no-confirm", str(database)])
+
+    output = capsys.readouterr().out
+    assert f"ORIGINAL: {keep}" in output
+    assert f"MATCHING: {duplicate}" in output
+    assert keep.exists()
+    assert duplicate.exists()
+    with sqlite3.connect(database) as connection:
+        deleted = dict(connection.execute("SELECT path, time_deleted FROM media").fetchall())
+    assert deleted[str(keep)] == 0
+    assert deleted[str(duplicate)] > 0
+
+
+def test_torrent_quality_requires_confirmation(tmp_path, monkeypatch):
+    import sqlite3
+
+    from library.__main__ import library as lb
+
+    database = tmp_path / "media.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE media (path TEXT, size INTEGER, time_deleted INTEGER DEFAULT 0)")
+        connection.executemany(
+            "INSERT INTO media (path, size) VALUES (?, ?)",
+            [("a/Movie.2020.1080p.torrent", 100), ("b/Movie.2020.720p.torrent", 50)],
+        )
+        connection.commit()
+
+    prompts = []
+    monkeypatch.setattr(
+        "library.database.manage.dedupe_media.devices.confirm",
+        lambda prompt: prompts.append(prompt) or False,
+    )
+
+    lb(["database", "dedupe", "media", "--torrent-quality", "--mark-deleted-only", str(database)])
+
+    assert prompts == ["Mark 1 as deleted?"]
+    with sqlite3.connect(database) as connection:
+        deleted = dict(connection.execute("SELECT path, time_deleted FROM media").fetchall())
+    assert deleted["a/Movie.2020.1080p.torrent"] == 0
+
+
+def test_torrent_quality_no_duplicates_exits_zero(tmp_path, capsys):
+    import sqlite3
+
+    from library.__main__ import library as lb
+
+    database = tmp_path / "media.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE media (path TEXT, time_deleted INTEGER)")
+        connection.execute("INSERT INTO media (path, time_deleted) VALUES ('a/Only.720p.torrent', 0)")
+        connection.commit()
+
+    lb(["database", "dedupe", "media", "--torrent-quality", str(database)])
+
+    assert capsys.readouterr().out == "No duplicates found\n"

@@ -169,12 +169,8 @@ def cluster_paths(args, all_paths):
 
 
 def get_torrent_quality_duplicates(args) -> list[dict]:
-    rows = list(
-        args.db.query(
-            "SELECT path, COALESCE(size, 0) AS size FROM media WHERE COALESCE(time_deleted, 0) = 0"
-        )
-    )
-    sizes = {row["path"]: row["size"] for row in rows}
+    rows = list(args.db.query("SELECT * FROM media WHERE time_deleted = 0"))
+    sizes = {row["path"]: row.get("size") or 0 for row in rows}
     all_paths = [row["path"] for row in rows]
     clusters = cluster_paths(args, all_paths)
     duplicates = []
