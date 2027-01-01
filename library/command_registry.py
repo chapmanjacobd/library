@@ -187,6 +187,7 @@ COMMANDS = (
     CommandSpec('database update reddit', 'reddit-update', ('ru',), 'library.database.add.reddit_add.reddit_update'),
     CommandSpec('database update links', 'links-update', (), 'library.database.add.links_add.links_update'),
     CommandSpec('database update rows', 'update-rows', (), 'library.database.manage.update_rows.update_rows'),
+    CommandSpec('database update strip-quotes', 'update-strip-quotes', (), 'library.database.manage.update_strip_quotes.update_strip_quotes'),
     CommandSpec('database random-time', 'random-time', (), 'library.database.manage.random_time.random_time'),
     CommandSpec('config', 'config', (), 'library.config_cli.config'),
     CommandSpec('report', 'report', (), 'library.help.report.report'),

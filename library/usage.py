@@ -2543,6 +2543,14 @@ torrents_fs_dedupe = """library filesystem torrents dedupe [--by-date | --suffix
 """
 
 
+update_strip_quotes = """library database update strip-quotes DATABASE COLUMN ...
+
+    Strip matching single or double quotes around values in the given columns.
+
+        library database update strip-quotes video.db path title
+"""
+
+
 infer_types = """library database infer-types DATABASE TABLE [--rows 1000] [--loss] [--force] [--create] [--apply]
 
     Sample a DuckDB table and infer the best-supported type for each column.

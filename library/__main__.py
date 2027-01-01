@@ -218,6 +218,7 @@ progs = {
         "database update reddit": "Update reddit media",
         "database update links": "Update a link-scraping database",
         "database update rows": "Update table rows from primary keys on stdin",
+        "database update strip-quotes": "Strip enclosing single or double quotes from table column values",
         "database random-time": "Print rows from a random hour/day/week/month/year group",
     },
     "Help subcommands": {
