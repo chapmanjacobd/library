@@ -2453,6 +2453,15 @@ torrents_exfoliate = """library torrent exfoliate [--tag library-trumped]
 """
 
 
+torrents_trumped = """library torrent trumped [--tag library-trumped]
+
+    Tag completed torrents whose tracker reports them as deleted or unregistered.
+
+        library torrent trumped
+        library torrent trumped --host seedbox
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox

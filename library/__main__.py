@@ -197,6 +197,7 @@ progs = {
         "torrent file-priority": "Set qBittorrent file priority for incomplete torrent files by path",
         "torrent errors": "Show errored torrents with tracker messages",
         "torrent exfoliate": "Tag stalled qBittorrent downloads as trashed",
+        "torrent trumped": "Tag completed qBittorrent torrents reported deleted by their tracker",
     },
     "Database updating subcommands": {
         "database update filesystem": "Update local media",
