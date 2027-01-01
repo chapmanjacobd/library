@@ -2555,6 +2555,14 @@ infer_types = """library database infer-types DATABASE TABLE [--rows 1000] [--lo
 """
 
 
+random_time = """library database random-time DATABASE TABLE COLUMN {hour,day,week,month,year}
+
+    Print rows from a randomly selected time group in a SQLite table.
+
+        library database random-time video.db media time_created year
+"""
+
+
 update_rows = """library database update rows [--pk path] DATABASE TABLE DATA
 
     Update rows matching primary keys read from stdin. DATA is SQL assignment
