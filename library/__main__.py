@@ -200,6 +200,7 @@ progs = {
         "torrent trumped": "Tag completed qBittorrent torrents reported deleted by their tracker",
         "torrent prioritize": "Rank incomplete library-tagged torrents and move the best to the queue bottom",
         "torrent dedupe": "Find and remove duplicate qBittorrent torrents across hosts",
+        "torrent promote": "Sort torrent files by size and move the top matches to a start directory",
     },
     "Database updating subcommands": {
         "database update filesystem": "Update local media",

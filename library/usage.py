@@ -2485,6 +2485,16 @@ torrents_dedupe = """library torrent dedupe [--hashes] [--cross-seed] [--min-age
 """
 
 
+torrents_promote = """library torrent promote [--out DIR] [-n N] [--trackers] PATH ...
+
+    Sort .torrent files by total/average/median file size or file count and
+    move the top N to ../start (optionally grouped by tracker domain).
+
+        library torrent promote ~/Downloads
+        library torrent promote --reverse --avg -n 5 ~/Downloads
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
