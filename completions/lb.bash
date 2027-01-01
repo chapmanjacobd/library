@@ -2444,7 +2444,7 @@ _lb_complete() {
             ;;
         'torrent setting'|'torrents setting'|torrent-setting|torrent_setting|torrents-setting|torrents_setting|torrentsetting|torrentssetting|'torrent setting '*|'torrents setting '*|'torrent-setting '*|'torrent_setting '*|'torrents-setting '*|'torrents_setting '*|'torrentsetting '*|'torrentssetting '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --host --port --username --password --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --host --port --username --password --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --clear' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true

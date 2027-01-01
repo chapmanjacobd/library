@@ -2,7 +2,7 @@ from library import usage
 from library.torrent import torrents_start
 from library.utils import arggroups, argparse_utils, objects, printing, processes, strings
 
-EMPTY_VALUE_PREFERENCES = frozenset({
+CLEARABLE_PREFERENCES = frozenset({
     "add_trackers",
     "add_trackers_url",
     "announce_ip",
@@ -39,7 +39,12 @@ def parse_args():
 
     parser.add_argument("key")
     parser.add_argument("value", nargs="?", type=strings.load_string)
+    parser.add_argument("--clear", action="store_true", help="Clear a preference that supports an empty value")
     args = parser.parse_args()
+    if args.value is not None and not args.value:
+        parser.error("empty VALUE is not allowed; omit VALUE to display or use --clear")
+    if args.clear and args.value is not None:
+        parser.error("--clear cannot be combined with VALUE")
     arggroups.args_post(args, parser)
     return args
 
@@ -56,9 +61,7 @@ def torrents_setting() -> None:
     if len(existing) == 0:
         processes.exit_error(f"No matches for {args.key} in {preferences.keys()}")
 
-    is_empty = args.value is not None and not args.value
-    empty_update = is_empty and any(key in EMPTY_VALUE_PREFERENCES for key in existing)
-    if (args.value is not None and (args.value or empty_update)) and len(existing.keys()) > 1:
+    if (args.clear or args.value is not None) and len(existing.keys()) > 1:
         selected_keys = processes.fzf_select(existing.keys(), multi=False)
         existing = {k: v for k, v in existing.items() if k in selected_keys}
         args.key = selected_keys[0]
@@ -66,13 +69,15 @@ def torrents_setting() -> None:
     printing.extended_view(existing)
     print()
 
-    if args.value is None or (is_empty and args.key not in EMPTY_VALUE_PREFERENCES):
+    if args.clear and args.key not in CLEARABLE_PREFERENCES:
+        processes.exit_error(f"{args.key} does not support --clear")
+    if not args.clear and args.value is None:
         return
 
     if args.key not in existing:
         processes.exit_error(f"{args.key} not in {existing.keys()}")
 
-    new_pref = {args.key: args.value}
+    new_pref = {args.key: "" if args.clear else args.value}
     printing.extended_view(new_pref)
 
     qbt_client.app_set_preferences(new_pref)

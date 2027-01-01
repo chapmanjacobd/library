@@ -2436,7 +2436,7 @@ _lb() {
             ;;
         'torrent setting'|'torrents setting'|'torrent-setting'|'torrent_setting'|'torrents-setting'|'torrents_setting'|'torrentsetting'|'torrentssetting'|'torrent setting '*|'torrents setting '*|'torrent-setting '*|'torrent_setting '*|'torrents-setting '*|'torrents_setting '*|'torrentsetting '*|'torrentssetting '*)
             if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help' '--host' '--port' '--username' '--password' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
+                compadd -- '-h' '--help' '--host' '--port' '--username' '--password' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--clear'
                 return
             fi
             _files

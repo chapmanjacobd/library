@@ -5229,15 +5229,16 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 <details><summary>Show or update a qBittorrent preference</summary>
 
     $ library torrent setting -h
-    usage: library torrent setting KEY [VALUE]
+    usage: library torrent setting KEY [VALUE] [--clear]
 
     Show or update a qBittorrent application preference. Without VALUE, show
-    matching preferences. An explicit empty VALUE clears supported preferences.
-    KEY matches exactly or as a substring; ambiguous updates prompt for selection.
+    matching preferences. Use --clear for supported preferences that accept an
+    empty value. KEY matches exactly or as a substring; ambiguous updates prompt
+    for selection.
 
         library torrent setting save_path
         library torrent setting save_path /mnt/media
-        library torrent setting announce_ip ''
+        library torrent setting announce_ip --clear
         library torrent setting dl_limit 10MiB
 
 

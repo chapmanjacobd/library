@@ -3386,7 +3386,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'torrent setting' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--clear'); return }
             New-FileCompletion
         }
         'torrent start' {

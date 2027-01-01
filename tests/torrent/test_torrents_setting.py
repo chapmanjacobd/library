@@ -19,17 +19,24 @@ class FakeClient:
         self.preferences.update(new_pref)
 
 
-@pytest.mark.parametrize("value", [None, ""])
-def test_setting_parser_accepts_display_only_value(monkeypatch, value):
+def test_setting_parser_accepts_display_only_value(monkeypatch):
     argv = ["library", "save_path"]
-    if value is not None:
-        argv.append(value)
     monkeypatch.setattr(sys, "argv", argv)
 
     args = torrents_setting.parse_args()
 
     assert args.key == "save_path"
-    assert args.value == value
+    assert args.value is None
+
+
+def test_setting_parser_accepts_clear(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["library", "announce_ip", "--clear"])
+
+    args = torrents_setting.parse_args()
+
+    assert args.key == "announce_ip"
+    assert args.value is None
+    assert args.clear is True
 
 
 def test_setting_updates_one_matching_preference(monkeypatch, capsys):
@@ -37,7 +44,7 @@ def test_setting_updates_one_matching_preference(monkeypatch, capsys):
     monkeypatch.setattr(
         torrents_setting,
         "parse_args",
-        lambda: SimpleNamespace(key="save_path", value="/new", verbose=0),
+        lambda: SimpleNamespace(key="save_path", value="/new", clear=False, verbose=0),
     )
     monkeypatch.setattr(torrents_setting.torrents_start, "start_qBittorrent", lambda _args: client)
 
@@ -47,13 +54,12 @@ def test_setting_updates_one_matching_preference(monkeypatch, capsys):
     assert "save_path" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("value", [None, ""])
-def test_setting_without_value_only_shows_preference(monkeypatch, capsys, value):
+def test_setting_without_value_only_shows_preference(monkeypatch, capsys):
     client = FakeClient({"save_path": "/old"})
     monkeypatch.setattr(
         torrents_setting,
         "parse_args",
-        lambda: SimpleNamespace(key="save_path", value=value, verbose=0),
+        lambda: SimpleNamespace(key="save_path", value=None, clear=False, verbose=0),
     )
     monkeypatch.setattr(torrents_setting.torrents_start, "start_qBittorrent", lambda _args: client)
 
@@ -63,12 +69,12 @@ def test_setting_without_value_only_shows_preference(monkeypatch, capsys, value)
     assert "save_path" in capsys.readouterr().out
 
 
-def test_setting_allows_empty_value_for_clearable_preference(monkeypatch, capsys):
+def test_setting_clear_clears_preference(monkeypatch, capsys):
     client = FakeClient({"announce_ip": "192.0.2.1"})
     monkeypatch.setattr(
         torrents_setting,
         "parse_args",
-        lambda: SimpleNamespace(key="announce_ip", value="", verbose=0),
+        lambda: SimpleNamespace(key="announce_ip", value=None, clear=True, verbose=0),
     )
     monkeypatch.setattr(torrents_setting.torrents_start, "start_qBittorrent", lambda _args: client)
 
@@ -78,12 +84,36 @@ def test_setting_allows_empty_value_for_clearable_preference(monkeypatch, capsys
     assert "announce_ip" in capsys.readouterr().out
 
 
+def test_setting_rejects_empty_value(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["library", "announce_ip", ""])
+
+    with pytest.raises(SystemExit):
+        torrents_setting.parse_args()
+
+
+def test_setting_rejects_clear_for_non_clearable_preference(monkeypatch, caplog, capsys):
+    client = FakeClient({"save_path": "/old"})
+    monkeypatch.setattr(
+        torrents_setting,
+        "parse_args",
+        lambda: SimpleNamespace(key="save_path", value=None, clear=True, verbose=0),
+    )
+    monkeypatch.setattr(torrents_setting.torrents_start, "start_qBittorrent", lambda _args: client)
+
+    with pytest.raises(SystemExit):
+        torrents_setting.torrents_setting()
+
+    assert client.updated == {}
+    capsys.readouterr()
+    assert "save_path does not support --clear" in caplog.text
+
+
 def test_setting_rejects_unknown_preference(monkeypatch):
     client = FakeClient({"save_path": "/old"})
     monkeypatch.setattr(
         torrents_setting,
         "parse_args",
-        lambda: SimpleNamespace(key="missing", value="/new", verbose=0),
+        lambda: SimpleNamespace(key="missing", value="/new", clear=False, verbose=0),
     )
     monkeypatch.setattr(torrents_setting.torrents_start, "start_qBittorrent", lambda _args: client)
 
