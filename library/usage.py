@@ -2528,6 +2528,20 @@ torrents_trackers_rename = """library filesystem torrents trackers rename --repl
 """
 
 
+torrents_fs_dedupe = """library filesystem torrents dedupe [--by-date | --suffix-pairs | --similar] PATH ...
+
+    Find duplicate .torrent files. By default, group torrents with identical
+    file lists. With --by-date, group by YYYY-MM-DD in filename. With
+    --suffix-pairs, compare _2.torrent files with their base file. With
+    --similar, cluster torrent files by filename similarity. Add -r/--remove
+    to delete selected duplicate files; --simulate previews changes.
+
+        library fs torrents dedupe ~/torrents
+        library fs torrents dedupe --by-date --remove ~/torrents
+        library fs torrents dedupe --similar --size ~/torrents
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox

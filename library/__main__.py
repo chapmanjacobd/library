@@ -207,6 +207,7 @@ progs = {
         "filesystem torrents sort": "Sort .torrent files into complete, partial, and new folders",
         "filesystem torrents trackers remove": "Remove tracker URLs from .torrent files unless allowlisted",
         "filesystem torrents trackers rename": "Rewrite tracker URL substrings in .torrent files",
+        "filesystem torrents dedupe": "Find duplicate .torrent files by file list, date, suffix pair, or name similarity",
     },
     "Database updating subcommands": {
         "database update filesystem": "Update local media",

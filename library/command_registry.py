@@ -178,6 +178,7 @@ COMMANDS = (
     CommandSpec('filesystem torrents sort', 'torrents-sort', (), 'library.filesystem.torrents.sort.torrents_sort'),
     CommandSpec('filesystem torrents trackers remove', 'torrents-trackers-remove', (), 'library.filesystem.torrents.trackers_remove.torrents_trackers_remove'),
     CommandSpec('filesystem torrents trackers rename', 'torrents-trackers-rename', (), 'library.filesystem.torrents.trackers_rename.torrents_trackers_rename'),
+    CommandSpec('filesystem torrents dedupe', 'torrents-fs-dedupe', (), 'library.filesystem.torrents.dedupe.torrents_fs_dedupe'),
     CommandSpec('database update filesystem', 'fs-update', ('filesystem-update', 'xu'), 'library.database.add.fs_add.fs_update'),
     CommandSpec('database update video', 'tube-update', ('dlupdate', 'tu'), 'library.database.add.tube_add.tube_update'),
     CommandSpec('database update open-directory', 'web-update', ('web-dir-update',), 'library.database.add.web_add.web_update'),
