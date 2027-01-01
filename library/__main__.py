@@ -216,6 +216,7 @@ progs = {
         "database update gallery": "Update online gallery media",
         "database update reddit": "Update reddit media",
         "database update links": "Update a link-scraping database",
+        "database update rows": "Update table rows from primary keys on stdin",
     },
     "Help subcommands": {
         "config": "Show, initialize, or edit TOML command defaults",

@@ -2543,6 +2543,15 @@ torrents_fs_dedupe = """library filesystem torrents dedupe [--by-date | --suffix
 """
 
 
+update_rows = """library database update rows [--pk path] DATABASE TABLE DATA
+
+    Update rows matching primary keys read from stdin. DATA is SQL assignment
+    text such as "watched=1" or "time_downloaded=unixepoch()".
+
+        printf '/m/a\\n/m/b\\n' | library database update rows video.db media 'watched=1'
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
