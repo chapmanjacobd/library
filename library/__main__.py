@@ -192,6 +192,7 @@ progs = {
         "torrent match-files": "Match qBittorrent file paths to existing files",
         "torrent audit": "Find qBittorrent duplicate and orphan files",
         "torrent xfer": "Show qBittorrent transfer status and speeds",
+        "torrent setting": "Show or update a qBittorrent preference",
     },
     "Database updating subcommands": {
         "database update filesystem": "Update local media",

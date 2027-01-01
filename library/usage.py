@@ -2404,6 +2404,16 @@ torrents_xfer = """library torrent xfer
 """
 
 
+torrents_setting = """library torrent setting KEY [VALUE]
+
+    Show or update a qBittorrent application preference. KEY matches exactly or
+    as a substring; ambiguous substring matches prompt for selection.
+
+        library torrent setting save_path /mnt/media
+        library torrent setting dl_limit 10MiB
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
