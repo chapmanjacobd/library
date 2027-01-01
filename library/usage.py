@@ -2580,6 +2580,14 @@ update_rows = """library database update rows [--pk path] DATABASE TABLE DATA
 """
 
 
+torrents_set_defaults = """library torrent set-defaults --download-limit SIZE [--upload-limit SIZE]
+
+    Apply default qBittorrent speed limits, queue sizes, and disk settings.
+
+        library torrent set-defaults --download-limit 10MiB
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox

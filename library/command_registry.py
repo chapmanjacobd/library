@@ -175,6 +175,7 @@ COMMANDS = (
     CommandSpec('torrent prioritize', 'torrents-prioritize', ('torrent-prioritize',), 'library.torrent.torrents_prioritize.torrents_prioritize'),
     CommandSpec('torrent dedupe', 'torrents-dedupe', ('torrent-dedupe',), 'library.torrent.torrents_dedupe.torrents_dedupe'),
     CommandSpec('torrent promote', 'torrents-promote', ('torrent-promote',), 'library.torrent.torrents_promote.torrents_promote'),
+    CommandSpec('torrent set-defaults', 'torrents-set-defaults', (), 'library.torrent.torrents_set_defaults.torrents_set_defaults'),
     CommandSpec('filesystem torrents exts', 'torrents-exts', (), 'library.filesystem.torrents.exts.torrents_exts'),
     CommandSpec('filesystem torrents sort', 'torrents-sort', (), 'library.filesystem.torrents.sort.torrents_sort'),
     CommandSpec('filesystem torrents trackers remove', 'torrents-trackers-remove', (), 'library.filesystem.torrents.trackers_remove.torrents_trackers_remove'),

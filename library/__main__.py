@@ -202,6 +202,7 @@ progs = {
         "torrent prioritize": "Rank incomplete library-tagged torrents and move the best to the queue bottom",
         "torrent dedupe": "Find and remove duplicate qBittorrent torrents across hosts",
         "torrent promote": "Sort torrent files by size and move the top matches to a start directory",
+        "torrent set-defaults": "Apply default qBittorrent speed limits and queue settings",
     },
     "Torrent file subcommands": {
         "filesystem torrents exts": "Count file extensions inside .torrent files",
