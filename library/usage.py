@@ -2512,6 +2512,14 @@ torrents_sort = """library filesystem torrents sort TORRENT_FOLDER FILES_FOLDER
 """
 
 
+torrents_trackers_remove = """library filesystem torrents trackers remove [--allowed URL ...] PATH ...
+
+    Remove announce URLs from .torrent files unless they match --allowed.
+
+        library fs torrents trackers remove --allowed https://tracker.example/announce ~/torrents
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
