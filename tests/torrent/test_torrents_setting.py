@@ -84,6 +84,38 @@ def test_setting_clear_clears_preference(monkeypatch, capsys):
     assert "announce_ip" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    ("raw_value", "expected"),
+    [
+        ("false", False),
+        ("0", 0),
+        ("[]", []),
+        ("{}", {}),
+    ],
+)
+def test_setting_parser_accepts_falsy_values(monkeypatch, raw_value, expected):
+    monkeypatch.setattr(sys, "argv", ["library", "scheduler_enabled", raw_value])
+
+    args = torrents_setting.parse_args()
+
+    assert args.value == expected
+
+
+def test_setting_updates_falsy_value(monkeypatch, capsys):
+    client = FakeClient({"scheduler_enabled": True})
+    monkeypatch.setattr(
+        torrents_setting,
+        "parse_args",
+        lambda: SimpleNamespace(key="scheduler_enabled", value=False, clear=False, verbose=0),
+    )
+    monkeypatch.setattr(torrents_setting.torrents_start, "start_qBittorrent", lambda _args: client)
+
+    torrents_setting.torrents_setting()
+
+    assert client.updated == {"scheduler_enabled": False}
+    capsys.readouterr()
+
+
 def test_setting_rejects_empty_value(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["library", "announce_ip", ""])
 

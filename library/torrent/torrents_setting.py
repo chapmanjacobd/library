@@ -41,7 +41,7 @@ def parse_args():
     parser.add_argument("value", nargs="?", type=strings.load_string)
     parser.add_argument("--clear", action="store_true", help="Clear a preference that supports an empty value")
     args = parser.parse_args()
-    if args.value is not None and not args.value:
+    if isinstance(args.value, str) and not args.value:
         parser.error("empty VALUE is not allowed; omit VALUE to display or use --clear")
     if args.clear and args.value is not None:
         parser.error("--clear cannot be combined with VALUE")
