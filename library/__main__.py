@@ -207,8 +207,8 @@ progs = {
         "filesystem torrents exts": "Count file extensions inside .torrent files",
         "filesystem torrents sort": "Sort .torrent files into complete, partial, and new folders",
         "filesystem torrents promote": "Sort torrent files by size and move the top matches to a start directory",
-        "filesystem torrents trackers remove": "Remove tracker URLs from .torrent files unless allowlisted",
         "filesystem torrents trackers rename": "Rewrite tracker URL substrings in .torrent files",
+        "filesystem torrents trackers remove": "Remove tracker URLs from .torrent files unless allowlisted",
         "filesystem torrents dedupe": "Find duplicate .torrent files by file list, date, suffix pair, or name similarity",
     },
     "Database updating subcommands": {

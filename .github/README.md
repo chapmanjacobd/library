@@ -521,9 +521,9 @@ flat commands are now only reachable through a group (for example
     ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
     │ filesystem torrents promote         │ Sort torrent files by size and move the top matches to a start directory          │
     ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
-    │ filesystem torrents trackers remove │ Remove tracker URLs from .torrent files unless allowlisted                        │
-    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
     │ filesystem torrents trackers rename │ Rewrite tracker URL substrings in .torrent files                                  │
+    ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+    │ filesystem torrents trackers remove │ Remove tracker URLs from .torrent files unless allowlisted                        │
     ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
     │ filesystem torrents dedupe          │ Find duplicate .torrent files by file list, date, suffix pair, or name similarity │
     ╰─────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────╯
@@ -5419,20 +5419,6 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 
 </details>
 
-###### filesystem torrents trackers remove
-
-<details><summary>Remove tracker URLs from .torrent files unless allowlisted</summary>
-
-    $ library filesystem torrents trackers remove -h
-    usage: library filesystem torrents trackers remove [--allowed URL ...] PATH ...
-
-    Remove announce URLs from .torrent files unless they match --allowed.
-
-        library fs torrents trackers remove --allowed https://tracker.example/announce ~/torrents
-
-
-</details>
-
 ###### filesystem torrents trackers rename
 
 <details><summary>Rewrite tracker URL substrings in .torrent files</summary>
@@ -5443,6 +5429,20 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     Rewrite announce URLs in .torrent files using substring replacements.
 
         library fs torrents trackers rename --replace tracker.example=tracker2.example ~/torrents
+
+
+</details>
+
+###### filesystem torrents trackers remove
+
+<details><summary>Remove tracker URLs from .torrent files unless allowlisted</summary>
+
+    $ library filesystem torrents trackers remove -h
+    usage: library filesystem torrents trackers remove [--allowed URL ...] PATH ...
+
+    Remove announce URLs from .torrent files unless they match --allowed.
+
+        library fs torrents trackers remove --allowed https://tracker.example/announce ~/torrents
 
 
 </details>

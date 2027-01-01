@@ -612,8 +612,8 @@ _lb() {
             ;;
         'filesystem torrents trackers'|'fs torrents trackers'|'filesystems torrents trackers')
             local -a commands=(
-                'remove:Remove tracker URLs from .torrent files unless allowlisted'
                 'rename:Rewrite tracker URL substrings in .torrent files'
+                'remove:Remove tracker URLs from .torrent files unless allowlisted'
             )
             _describe -t commands 'command' commands
             return

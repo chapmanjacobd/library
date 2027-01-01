@@ -666,7 +666,7 @@ _lb_complete() {
             return 0
             ;;
         'filesystem torrents trackers'|'fs torrents trackers'|'filesystems torrents trackers')
-            COMPREPLY=($(compgen -W 'remove rename' -- "$cur"))
+            COMPREPLY=($(compgen -W 'rename remove' -- "$cur"))
             return 0
             ;;
         'filesystem usage extensions'|'filesystem du extensions'|'fs usage extensions'|'fs du extensions'|'filesystems usage extensions'|'filesystems du extensions'|extensions|exts|'filesystem usage extensions '*|'filesystem du extensions '*|'fs usage extensions '*|'fs du extensions '*|'filesystems usage extensions '*|'filesystems du extensions '*|'extensions '*|'exts '*)
