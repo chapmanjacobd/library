@@ -174,6 +174,7 @@ COMMANDS = (
     CommandSpec('torrent prioritize', 'torrents-prioritize', ('torrent-prioritize',), 'library.torrent.torrents_prioritize.torrents_prioritize'),
     CommandSpec('torrent dedupe', 'torrents-dedupe', ('torrent-dedupe',), 'library.torrent.torrents_dedupe.torrents_dedupe'),
     CommandSpec('torrent promote', 'torrents-promote', ('torrent-promote',), 'library.torrent.torrents_promote.torrents_promote'),
+    CommandSpec('filesystem torrents exts', 'torrents-exts', (), 'library.filesystem.torrents.exts.torrents_exts'),
     CommandSpec('database update filesystem', 'fs-update', ('filesystem-update', 'xu'), 'library.database.add.fs_add.fs_update'),
     CommandSpec('database update video', 'tube-update', ('dlupdate', 'tu'), 'library.database.add.tube_add.tube_update'),
     CommandSpec('database update open-directory', 'web-update', ('web-dir-update',), 'library.database.add.web_add.web_update'),

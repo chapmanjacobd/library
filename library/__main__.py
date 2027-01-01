@@ -202,6 +202,9 @@ progs = {
         "torrent dedupe": "Find and remove duplicate qBittorrent torrents across hosts",
         "torrent promote": "Sort torrent files by size and move the top matches to a start directory",
     },
+    "Torrent file subcommands": {
+        "filesystem torrents exts": "Count file extensions inside .torrent files",
+    },
     "Database updating subcommands": {
         "database update filesystem": "Update local media",
         "database update video": "Update online video media",

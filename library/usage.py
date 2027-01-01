@@ -2495,6 +2495,14 @@ torrents_promote = """library torrent promote [--out DIR] [-n N] [--trackers] PA
 """
 
 
+torrents_exts = """library filesystem torrents exts PATH ...
+
+    Count file extensions across the file lists of .torrent files.
+
+        library fs torrents exts ~/Downloads
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
