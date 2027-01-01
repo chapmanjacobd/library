@@ -2462,6 +2462,16 @@ torrents_trumped = """library torrent trumped [--tag library-trumped]
 """
 
 
+torrents_prioritize = """library torrent prioritize
+
+    Rank incomplete qBittorrent torrents tagged 'library' by seeders, leechers,
+    remaining size, file count, tracker count, progress, and private status,
+    then move them to the bottom of the queue in the opposite priority order.
+
+        library torrent prioritize
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox

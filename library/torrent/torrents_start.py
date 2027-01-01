@@ -1028,7 +1028,7 @@ def torrents_start():
         download_prefix,
     )
 
-    if shutil.which("qbt_prioritize.py"):
-        processes.cmd("qbt_prioritize.py", strict=False)
+    if shutil.which("lb"):
+        processes.cmd("lb", "torrent", "prioritize", strict=False)
     if failures:
         raise SystemExit(1)
