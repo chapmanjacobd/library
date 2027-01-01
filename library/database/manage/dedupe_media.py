@@ -6,7 +6,7 @@ from pathlib import Path
 
 from library import usage
 from library.file import sample_compare, sample_hash
-from library.database.manage import db_media
+from library.database.manage import db_media, dedupe_media_quality
 from library.play import media_printer
 from library.utils import (
     arggroups,
@@ -81,11 +81,24 @@ def parse_args() -> argparse.Namespace:
         const="duration",
         help="Dedupe database by duration (caution obviously)",
     )
+    profile.add_argument(
+        "--torrent-quality",
+        action="store_const",
+        dest="strategy",
+        const="torrent_quality",
+        help="Dedupe .torrent media paths by release quality and filename similarity",
+    )
 
     parser.set_defaults(limit="100")
 
     parser.add_argument("--dedupe-cmd", help=argparse.SUPPRESS)
     parser.add_argument("--force", "-f", action="store_true")
+    parser.add_argument("--similar", nargs="?", type=float, const=100, help="Similarity threshold for --torrent-quality")
+    parser.add_argument(
+        "--mark-deleted-only",
+        action="store_true",
+        help="Mark duplicate rows deleted without deleting files (for --torrent-quality)",
+    )
 
     parser.add_argument("--compare-dirs", action="store_true")
     parser.add_argument("--basename", action="store_true")
@@ -399,6 +412,8 @@ def get_fs_duplicates(args) -> list[dict]:
 
 
 def _get_duplicates(args):
+    if args.strategy == "torrent_quality":
+        return dedupe_media_quality.get_torrent_quality_duplicates(args)
     if args.strategy == "extractor_id":
         return get_id_duplicates(args)
     if args.strategy == "title":
@@ -473,6 +488,14 @@ def _delete_duplicates(args, duplicates):
     if not duplicates:
         log.error("No duplicates found")
         raise SystemExit(1)
+    if getattr(args, "mark_deleted_only", False):
+        if args.simulate:
+            print(f"Would mark {len(duplicates)} row(s) deleted")
+            return
+        for duplicate in duplicates:
+            db_media.mark_media_deleted(args, duplicate["duplicate_path"])
+        print(f"Marked {len(duplicates)} row(s) deleted")
+        return
     if consts.PYTEST_RUNNING:
         for duplicate in duplicates:
             db_media.mark_media_deleted(args, duplicate["duplicate_path"])

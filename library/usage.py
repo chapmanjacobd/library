@@ -929,13 +929,14 @@ copy_play_counts = """library database copy play-counts SOURCE_DB ... DEST_DB [-
 
         library database copy play-counts phone.db audio.db --source-prefix /storage/6E7B-7DCE/d --target-prefix /mnt/d
 """
-dedupe_media = """library database dedupe media [--audio | --filesystem | --id | --title | --same-duration] [--limit LIMIT] DATABASE
+dedupe_media = """library database dedupe media [--audio | --filesystem | --id | --title | --same-duration | --torrent-quality] [--limit LIMIT] DATABASE
 
     Dedupe your files (not to be confused with the dedupe-db subcommand)
 
     The media-type flags (--audio, --filesystem) select a `profile`; the dedupe-key
-    flags (--id, --title, --same-duration) select a `strategy`. The two axes are
-    mutually exclusive, so pick exactly one.
+    flags (--id, --title, --same-duration, --torrent-quality) select a `strategy`. The two axes are
+    mutually exclusive, so pick exactly one. Use --torrent-quality for .torrent paths,
+    optionally with --similar THRESHOLD and --mark-deleted-only.
 
     Exact file matches
 
