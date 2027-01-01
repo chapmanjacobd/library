@@ -168,6 +168,7 @@ COMMANDS = (
     CommandSpec('torrent setting', 'torrents-setting', ('torrent-setting',), 'library.torrent.torrents_setting.torrents_setting'),
     CommandSpec('torrent file-counts', 'torrents-file-counts', ('torrent-file-counts',), 'library.torrent.torrents_file_counts.torrents_file_counts'),
     CommandSpec('torrent file-priority', 'torrents-file-priority', ('torrent-file-priority',), 'library.torrent.torrents_file_priority.torrents_file_priority'),
+    CommandSpec('torrent errors', 'torrents-errors', ('torrent-errors',), 'library.torrent.torrents_errors.torrents_errors'),
     CommandSpec('database update filesystem', 'fs-update', ('filesystem-update', 'xu'), 'library.database.add.fs_add.fs_update'),
     CommandSpec('database update video', 'tube-update', ('dlupdate', 'tu'), 'library.database.add.tube_add.tube_update'),
     CommandSpec('database update open-directory', 'web-update', ('web-dir-update',), 'library.database.add.web_add.web_update'),

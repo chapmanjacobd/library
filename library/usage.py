@@ -2434,6 +2434,16 @@ torrents_file_priority = """library torrent file-priority [--priority 0] PATH ..
 """
 
 
+torrents_errors = """library torrent errors [TORRENT_FILTERS ...]
+
+    Show errored torrents with progress, ETA, remaining bytes, and tracker
+    error messages. Accepts the same filters as `library torrent info`.
+
+        library torrent errors
+        library torrent errors --host seedbox
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
