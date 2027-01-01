@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from library.torrent import torrents_prioritize
 
 
-def test_sort_media_prioritizes_seeders_after_small_remaining_torrents(monkeypatch):
+def test_sort_media_uses_downloadability_after_small_remaining_torrents(monkeypatch):
     monkeypatch.setattr(torrents_prioritize.regex_sort, "sort_dicts", lambda _args, media, **_kwargs: media)
     args = SimpleNamespace()
     common = {
@@ -12,14 +12,41 @@ def test_sort_media_prioritizes_seeders_after_small_remaining_torrents(monkeypat
         "num_files": 1,
         "tracker": "tracker.example",
         "private": False,
+        "download_speed": 0,
+        "eta": 8640000,
     }
     media = [
-        {"name": "Small no seeders", "hash": "small", "num_complete": 0, "remaining": 100 * 1024**2, **common},
-        {"name": "Large no seeders", "hash": "none", "num_complete": 0, "remaining": 1024**3, **common},
-        {"name": "Large has seeders", "hash": "seeded", "num_complete": 1, "remaining": 1024**3, **common},
+        {
+            "name": "Small partial swarm",
+            "hash": "small",
+            "num_complete": 0,
+            "availability": 0.998,
+            "remaining": 100 * 1024**2,
+            **common,
+        },
+        {
+            "name": "Large unavailable",
+            "hash": "none",
+            "num_complete": 0,
+            "availability": 0,
+            "remaining": 1024**3,
+            **common,
+        },
+        {
+            "name": "Large available",
+            "hash": "available",
+            "num_complete": 1,
+            "availability": 1.5,
+            "remaining": 1024**3,
+            **common,
+        },
     ]
 
-    assert [torrent["hash"] for torrent in torrents_prioritize.sort_media(args, media)] == ["small", "seeded", "none"]
+    assert [torrent["hash"] for torrent in torrents_prioritize.sort_media(args, media)] == [
+        "small",
+        "available",
+        "none",
+    ]
 
 
 def test_collect_media_keeps_only_incomplete_library_torrents(monkeypatch):
@@ -28,6 +55,9 @@ def test_collect_media_keeps_only_incomplete_library_torrents(monkeypatch):
         hash="abc",
         progress=0.5,
         amount_left=1024,
+        availability=1.5,
+        dlspeed=2048,
+        eta=60,
         num_complete=3,
         num_leechs=1,
         private=False,
@@ -44,6 +74,9 @@ def test_collect_media_keeps_only_incomplete_library_torrents(monkeypatch):
             "hash": "abc",
             "progress": 0.5,
             "remaining": 1024,
+            "availability": 1.5,
+            "download_speed": 2048,
+            "eta": 60,
             "num_complete": 3,
             "num_leechs": 1,
             "num_files": 2,
@@ -51,3 +84,28 @@ def test_collect_media_keeps_only_incomplete_library_torrents(monkeypatch):
             "private": False,
         }
     ]
+
+
+def test_collect_media_omits_unknown_eta(monkeypatch):
+    incomplete = SimpleNamespace(
+        name="Example",
+        hash="abc",
+        progress=0.5,
+        amount_left=1024,
+        availability=0,
+        dlspeed=0,
+        eta=torrents_prioritize.UNKNOWN_ETA_SECONDS,
+        num_complete=0,
+        num_leechs=0,
+        private=False,
+        state_enum=SimpleNamespace(is_complete=False),
+    )
+    client = SimpleNamespace(torrents_info=lambda **_kwargs: [incomplete])
+    monkeypatch.setattr(torrents_prioritize.torrents_info, "torrent_files", lambda _torrent: [])
+    monkeypatch.setattr(
+        torrents_prioritize.torrents_info,
+        "qbt_get_tracker",
+        lambda _client, _torrent: "tracker.example",
+    )
+
+    assert torrents_prioritize.collect_media(client)[0]["eta"] is None

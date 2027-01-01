@@ -2473,9 +2473,9 @@ torrents_trumped = """library torrent trumped [--tag library-trumped]
 torrents_prioritize = """library torrent prioritize
 
     Rank incomplete qBittorrent torrents tagged 'library' by progress, private
-    status, remaining size, seeder availability, seeders, leechers, file count,
-    and tracker count, then move them to the bottom of the queue in the opposite
-    priority order.
+    status, remaining size, availability, download speed, ETA, seeders, leechers,
+    file count, and tracker count, then move them to the bottom of the queue in
+    the opposite priority order.
 
         library torrent prioritize
 """

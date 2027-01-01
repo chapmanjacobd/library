@@ -6,6 +6,7 @@ from library.utils.pd_utils import rank_dataframe
 
 PROGRESS_THRESHOLD = 0.03
 REMAINING_STEP_BYTES = 3_719_453_952
+UNKNOWN_ETA_SECONDS = 8_640_000
 
 
 def parse_args():
@@ -33,6 +34,9 @@ def collect_media(qbt_client):
             "hash": torrent.hash,
             "progress": torrent.progress,
             "remaining": torrent.amount_left,
+            "availability": torrent.availability,
+            "download_speed": torrent.dlspeed,
+            "eta": torrent.eta if torrent.eta < UNKNOWN_ETA_SECONDS else None,
             "num_complete": torrent.num_complete,
             "num_leechs": torrent.num_leechs,
             "num_files": len(torrents_info.torrent_files(torrent)),
@@ -52,7 +56,10 @@ def sort_media(args, media):
     df = rank_dataframe(
         df,
         column_weights={
-            "num_complete": {"weight": 5},
+            "availability": {"weight": 5, "direction": "desc"},
+            "download_speed": {"weight": 3, "direction": "desc"},
+            "eta": {"weight": 2},
+            "num_complete": {"weight": 3},
             "num_leechs": {"weight": 4, "direction": "desc"},
             "remaining": {"bin": 4, "weight": 3},
             "num_files": {"weight": 2, "direction": "desc"},
