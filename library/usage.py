@@ -2396,6 +2396,14 @@ torrent_audit = """library torrent audit [--exclude PATH ...]
         library torrent audit --exclude /mnt/archive
 """
 
+torrents_xfer = """library torrent xfer
+
+    Show qBittorrent connection status, download/upload speeds, limits, and totals.
+
+        library torrent xfer
+"""
+
+
 torrents_info = """library torrent info
 
     List torrents in qBittorrent-nox
