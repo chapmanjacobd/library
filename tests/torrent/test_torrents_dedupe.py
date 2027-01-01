@@ -575,3 +575,23 @@ def test_cross_seed_torrent_restores_duplicate_when_check_fails(
     assert "cross-seed failed" in message
     assert client.added == [str(original_dir), str(duplicate_dir)]
     assert trashed == []
+
+
+def test_trash_file_invokes_trash_command_without_capturing_output(tmp_path, monkeypatch):
+    import subprocess  # ruff: ignore[suspicious-subprocess-import]
+
+    from library.torrent import torrents_dedupe
+
+    path = tmp_path / "duplicate.torrent"
+    path.write_bytes(b"x")
+    calls = []
+    monkeypatch.setattr(torrents_dedupe.shutil, "which", lambda command: command)
+    monkeypatch.setattr(
+        torrents_dedupe.subprocess,
+        "run",
+        lambda command, **kwargs: calls.append((command, kwargs)) or subprocess.CompletedProcess(command, 0),
+    )
+
+    torrents_dedupe.trash_file(SimpleNamespace(trash_cmd="trash", simulate=False), path)
+
+    assert calls == [(["trash", str(path)], {"check": False})]

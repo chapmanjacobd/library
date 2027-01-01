@@ -26,7 +26,8 @@ def get_tracker_dirname(torrent) -> str | None:
 
     for tracker in iterables.flatten(torrent.announce_urls):
         url = urlparse(tracker)
-        domain = ".".join(url.netloc.rsplit(":", 1)[0].rsplit(".", 2)[-2:]).lower()
+        host = url.hostname or ""
+        domain = ".".join(host.rsplit(".", 2)[-2:]).lower()
         return f"seed/{domain}"
 
     return torrent.source

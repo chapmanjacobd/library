@@ -4,6 +4,7 @@ import operator
 import os
 import re
 import shutil
+import subprocess  # ruff: ignore[suspicious-subprocess-import]
 import sys
 import time
 from collections import defaultdict
@@ -17,7 +18,7 @@ except ModuleNotFoundError:
     qbittorrentapi = None
 from library import usage
 from library.torrent import torrent_match_files, torrents_info
-from library.utils import arggroups, argparse_utils, iterables, printing, processes
+from library.utils import arggroups, argparse_utils, iterables, printing
 from library.utils.log_utils import log
 
 MIN_RECHECK_POLLS = 20
@@ -548,7 +549,7 @@ def trash_file(args, path: Path) -> None:
         or "trash"
     )
     if shutil.which(trash_command):
-        processes.cmd(trash_command, path, strict=False)
+        subprocess.run([trash_command, str(path)], check=False)
     else:
         path.unlink(missing_ok=True)
 

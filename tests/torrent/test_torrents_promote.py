@@ -35,3 +35,9 @@ def test_extract_torrent_file_uses_average_size_and_tracker_subdir(tmp_path, mon
         (Path(tmp_path / "out") / "seed" / "tracker.example" / "sample.torrent").resolve(),
         20,
     )
+
+
+def test_get_tracker_dirname_handles_ipv6_tracker():
+    torrent = SimpleNamespace(announce_urls=[["https://[2001:db8::1]:8443/announce"]], source=None)
+
+    assert torrents_promote.get_tracker_dirname(torrent) == "seed/2001:db8::1"
