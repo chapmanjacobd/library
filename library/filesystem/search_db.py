@@ -79,7 +79,7 @@ def search_db() -> None:
             modified_row_count += cursor.rowcount
         print(f"Marked {modified_row_count} rows as deleted")
     else:
-        for row in args.db.execute_returning_dicts(
+        for row in args.db.query(
             f"SELECT * FROM {args.search_table} WHERE 1=1 " + " ".join(args.filter_sql),
             args.filter_bindings,
         ):
