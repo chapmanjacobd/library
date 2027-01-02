@@ -1,5 +1,6 @@
-import os, shutil, subprocess, threading, time
+import os, shutil, subprocess, tempfile, threading, time
 from argparse import Namespace
+from contextlib import contextmanager
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -96,11 +97,43 @@ def _calculate_end(args, end, duration):
     return int(args.end)
 
 
+@contextmanager
+def _chromecast_path(path: str):
+    if path.startswith("http") or Path(path).suffix.lower() != ".opus":
+        yield path
+        return
+
+    # Chromecast audio receivers reject Opus streams served as audio/ogg.
+    with tempfile.TemporaryDirectory(prefix="library-cast-") as temp_dir:
+        cast_path = Path(temp_dir, Path(path).with_suffix(".ogg").name)
+        processes.cmd_interactive(
+            "ffmpeg",
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            path,
+            "-vn",
+            "-c:a",
+            "libvorbis",
+            "-q:a",
+            "4",
+            cast_path,
+        )
+        yield str(cast_path)
+
+
 def listen_chromecast(args, m: dict) -> subprocess.CompletedProcess | None:
     Path(consts.CAST_NOW_PLAYING).write_text(m["path"], encoding="utf-8")
     catt = which("catt") or "catt"
     start, _end = calculate_duration(args, m)
 
+    with _chromecast_path(m["path"]) as cast_path:
+        return _listen_chromecast(args, m, catt, start, cast_path)
+
+
+def _listen_chromecast(args, m, catt, start, cast_path):
     if args.cast_with_local:
         cast_process = subprocess.Popen(
             [
@@ -112,7 +145,7 @@ def listen_chromecast(args, m: dict) -> subprocess.CompletedProcess | None:
                 "--block",
                 "--seek-to",
                 str(start),
-                m["path"],
+                cast_path,
             ],
             **processes.os_bg_kwargs(),
         )
@@ -133,7 +166,7 @@ def listen_chromecast(args, m: dict) -> subprocess.CompletedProcess | None:
             "--block",
             "--seek-to",
             str(start),
-            m["path"],
+            cast_path,
         )
 
     return catt_log

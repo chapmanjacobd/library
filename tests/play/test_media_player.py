@@ -176,6 +176,46 @@ def test_calculate_duration():
     assert media_player.calculate_duration(args, m) == (20, 40)
 
 
+def test_listen_chromecast_transcodes_opus_for_chromecast(tmp_path):
+    source = tmp_path / "song.opus"
+    source.write_bytes(b"source")
+    now_playing = tmp_path / "now-playing"
+    args = NoneSpace(
+        cast_with_local=False,
+        chromecast_device="Bedroom",
+        start=None,
+        end=None,
+        interdimensional_cable=None,
+    )
+    m = {"path": str(source), "duration": 100}
+
+    def fake_transcode(*command, **_kwargs):
+        Path(command[-1]).touch()
+
+    with (
+        mock.patch.object(media_player.consts, "CAST_NOW_PLAYING", str(now_playing)),
+        mock.patch.object(media_player, "which", return_value="catt"),
+        mock.patch.object(
+            media_player.processes,
+            "cmd_interactive",
+            side_effect=fake_transcode,
+        ) as transcode_mock,
+        mock.patch.object(
+            media_player.processes,
+            "cmd",
+            return_value=SimpleNamespace(stderr="", returncode=0),
+        ) as cast_mock,
+    ):
+        media_player.listen_chromecast(args, m)
+
+    cast_path = Path(cast_mock.call_args.args[-1])
+    assert cast_path.suffix == ".ogg"
+    assert cast_path != source
+    assert not cast_path.exists()
+    transcode_command = transcode_mock.call_args.args
+    assert transcode_command[transcode_command.index("-c:a") + 1] == "libvorbis"
+
+
 def test_infer_command():
     args = NoneSpace(
         action=consts.SC.watch,
