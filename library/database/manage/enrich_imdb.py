@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 from library.database.manage._readonly import quote_identifier, table_info, table_names, validate_identifier
-from library.utils import argparse_utils, printing
+from library.utils import argparse_utils, printing, strings
 from library.utils.log_utils import log
 
 CACHE_SUBDIR = "imdb"
@@ -100,9 +100,19 @@ def _download(url: str, destination: Path) -> None:
         if response.status == HTTP_OK and offset:
             partial.write_bytes(b"")
             offset = 0
+        total = offset + int(response.headers.get("Content-Length") or 0)
+        print(f"Downloading {destination.name} ({strings.file_size(total)})...", file=sys.stderr)
+        done = offset
         with partial.open("ab") as file:
             while chunk := response.read(1024 * 256):
                 file.write(chunk)
+                done += len(chunk)
+                print(
+                    f"\r  {destination.name}: {strings.file_size(done)} / {strings.file_size(total)}",
+                    end="",
+                    file=sys.stderr,
+                )
+            print(file=sys.stderr)
     partial.replace(destination)
 
 
@@ -116,7 +126,6 @@ def dataset_paths(*, refresh: bool = False, max_age: int = 0) -> dict[str, Path]
         if refresh or stale:
             destination.unlink(missing_ok=True)
         if not destination.exists():
-            log.info("Downloading %s", filename)
             _download(BASE_URL + filename, destination)
         paths[key] = destination
     return paths
@@ -124,6 +133,13 @@ def dataset_paths(*, refresh: bool = False, max_age: int = 0) -> dict[str, Path]
 
 def _dataset_stamp(paths: dict[str, Path]) -> str:
     return " ".join(f"{path.stat().st_mtime_ns}:{path.stat().st_size}" for path in paths.values())
+
+
+def _to_int(value: str | None) -> int | None:
+    try:
+        return int(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _title_rows(paths: dict[str, Path], ratings: dict):
@@ -135,14 +151,11 @@ def _title_rows(paths: dict[str, Path], ratings: dict):
             "primaryTitle": "primary_title",
             "originalTitle": "original_title",
             "startYear": "start_year",
+            "runtimeMinutes": "runtime_minutes",
             "genres": "genres",
         },
     ):
         rating, votes = ratings.get(row.get("tconst"), (None, None))
-        try:
-            year = int(row["start_year"]) if row.get("start_year") else None
-        except ValueError:
-            year = None
         yield (
             row.get("tconst"),
             row.get("title_type"),
@@ -150,7 +163,8 @@ def _title_rows(paths: dict[str, Path], ratings: dict):
             row.get("original_title"),
             norm(row.get("primary_title")),
             norm(row.get("original_title")),
-            year,
+            _to_int(row.get("start_year")),
+            _to_int(row.get("runtime_minutes")),
             row.get("genres"),
             rating,
             votes,
@@ -163,15 +177,21 @@ def _aka_rows(paths: dict[str, Path]):
             yield (row.get("tconst"), norm(row.get("title")))
 
 
-def _insert_in_batches(connection: sqlite3.Connection, query: str, rows) -> None:
+def _insert_in_batches(connection: sqlite3.Connection, query: str, rows, *, label: str | None = None) -> None:
     batch = []
+    total = 0
     for row in rows:
         batch.append(row)
+        total += 1
         if len(batch) >= INSERT_BATCH_SIZE:
             connection.executemany(query, batch)
             batch = []
+            if label is not None:
+                print(f"\r  {label}: {total:,}", end="", file=sys.stderr)
     if batch:
         connection.executemany(query, batch)
+    if label is not None:
+        print(f"\r  {label}: {total:,}", file=sys.stderr)
 
 
 def build_index(paths: dict[str, Path], *, rebuild: bool = False) -> Path:
@@ -181,12 +201,12 @@ def build_index(paths: dict[str, Path], *, rebuild: bool = False) -> Path:
     stamp = _dataset_stamp(paths)
     existing_stamp = stamp_path.read_text().strip() if stamp_path.exists() else ""
     if index_path.exists() and not rebuild and existing_stamp == stamp:
-        log.info("Using cached IMDb index.")
+        print("Using cached index.", file=sys.stderr)
         return index_path
 
     for path in (index_path, Path(f"{index_path}-journal"), Path(f"{index_path}-wal")):
         path.unlink(missing_ok=True)
-    log.info("Building local IMDb index.")
+    print("Building local IMDb index...", file=sys.stderr)
     connection = sqlite3.connect(index_path)
     try:
         connection.executescript(
@@ -203,6 +223,7 @@ def build_index(paths: dict[str, Path], *, rebuild: bool = False) -> Path:
                 norm_title TEXT,
                 norm_original TEXT,
                 start_year INTEGER,
+                runtime_minutes INTEGER,
                 genres TEXT,
                 rating REAL,
                 votes INTEGER
@@ -222,10 +243,12 @@ def build_index(paths: dict[str, Path], *, rebuild: bool = False) -> Path:
 
         _insert_in_batches(
             connection,
-            "INSERT INTO titles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO titles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             _title_rows(paths, ratings),
+            label="titles",
         )
-        _insert_in_batches(connection, "INSERT INTO akas VALUES (?, ?)", _aka_rows(paths))
+        _insert_in_batches(connection, "INSERT INTO akas VALUES (?, ?)", _aka_rows(paths), label="akas")
+        print("Creating indexes...", file=sys.stderr)
         connection.executescript(
             "CREATE INDEX idx_titles_norm ON titles(norm_title);"
             "CREATE INDEX idx_titles_original ON titles(norm_original);"
@@ -234,6 +257,7 @@ def build_index(paths: dict[str, Path], *, rebuild: bool = False) -> Path:
         connection.commit()
     finally:
         connection.close()
+    print("Index built.", file=sys.stderr)
     stamp_path.write_text(stamp)
     return index_path
 
@@ -375,7 +399,7 @@ def _target_details(connection: sqlite3.Connection, table: str) -> tuple[set[str
     id_column = "id" if "id" in columns else "rowid"
     if id_column == "rowid":
         try:
-            connection.execute(f"SELECT rowid FROM {quote_identifier(table)} LIMIT 0")  # ruff: ignore[hardcoded-sql-expression] - table is validated
+            connection.execute(f"SELECT rowid FROM {quote_identifier(table)} LIMIT 0")  # ruff: ignore[suspicious-sql-string-construction] - table is validated
         except sqlite3.OperationalError as exc:
             message = f"{table!r} needs an id column because it has no rowid"
             raise ValueError(message) from exc
@@ -399,7 +423,11 @@ def enrich_database(  # ruff: ignore[too-many-branches, too-many-locals, too-man
     target = sqlite3.connect(database)
     target.row_factory = sqlite3.Row
     try:
-        columns, path_column, id_column = _target_details(target, table)
+        try:
+            columns, path_column, id_column = _target_details(target, table)
+        except ValueError as exc:
+            log.error("Error: %s", exc)
+            raise SystemExit(1) from exc
         missing = {
             "genre": "TEXT",
             "title": "TEXT",
@@ -414,30 +442,36 @@ def enrich_database(  # ruff: ignore[too-many-branches, too-many-locals, too-man
             target.commit()
             columns.update(missing)
 
+        selected = [
+            f"{quote_identifier(id_column)} AS rid" if id_column != "rowid" else "rowid AS rid",
+            f"{quote_identifier(path_column)} AS media_path",
+        ]
+        selected.extend(
+            f"{quote_identifier(column)} AS {quote_identifier(column)}"
+            if column in columns
+            else f"NULL AS {quote_identifier(column)}"
+            for column in ENRICH_COLUMNS
+        )
+        rows = list(
+            target.execute(f"SELECT {', '.join(selected)} FROM {quote_identifier(table)}")  # ruff: ignore[suspicious-sql-string-construction] - identifiers are validated
+        )
+        rows = [row for row in rows if force or any(_is_empty(dict(row)[column], column) for column in ENRICH_COLUMNS)]
+        counts = dict.fromkeys(ENRICH_COLUMNS, 0)
+        if not rows:
+            print("No rows need enrichment.", file=sys.stderr)
+            return counts
+
         paths = dataset_paths(refresh=refresh, max_age=max_age)
         index_path = build_index(paths, rebuild=rebuild_index)
         index = sqlite3.connect(index_path)
         index.row_factory = sqlite3.Row
         try:
-            selected = [
-                f"{quote_identifier(id_column)} AS rid" if id_column != "rowid" else "rowid AS rid",
-                f"{quote_identifier(path_column)} AS media_path",
-            ]
-            selected.extend(
-                f"{quote_identifier(column)} AS {quote_identifier(column)}"
-                if column in columns
-                else f"NULL AS {quote_identifier(column)}"
-                for column in ENRICH_COLUMNS
-            )
-            rows = list(
-                target.execute(f"SELECT {', '.join(selected)} FROM {quote_identifier(table)}")  # ruff: ignore[hardcoded-sql-expression] - identifiers are validated
-            )
-            counts = dict.fromkeys(ENRICH_COLUMNS, 0)
             updates = []
-            for row in rows:
+            matched = 0
+            unmatched = 0
+            total = len(rows)
+            for index_number, row in enumerate(rows, 1):
                 existing = dict(row)
-                if not force and all(not _is_empty(existing[column], column) for column in ENRICH_COLUMNS):
-                    continue
                 title, year, is_episode, series = parse_filename(existing["media_path"] or "")
                 if not (title and len(title) >= MIN_TITLE_LENGTH):
                     title = extract_title(existing.get("title"))
@@ -454,9 +488,14 @@ def enrich_database(  # ruff: ignore[too-many-branches, too-many-locals, too-man
                         match = _best_title(index, norm_short(title), year, is_episode=False)
 
                 if match is None and series_match is None:
+                    unmatched += 1
                     if verbose:
-                        log.info("No IMDb match for %r", title)
+                        print(
+                            f"  no match: {title!r} ({year}) {existing['media_path'] or ''}",
+                            file=sys.stderr,
+                        )
                     continue
+                matched += 1
                 info = match if match is not None else series_match
                 assert info is not None
                 genre = (match.get("genres") if match is not None else None) or (
@@ -479,18 +518,31 @@ def enrich_database(  # ruff: ignore[too-many-branches, too-many-locals, too-man
                     for column in changes:
                         counts[column] += 1
 
+                if index_number % 500 == 0:
+                    print(f"\r  matched {matched:,} / {index_number:,}", end="", file=sys.stderr)
+            print(
+                f"\r  matched {matched:,} / {total:,} (unmatched {unmatched:,})",
+                file=sys.stderr,
+            )
+
             if dry_run:
-                log.info("Dry run; no changes written.")
+                print("Dry run; no changes written.", file=sys.stderr)
+                for column, count in counts.items():
+                    print(f"  would set {column}: {count:,}", file=sys.stderr)
                 return counts
 
             with target:
                 for changes, row_id in updates:
                     assignments = ", ".join(f"{quote_identifier(column)} = ?" for column in changes)
                     query = (
-                        f"UPDATE {quote_identifier(table)} SET {assignments} "  # ruff: ignore[hardcoded-sql-expression] - identifiers are validated
+                        f"UPDATE {quote_identifier(table)} SET {assignments} "  # ruff: ignore[suspicious-sql-string-construction] - identifiers are validated
                         f"WHERE {quote_identifier(id_column) if id_column != 'rowid' else 'rowid'} = ?"
                     )
                     target.execute(query, (*changes.values(), row_id))
+            print("Done. Summary:", file=sys.stderr)
+            for column, count in counts.items():
+                print(f"  {column}: {count:,} rows updated", file=sys.stderr)
+            print(f"  total rows enriched: {matched:,}", file=sys.stderr)
             return counts
         finally:
             index.close()

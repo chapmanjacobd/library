@@ -51,7 +51,7 @@ def _title_row(
     start_year: int | None = None,
     votes: int = 0,
 ) -> tuple:
-    return (tconst, title_type, tconst, tconst, norm_title, norm_original, start_year, None, None, votes)
+    return (tconst, title_type, tconst, tconst, norm_title, norm_original, start_year, None, None, None, votes)
 
 
 def _in_memory_index(title_rows: list[tuple], aka_rows: list[tuple[str, str]] | None = None) -> sqlite3.Connection:
@@ -67,6 +67,7 @@ def _in_memory_index(title_rows: list[tuple], aka_rows: list[tuple[str, str]] | 
             norm_title TEXT,
             norm_original TEXT,
             start_year INTEGER,
+            runtime_minutes INTEGER,
             genres TEXT,
             rating REAL,
             votes INTEGER
@@ -74,7 +75,7 @@ def _in_memory_index(title_rows: list[tuple], aka_rows: list[tuple[str, str]] | 
         """
     )
     connection.execute("CREATE TABLE akas (tconst TEXT, norm_title TEXT)")
-    connection.executemany("INSERT INTO titles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", title_rows)
+    connection.executemany("INSERT INTO titles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", title_rows)
     connection.executemany("INSERT INTO akas VALUES (?, ?)", aka_rows or [])
     return connection
 
@@ -391,3 +392,67 @@ def test_imdb_helpers_are_lazy_and_validate_identifiers():
     assert enrich_imdb.parse_filename("Show.2019.S01E01.mkv") == ("", 2019, True, "Show")
     with pytest.raises(ValueError, match="invalid table name"):
         enrich_imdb.parse_args(["media.db", "--table", "media;drop"])
+
+
+def test_build_index_stores_runtime_minutes(tmp_path):
+    paths = {
+        "basics": tmp_path / "title.basics.tsv.gz",
+        "akas": tmp_path / "title.akas.tsv.gz",
+        "ratings": tmp_path / "title.ratings.tsv.gz",
+    }
+    _write_tsv(
+        paths["basics"],
+        [
+            "tconst",
+            "titleType",
+            "primaryTitle",
+            "originalTitle",
+            "startYear",
+            "runtimeMinutes",
+            "genres",
+        ],
+        [["tt0133093", "movie", "The Matrix", "The Matrix", "1999", "136", "Action,Sci-Fi"]],
+    )
+    _write_tsv(paths["akas"], ["titleId", "title"], [])
+    _write_tsv(paths["ratings"], ["tconst", "averageRating", "numVotes"], [])
+
+    index_path = enrich_imdb.build_index(paths, rebuild=True)
+    connection = sqlite3.connect(index_path)
+    runtime_minutes = connection.execute("SELECT runtime_minutes FROM titles WHERE tconst = 'tt0133093'").fetchone()[0]
+    connection.close()
+
+    assert runtime_minutes == 136
+
+
+def test_enrich_missing_table_fails_with_clean_exit(tmp_path, caplog):
+    database = tmp_path / "media.db"
+    connection = sqlite3.connect(database)
+    connection.execute("CREATE TABLE other (id INTEGER PRIMARY KEY, path TEXT)")
+    connection.commit()
+    connection.close()
+
+    with pytest.raises(SystemExit) as excinfo:
+        enrich_imdb.enrich_database(str(database))
+
+    assert excinfo.value.code == 1
+    assert "table not found" in caplog.text
+
+
+def test_enrich_reports_when_no_rows_need_enrichment(tmp_path, capsys):
+    database = tmp_path / "media.db"
+    connection = sqlite3.connect(database)
+    connection.execute(
+        "CREATE TABLE media (id INTEGER PRIMARY KEY, path TEXT, genre TEXT, title TEXT, "
+        "imdb_rating REAL, imdb_votes INTEGER, year INTEGER)"
+    )
+    connection.execute(
+        "INSERT INTO media(path, genre, title, imdb_rating, imdb_votes, year) "
+        "VALUES ('/m/a.mkv', 'Drama', 'Title', 7.0, 10, 2020)"
+    )
+    connection.commit()
+    connection.close()
+
+    counts = enrich_imdb.enrich_database(str(database))
+
+    assert set(counts.values()) == {0}
+    assert "No rows need enrichment." in capsys.readouterr().err
