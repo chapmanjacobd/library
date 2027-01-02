@@ -7,6 +7,7 @@ from library.utils.pd_utils import rank_dataframe
 PROGRESS_THRESHOLD = 0.03
 REMAINING_STEP_BYTES = 3_719_453_952
 UNKNOWN_ETA_SECONDS = 8_640_000
+MIN_DOWNLOADABLE_AVAILABILITY = 1
 
 
 def parse_args():
@@ -56,7 +57,6 @@ def sort_media(args, media):
     df = rank_dataframe(
         df,
         column_weights={
-            "availability": {"weight": 5, "direction": "desc"},
             "download_speed": {"weight": 3, "direction": "desc"},
             "eta": {"weight": 2},
             "num_complete": {"weight": 3},
@@ -79,6 +79,7 @@ def sort_media(args, media):
             d["remaining"] < REMAINING_STEP_BYTES,
             d["remaining"] < REMAINING_STEP_BYTES * 4,
             d["remaining"] < REMAINING_STEP_BYTES * 16,
+            d["availability"] >= MIN_DOWNLOADABLE_AVAILABILITY,
         ),
         reverse=True,
     )
