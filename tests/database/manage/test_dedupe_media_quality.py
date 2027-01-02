@@ -157,3 +157,64 @@ def test_torrent_quality_no_duplicates_exits_zero(tmp_path, capsys):
     lb(["database", "dedupe", "media", "--torrent-quality", str(database)])
 
     assert capsys.readouterr().out == "No duplicates found\n"
+
+
+def test_torrent_quality_overlapping_clusters_mark_all_non_best_paths(tmp_path, monkeypatch, capsys):
+    import sqlite3
+
+    from library.__main__ import library as lb
+
+    paths = {
+        "a": "a/Movie.2020.720p.torrent",
+        "b": "b/Movie.2020.1080p.torrent",
+        "c": "c/Movie.2020.2160p.torrent",
+    }
+    database = tmp_path / "media.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE media (path TEXT, size INTEGER, time_deleted INTEGER DEFAULT 0)")
+        connection.executemany(
+            "INSERT INTO media (path, size) VALUES (?, ?)",
+            [(paths["a"], 50), (paths["b"], 100), (paths["c"], 200)],
+        )
+        connection.commit()
+
+    overlapping_duplicates = [
+        {"keep_path": paths["a"], "duplicate_path": paths["b"], "duplicate_size": 100},
+        {"keep_path": paths["b"], "duplicate_path": paths["c"], "duplicate_size": 200},
+    ]
+    monkeypatch.setattr(
+        dedupe_media_quality,
+        "get_torrent_quality_duplicates",
+        lambda _args: overlapping_duplicates,
+    )
+
+    lb(["database", "dedupe", "media", "--torrent-quality", "--mark-deleted-only", "--no-confirm", str(database)])
+
+    output = capsys.readouterr().out
+    assert f"ORIGINAL: {paths['a']}" in output
+    assert f"MATCHING: {paths['b']}" in output
+    assert f"ORIGINAL: {paths['b']}" in output
+    assert f"MATCHING: {paths['c']}" in output
+    with sqlite3.connect(database) as connection:
+        deleted = dict(connection.execute("SELECT path, time_deleted FROM media").fetchall())
+    assert deleted[paths["a"]] == 0
+    assert deleted[paths["b"]] > 0
+    assert deleted[paths["c"]] > 0
+
+
+def test_torrent_quality_filter_marks_repeated_duplicate_once():
+    from library.database.manage import dedupe_media
+
+    args = SimpleNamespace(
+        strategy="torrent_quality",
+        dirname=False,
+        basename=False,
+        min_similarity_ratio=0.9,
+    )
+    duplicates = [
+        {"keep_path": "a/One.720p.torrent", "duplicate_path": "b/One.1080p.torrent", "duplicate_size": 1},
+        {"keep_path": "a/One.720p.torrent", "duplicate_path": "b/One.1080p.torrent", "duplicate_size": 2},
+        {"keep_path": "b/One.1080p.torrent", "duplicate_path": "c/One.2160p.torrent", "duplicate_size": 3},
+    ]
+
+    assert dedupe_media._filter_duplicate_candidates(args, duplicates) == [duplicates[0], duplicates[2]]  # ruff: ignore[private-member-access]

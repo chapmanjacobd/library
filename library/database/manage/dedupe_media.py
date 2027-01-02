@@ -447,6 +447,7 @@ def _get_duplicates(args):
 def _filter_duplicate_candidates(args, duplicates):
     deletion_candidates = []
     deletion_paths = []
+    is_torrent_quality = getattr(args, "strategy", None) == "torrent_quality"
     for duplicate in duplicates:
         if args.dirname and (
             difflib.SequenceMatcher(
@@ -468,16 +469,16 @@ def _filter_duplicate_candidates(args, duplicates):
         ):
             continue
 
-        if any(
-            [
-                duplicate["keep_path"] in deletion_paths or duplicate["duplicate_path"] in deletion_paths,
-                duplicate["keep_path"] == duplicate["duplicate_path"],
-            ],
-        ):
+        if duplicate["keep_path"] == duplicate["duplicate_path"]:
+            continue
+        if is_torrent_quality:
+            if duplicate["duplicate_path"] in deletion_paths:
+                continue
+        elif duplicate["keep_path"] in deletion_paths or duplicate["duplicate_path"] in deletion_paths:
             continue
 
         if (
-            getattr(args, "strategy", None) != "torrent_quality"
+            not is_torrent_quality
             and not consts.PYTEST_RUNNING
             and not Path(duplicate["keep_path"]).resolve().exists()
         ):
