@@ -215,18 +215,30 @@ def fts_search_sql(table, fts_table, include, exclude=None, flexible=False):
     return table, bound_parameters
 
 
-def construct_search_bindings(include, exclude, columns, exact=False, flexible_search=False):
+def construct_search_bindings(
+    include,
+    exclude,
+    columns,
+    exact=False,
+    flexible_search=False,
+    *,
+    literal_spaces=False,
+):
     param_key = "S_" + consts.random_string()
 
     sql = []
     bindings = {}
 
+    def get_search_pattern(term):
+        if exact:
+            return term
+        if literal_spaces:
+            return "%" + term + "%"
+        return "%" + term.replace(" ", "%").replace("%%", " ") + "%"
+
     def get_include_sql(idx_str, inc):
         incl = ":" + param_key + f"include{idx_str}"
-        if exact:
-            bindings[f"{param_key}include{idx_str}"] = inc
-        else:
-            bindings[f"{param_key}include{idx_str}"] = "%" + inc.replace(" ", "%").replace("%%", " ") + "%"
+        bindings[f"{param_key}include{idx_str}"] = get_search_pattern(inc)
         return "(" + " OR ".join([f"{col} LIKE {incl}" for col in columns]) + ")"
 
     include_sql_parts = []
@@ -251,9 +263,7 @@ def construct_search_bindings(include, exclude, columns, exact=False, flexible_s
             # This is equivalent to AND NOT variant1 AND NOT variant2
             for sub_idx, sub_exc in enumerate(exc):
                 sub_idx_str = f"{idx}_{sub_idx}"
-                bindings[f"{param_key}exclude{sub_idx_str}"] = (
-                    sub_exc if exact else "%" + sub_exc.replace(" ", "%").replace("%%", " ") + "%"
-                )
+                bindings[f"{param_key}exclude{sub_idx_str}"] = get_search_pattern(sub_exc)
                 sql.append(
                     "AND ("
                     + " AND ".join([f"COALESCE({col},'') NOT LIKE :{param_key}exclude{sub_idx_str}" for col in columns])
@@ -261,10 +271,7 @@ def construct_search_bindings(include, exclude, columns, exact=False, flexible_s
                 )
         else:
             sql.append(excludes.format(idx))
-            if exact:
-                bindings[f"{param_key}exclude{idx}"] = exc
-            else:
-                bindings[f"{param_key}exclude{idx}"] = "%" + exc.replace(" ", "%").replace("%%", " ") + "%"
+            bindings[f"{param_key}exclude{idx}"] = get_search_pattern(exc)
 
     return sql, bindings
 
