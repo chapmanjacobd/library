@@ -29,6 +29,7 @@ MIN_TITLE_LENGTH = 3
 HTTP_OK = 200
 MAX_YEAR_DISTANCE = 3
 MAX_SERIES_YEAR_DISTANCE = 2
+INSERT_BATCH_SIZE = 500000
 EXTRA_CODEC_EXTENSIONS = {".av1", ".h264", ".x264", ".x265", ".265", ".264", ".vp9", ".hevc"}
 RELEASE_TAGS = (
     r"720p|1080p|2160p|4k|8k|x264|x265|h264|h265|av1|hevc|vp9|"
@@ -40,6 +41,20 @@ EPISODE_RE = re.compile(r"(?i)(?:^|[^a-z0-9])(s\d{1,2}(?:e\d{1,4})?)(?=[^a-z0-9]
 YEAR_RE = re.compile(r"\b(18|19|20)\d{2}\b")
 NONALNUM_RE = re.compile(r"[^a-z0-9]+")
 ARTICLE_RE = re.compile(r"^(the|a|an)\s+")
+EPISODE_TITLE_TYPE_SCORES = {
+    "tvEpisode": 15,
+    "tvSeries": 15,
+    "tvMiniSeries": 15,
+    "movie": -5,
+}
+NON_EPISODE_TITLE_TYPE_SCORES = {
+    "movie": 10,
+    "tvMovie": 10,
+    "video": 10,
+    "short": 10,
+    "tvSeries": -20,
+    "tvMiniSeries": -20,
+}
 
 
 def cache_dir() -> Path:
@@ -111,6 +126,54 @@ def _dataset_stamp(paths: dict[str, Path]) -> str:
     return " ".join(f"{path.stat().st_mtime_ns}:{path.stat().st_size}" for path in paths.values())
 
 
+def _title_rows(paths: dict[str, Path], ratings: dict):
+    for row in parse_tsv(
+        paths["basics"],
+        {
+            "tconst": "tconst",
+            "titleType": "title_type",
+            "primaryTitle": "primary_title",
+            "originalTitle": "original_title",
+            "startYear": "start_year",
+            "genres": "genres",
+        },
+    ):
+        rating, votes = ratings.get(row.get("tconst"), (None, None))
+        try:
+            year = int(row["start_year"]) if row.get("start_year") else None
+        except ValueError:
+            year = None
+        yield (
+            row.get("tconst"),
+            row.get("title_type"),
+            row.get("primary_title"),
+            row.get("original_title"),
+            norm(row.get("primary_title")),
+            norm(row.get("original_title")),
+            year,
+            row.get("genres"),
+            rating,
+            votes,
+        )
+
+
+def _aka_rows(paths: dict[str, Path]):
+    for row in parse_tsv(paths["akas"], {"titleId": "tconst", "title": "title"}):
+        if row.get("title"):
+            yield (row.get("tconst"), norm(row.get("title")))
+
+
+def _insert_in_batches(connection: sqlite3.Connection, query: str, rows) -> None:
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) >= INSERT_BATCH_SIZE:
+            connection.executemany(query, batch)
+            batch = []
+    if batch:
+        connection.executemany(query, batch)
+
+
 def build_index(paths: dict[str, Path], *, rebuild: bool = False) -> Path:
     directory = next(iter(paths.values())).parent
     index_path = directory / INDEX_DB
@@ -130,6 +193,8 @@ def build_index(paths: dict[str, Path], *, rebuild: bool = False) -> Path:
             """
             PRAGMA journal_mode=OFF;
             PRAGMA synchronous=OFF;
+            PRAGMA temp_store=MEMORY;
+            PRAGMA cache_size=-524288;
             CREATE TABLE titles (
                 tconst TEXT PRIMARY KEY,
                 title_type TEXT,
@@ -155,45 +220,12 @@ def build_index(paths: dict[str, Path], *, rebuild: bool = False) -> Path:
             except (TypeError, ValueError):
                 continue
 
-        title_rows = []
-        for row in parse_tsv(
-            paths["basics"],
-            {
-                "tconst": "tconst",
-                "titleType": "title_type",
-                "primaryTitle": "primary_title",
-                "originalTitle": "original_title",
-                "startYear": "start_year",
-                "genres": "genres",
-            },
-        ):
-            rating, votes = ratings.get(row.get("tconst"), (None, None))
-            try:
-                year = int(row["start_year"]) if row.get("start_year") else None
-            except ValueError:
-                year = None
-            title_rows.append(
-                (
-                    row.get("tconst"),
-                    row.get("title_type"),
-                    row.get("primary_title"),
-                    row.get("original_title"),
-                    norm(row.get("primary_title")),
-                    norm(row.get("original_title")),
-                    year,
-                    row.get("genres"),
-                    rating,
-                    votes,
-                )
-            )
-        connection.executemany("INSERT INTO titles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", title_rows)
-
-        aka_rows = [
-            (row.get("tconst"), norm(row.get("title")))
-            for row in parse_tsv(paths["akas"], {"titleId": "tconst", "title": "title"})
-            if row.get("title")
-        ]
-        connection.executemany("INSERT INTO akas VALUES (?, ?)", aka_rows)
+        _insert_in_batches(
+            connection,
+            "INSERT INTO titles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            _title_rows(paths, ratings),
+        )
+        _insert_in_batches(connection, "INSERT INTO akas VALUES (?, ?)", _aka_rows(paths))
         connection.executescript(
             "CREATE INDEX idx_titles_norm ON titles(norm_title);"
             "CREATE INDEX idx_titles_original ON titles(norm_original);"
@@ -241,8 +273,35 @@ def parse_filename(path: str | Path) -> tuple[str, int | None, bool, str | None]
     if media_year:
         year = int(media_year.group())
     title = extract_title(episode_part)
-    series = extract_title(series_part) if series_part else None
+    series = None
+    if is_episode and series_part:
+        series_year = YEAR_RE.search(series_part.replace("_", " "))
+        if year is None and series_year:
+            year = int(series_year.group())
+        series = extract_title(series_part)
     return title, year, is_episode, series
+
+
+def _score_title(row: sqlite3.Row, normalized: str, year: int | None, *, is_episode: bool) -> float:
+    score = 0.0
+    if row["norm_title"] == normalized:
+        score += 100
+    elif row["norm_original"] == normalized:
+        score += 60
+    title_type = row["title_type"]
+    score += (EPISODE_TITLE_TYPE_SCORES if is_episode else NON_EPISODE_TITLE_TYPE_SCORES).get(title_type, 0)
+    if year and row["start_year"]:
+        difference = abs(row["start_year"] - year)
+        if difference == 0:
+            score += 50
+        elif difference <= 1:
+            score += 25
+        elif difference <= MAX_YEAR_DISTANCE:
+            score += 5
+        else:
+            score -= 20
+    score += min(row["votes"] or 0, 100000) / 20000
+    return score
 
 
 def _best_title(
@@ -255,30 +314,20 @@ def _best_title(
     normalized = norm(title)
     if len(normalized) < MIN_TITLE_LENGTH:
         return None
-    candidates = list(
-        connection.execute(
-            "SELECT * FROM titles WHERE norm_title = ? OR norm_original = ?",
-            (normalized, normalized),
-        )
-    )
-    candidates.extend(
-        connection.execute(
-            "SELECT t.* FROM akas a JOIN titles t ON t.tconst = a.tconst WHERE a.norm_title = ?",
-            (normalized,),
-        )
-    )
     best = None
     best_score = float("-inf")
-    for row in candidates:
-        score = 100 if row["norm_title"] == normalized else 60
-        if is_episode:
-            score += 15 if row["title_type"] in ("tvEpisode", "tvSeries", "tvMiniSeries") else 0
-        else:
-            score += 10 if row["title_type"] in ("movie", "tvMovie", "video", "short") else 0
-        if year and row["start_year"]:
-            difference = abs(row["start_year"] - year)
-            score += 50 if difference == 0 else 25 if difference <= 1 else 5 if difference <= MAX_YEAR_DISTANCE else -20
-        score += min(row["votes"] or 0, 100000) / 20000
+    for row in connection.execute(
+        "SELECT * FROM titles WHERE norm_title = ? OR norm_original = ?",
+        (normalized, normalized),
+    ):
+        score = _score_title(row, normalized, year, is_episode=is_episode)
+        if score > best_score:
+            best, best_score = dict(row), score
+    for row in connection.execute(
+        "SELECT t.* FROM akas a JOIN titles t ON t.tconst = a.tconst WHERE a.norm_title = ?",
+        (normalized,),
+    ):
+        score = _score_title(row, normalized, year, is_episode=is_episode) + 20
         if score > best_score:
             best, best_score = dict(row), score
     return best
@@ -308,9 +357,9 @@ def _best_series(connection: sqlite3.Connection, title: str | None, year: int | 
 def _is_empty(value, column: str) -> bool:
     if value is None:
         return True
-    if column in ("year", "imdb_votes"):
+    if column in {"year", "imdb_votes"}:
         return value == 0
-    return str(value).strip() == ""
+    return not str(value).strip()
 
 
 def _target_details(connection: sqlite3.Connection, table: str) -> tuple[set[str], str, str]:
@@ -333,7 +382,7 @@ def _target_details(connection: sqlite3.Connection, table: str) -> tuple[set[str
     return columns, path_column, id_column
 
 
-def enrich_database(  # ruff: ignore[too-many-branches, too-many-statements] - enrichment coordinates schema, index, and update phases
+def enrich_database(  # ruff: ignore[too-many-branches, too-many-locals, too-many-statements] - enrichment coordinates schema, index, and update phases
     database: str,
     *,
     table: str = "media",
@@ -344,6 +393,9 @@ def enrich_database(  # ruff: ignore[too-many-branches, too-many-statements] - e
     max_age: int = 0,
     verbose: bool = False,
 ) -> dict[str, int]:
+    if not Path(database).is_file():
+        log.error("database not found: %s", database)
+        raise SystemExit(1)
     target = sqlite3.connect(database)
     target.row_factory = sqlite3.Row
     try:
@@ -387,23 +439,35 @@ def enrich_database(  # ruff: ignore[too-many-branches, too-many-statements] - e
                 if not force and all(not _is_empty(existing[column], column) for column in ENRICH_COLUMNS):
                     continue
                 title, year, is_episode, series = parse_filename(existing["media_path"] or "")
-                title = title or extract_title(existing.get("title"))
-                match = _best_title(index, title, year, is_episode=is_episode)
-                if match is None and title:
-                    match = _best_title(index, norm_short(title), year, is_episode=is_episode)
-                series_match = _best_series(index, series, year) if is_episode else None
-                if match is None:
-                    match = series_match
-                if match is None:
+                if not (title and len(title) >= MIN_TITLE_LENGTH):
+                    title = extract_title(existing.get("title"))
+
+                match = None
+                series_match = None
+                if is_episode and series:
+                    series_match = _best_series(index, series, year)
+                    if norm(series) != norm(title) and len(title) >= MIN_TITLE_LENGTH:
+                        match = _best_title(index, title, year, is_episode=True)
+                else:
+                    match = _best_title(index, title, year, is_episode=False)
+                    if match is None:
+                        match = _best_title(index, norm_short(title), year, is_episode=False)
+
+                if match is None and series_match is None:
                     if verbose:
                         log.info("No IMDb match for %r", title)
                     continue
+                info = match if match is not None else series_match
+                assert info is not None
+                genre = (match.get("genres") if match is not None else None) or (
+                    series_match.get("genres") if series_match is not None else None
+                )
                 values = {
-                    "genre": match.get("genres"),
-                    "title": match.get("primary_title"),
-                    "imdb_rating": match.get("rating"),
-                    "imdb_votes": match.get("votes"),
-                    "year": match.get("start_year"),
+                    "genre": genre,
+                    "title": match.get("primary_title") if match is not None else None,
+                    "imdb_rating": info.get("rating"),
+                    "imdb_votes": info.get("votes"),
+                    "year": info.get("start_year"),
                 }
                 changes = {
                     column: value
