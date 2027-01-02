@@ -54,8 +54,7 @@ def database_check(argv: list[str] | None = None) -> None:
     args = _check_parser(argv)
     failed = False
     for database in args.database:
-        if len(args.database) > 1:
-            print(f"database: {database}")
+        print(f"database: {database}")
 
         result = db_utils.check_database(
             database,

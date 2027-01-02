@@ -109,7 +109,11 @@ def test_check_command_exit_code_and_fix(tmp_path, capsys):
     lb(["database", "check", str(source), "--fix-foreign-keys"])
     assert "deleted: 1 row" in capsys.readouterr().out
     lb(["database", "check", str(source)])
-    assert capsys.readouterr().out.splitlines() == ["integrity: ok", "foreign_keys: ok"]
+    assert capsys.readouterr().out.splitlines() == [
+        f"database: {source}",
+        "integrity: ok",
+        "foreign_keys: ok",
+    ]
 
 
 def test_check_command_accepts_multiple_databases(tmp_path, capsys):
