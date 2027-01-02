@@ -2375,13 +2375,15 @@ torrent_match = """library filesystem torrents match TORRENT_DIRECTORY SEARCH_DI
 
         library filesystem torrents match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
 
-    Use --min-pieces to require more than one matching piece across a torrent.
-    Use --require-path-match to require candidate basenames and path suffixes to
-    match the torrent file paths.
-    Use --threshold 95 to require at least 95% of each torrent's bytes to match
-    before reporting or adding it (default: 95 with --add). Torrents added with
-    --add are started with qBittorrent hash checking skipped by default; pass
-    --no-start or --no-skip-checking to change that.
+    Candidate basenames and path suffixes must match the torrent file paths by
+    default; use --no-path-match to disable path matching.
+    Use --min-pieces to require more than one matching piece across a torrent
+    (default: 1).
+    Use --threshold to require a percentage of each torrent's bytes to match
+    before reporting or adding it (default: 100). Torrents added with --add are
+    started with qBittorrent hash checking skipped by default; pass --no-start
+    or --no-skip-checking to change that. Hash checking is forced when
+    --threshold is below 100.
 """
 
 torrent_match_files = """library torrent match-files SEARCH_DIRECTORY [TORRENT_SEARCH ...]

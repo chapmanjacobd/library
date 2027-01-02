@@ -640,7 +640,7 @@ _lb_complete() {
             ;;
         'filesystem torrents match'|'fs torrents match'|'filesystems torrents match'|torrent-match|torrent_match|torrentmatch|'filesystem torrents match '*|'fs torrents match '*|'filesystems torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --host --port --username --password --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --threads --min-pieces --threshold --require-path-match --add --add-to-qbittorrent --start --no-start --skip-checking --no-skip-checking' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --host --port --username --password --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --threads --min-pieces --threshold --path-match --no-path-match --add --add-to-qbittorrent --start --no-start --skip-checking --no-skip-checking' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
