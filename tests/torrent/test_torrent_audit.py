@@ -1,6 +1,17 @@
+import sys
 from types import SimpleNamespace
 
+from library.torrent import torrent_audit
 from library.torrent.torrent_audit import audit_torrents
+
+
+def test_parse_args_accepts_short_exclude_alias(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["library", "-E", "/excluded/root", "--dirs"])
+
+    args = torrent_audit.parse_args()
+
+    assert args.exclude == ["/excluded/root"]
+    assert args.dirs is True
 
 
 def test_audit_torrents_reports_duplicate_and_orphan_files(tmp_path):
@@ -50,3 +61,105 @@ def test_audit_torrents_reports_files_matched_across_multiple_roots(tmp_path):
     assert result["multi_root"] == {
         "split-hash": {first_root.resolve(): 1, second_root.resolve(): 1},
     }
+
+
+def test_audit_torrents_reports_excluded_root_details(tmp_path):
+    excluded_root = tmp_path / "seeding"
+    included_root = tmp_path / "other"
+    excluded_root.mkdir()
+    included_root.mkdir()
+    (included_root / "file.mkv").write_text("file")
+    torrent = SimpleNamespace(
+        name="Excluded torrent",
+        hash="excluded-hash",
+        save_path=str(excluded_root),
+        download_path=str(included_root),
+        content_path=None,
+    )
+
+    result = audit_torrents(
+        [torrent],
+        excluded=[str(excluded_root)],
+        file_getter=lambda _torrent: [SimpleNamespace(name="file.mkv")],
+    )
+
+    assert result["excluded"] == [
+        {
+            "torrent": "Excluded torrent",
+            "torrent_key": "excluded-hash",
+            "excluded_root": excluded_root.resolve(),
+            "save_path": str(excluded_root),
+            "download_path": str(included_root),
+            "content_path": None,
+        }
+    ]
+    assert result["scanned_roots"] == [included_root.resolve()]
+    assert result["orphans"] == []
+
+
+def test_torrent_audit_cli_prints_excluded_root_diagnostics(monkeypatch, tmp_path, capsys):
+    excluded_root = tmp_path / "seeding"
+    included_root = tmp_path / "other"
+    excluded_root.mkdir()
+    included_root.mkdir()
+    (included_root / "file.mkv").write_text("file")
+    torrent = SimpleNamespace(
+        name="Excluded torrent",
+        hash="excluded-hash",
+        save_path=str(excluded_root),
+        download_path=str(included_root),
+        content_path=None,
+    )
+    monkeypatch.setattr(torrent_audit, "parse_args", lambda: SimpleNamespace(exclude=[str(excluded_root)], dirs=False))
+    monkeypatch.setattr(
+        torrent_audit.torrents_start,
+        "start_qBittorrent",
+        lambda _args: SimpleNamespace(torrents_info=lambda: [torrent]),
+    )
+    monkeypatch.setattr(
+        torrent_audit.torrents_info,
+        "torrent_files",
+        lambda _torrent: [SimpleNamespace(name="file.mkv")],
+    )
+
+    torrent_audit.torrent_audit()
+
+    output = capsys.readouterr().out
+    assert "EXCLUDED" in output
+    assert "Excluded torrent" in output
+    assert str(excluded_root.resolve()) in output
+    assert f"save_path={excluded_root}" in output
+    assert f"download_path={included_root}" in output
+
+
+def test_torrent_audit_cli_prints_orphans_to_stderr_without_creating_files(monkeypatch, tmp_path, capsys):
+    root = tmp_path / "seeding"
+    root.mkdir()
+    orphan = root / "orphan.mkv"
+    orphan.write_text("orphan")
+    torrent = SimpleNamespace(
+        name="one",
+        hash="one-hash",
+        save_path=str(root),
+        download_path=None,
+        content_path=None,
+    )
+    monkeypatch.setattr(torrent_audit, "parse_args", lambda: SimpleNamespace(exclude=[], dirs=False))
+    monkeypatch.setattr(
+        torrent_audit.torrents_start,
+        "start_qBittorrent",
+        lambda _args: SimpleNamespace(torrents_info=lambda: [torrent]),
+    )
+    monkeypatch.setattr(torrent_audit.torrents_info, "torrent_files", lambda _torrent: [])
+    workdir = tmp_path / "workdir"
+    workdir.mkdir()
+    monkeypatch.chdir(workdir)
+
+    torrent_audit.torrent_audit()
+
+    captured = capsys.readouterr()
+    assert "ORPHANS\t1" in captured.out
+    assert "ORPHAN\t" not in captured.out
+    assert "ORPHAN\t" in captured.err
+    assert str(orphan.resolve()) in captured.err
+    assert list(workdir.iterdir()) == []

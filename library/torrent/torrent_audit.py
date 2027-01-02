@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from library.utils import arggroups, argparse_utils
 def parse_args() -> argparse.Namespace:
     parser = argparse_utils.ArgumentParser(usage=usage.torrent_audit)
     arggroups.qBittorrent(parser)
-    parser.add_argument("--exclude", action="append", default=[], help="Exclude a torrent root from the audit")
+    parser.add_argument("--exclude", "-E", action="append", default=[], help="Exclude a torrent root from the audit")
     parser.add_argument("--dirs", action="store_true", help="Print scanned torrent roots")
     arggroups.debug(parser)
     args = parser.parse_args()
@@ -37,33 +38,69 @@ def torrent_roots(torrent) -> list[Path]:
     return roots
 
 
-def audit_torrents(torrents, excluded=(), file_getter=torrents_info.torrent_files):
+def _format_path_value(value) -> str:
+    return "" if value is None else str(value)
+
+
+def _split_torrent_roots(torrent, excluded):
+    torrent_name = str(getattr(torrent, "name", "torrent"))
+    torrent_key = str(getattr(torrent, "hash", "") or id(torrent))
+    roots = []
+    excluded_entries = []
+    for root in torrent_roots(torrent):
+        if root in excluded:
+            excluded_entries.append({
+                "torrent": torrent_name,
+                "torrent_key": torrent_key,
+                "excluded_root": root,
+                "save_path": getattr(torrent, "save_path", None),
+                "download_path": getattr(torrent, "download_path", None),
+                "content_path": getattr(torrent, "content_path", None),
+            })
+        else:
+            roots.append(root)
+    return torrent_name, torrent_key, roots, excluded_entries
+
+
+def _record_torrent_matches(root, torrent_files, *, torrent_name, torrent_key, known_by_path, matched_by_root):
+    for torrent_file in torrent_files:
+        name = getattr(torrent_file, "name", None)
+        if not name:
+            continue
+        relative = Path(str(name))
+        if relative.is_absolute():
+            continue
+        candidate = root if root.is_file() else root / relative
+        if candidate.is_file():
+            known_by_path[candidate.resolve()][torrent_key] = torrent_name
+            matched_by_root[torrent_key][root] += 1
+
+
+def audit_torrents(torrents, excluded=(), file_getter=None):
+    if file_getter is None:
+        file_getter = torrents_info.torrent_files
     excluded = {Path(os.path.realpath(path)) for path in excluded}
     filesystem_paths = set()
     known_by_path = defaultdict(dict)
     scanned_roots = set()
     matched_by_root = defaultdict(lambda: defaultdict(int))
+    excluded_entries = []
 
     for torrent in torrents:
-        torrent_name = str(getattr(torrent, "name", "torrent"))
-        torrent_key = str(getattr(torrent, "hash", "") or id(torrent))
-        roots = [root for root in torrent_roots(torrent) if root not in excluded]
+        torrent_name, torrent_key, roots, torrent_excluded_entries = _split_torrent_roots(torrent, excluded)
+        excluded_entries.extend(torrent_excluded_entries)
         torrent_files = file_getter(torrent)
-
         for root in roots:
             scanned_roots.add(root)
             filesystem_paths.update(filesystem_files(root))
-            for torrent_file in torrent_files:
-                name = getattr(torrent_file, "name", None)
-                if not name:
-                    continue
-                relative = Path(str(name))
-                if relative.is_absolute():
-                    continue
-                candidate = root if root.is_file() else root / relative
-                if candidate.is_file():
-                    known_by_path[candidate.resolve()][torrent_key] = torrent_name
-                    matched_by_root[torrent_key][root] += 1
+            _record_torrent_matches(
+                root,
+                torrent_files,
+                torrent_name=torrent_name,
+                torrent_key=torrent_key,
+                known_by_path=known_by_path,
+                matched_by_root=matched_by_root,
+            )
 
     duplicates = {
         path: set(torrent_names.values()) for path, torrent_names in known_by_path.items() if len(torrent_names) > 1
@@ -77,6 +114,7 @@ def audit_torrents(torrents, excluded=(), file_getter=torrents_info.torrent_file
         "duplicates": duplicates,
         "orphans": orphans,
         "multi_root": multi_root,
+        "excluded": sorted(excluded_entries, key=lambda entry: (entry["torrent"], str(entry["excluded_root"]))),
     }
 
 
@@ -88,6 +126,17 @@ def torrent_audit() -> None:
     if args.dirs:
         for path in result["scanned_roots"]:
             print("DIRECTORY", path, sep="\t")
+
+    for entry in result["excluded"]:
+        print(
+            "EXCLUDED",
+            entry["torrent"],
+            entry["excluded_root"],
+            f"save_path={_format_path_value(entry['save_path'])}",
+            f"download_path={_format_path_value(entry['download_path'])}",
+            f"content_path={_format_path_value(entry['content_path'])}",
+            sep="\t",
+        )
 
     for torrent_key, root_counts in result["multi_root"].items():
         print(
@@ -105,4 +154,4 @@ def torrent_audit() -> None:
     orphans = result["orphans"]
     print(f"ORPHANS\t{len(orphans)}")
     for path in orphans:
-        print("ORPHAN", path, sep="\t")
+        print("ORPHAN", path, sep="\t", file=sys.stderr)
