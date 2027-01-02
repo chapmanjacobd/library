@@ -114,6 +114,52 @@ def test_sort_media_uses_downloadability_after_small_remaining_torrents(monkeypa
     ]
 
 
+def test_sort_media_works_when_all_eta_is_none(monkeypatch):
+    monkeypatch.setattr(torrents_prioritize.regex_sort, "sort_dicts", lambda _args, media, **_kwargs: media)
+    args = SimpleNamespace()
+    common = {
+        "progress": 0.0,
+        "num_leechs": 0,
+        "num_files": 1,
+        "tracker": "tracker.example",
+        "private": False,
+        "download_speed": 0,
+        "eta": None,
+    }
+    media = [
+        {
+            "name": "Small partial swarm",
+            "hash": "small",
+            "num_complete": 0,
+            "availability": 0.998,
+            "remaining": 100 * 1024**2,
+            **common,
+        },
+        {
+            "name": "Large unavailable",
+            "hash": "none",
+            "num_complete": 0,
+            "availability": 0,
+            "remaining": 1024**3,
+            **common,
+        },
+        {
+            "name": "Large available",
+            "hash": "available",
+            "num_complete": 1,
+            "availability": 1.5,
+            "remaining": 1024**3,
+            **common,
+        },
+    ]
+
+    assert [torrent["hash"] for torrent in torrents_prioritize.sort_media(args, media)] == [
+        "small",
+        "available",
+        "none",
+    ]
+
+
 @pytest.mark.parametrize("torrent_count", [100, 1000])
 def test_sort_media_is_stable_when_availability_changes_within_tier(monkeypatch, torrent_count):
     monkeypatch.setattr(torrents_prioritize.regex_sort, "sort_dicts", lambda _args, media, **_kwargs: media)
@@ -148,7 +194,7 @@ def test_sort_media_is_stable_when_availability_changes_within_tier(monkeypatch,
     improved_order = _sort_hashes(improved_availability)
     final_positions = {torrent_hash: index for index, torrent_hash in enumerate(final_order)}
     improved_positions = {torrent_hash: index for index, torrent_hash in enumerate(improved_order)}
-    unavailable_hashes = [torrent["hash"] for torrent in control if torrent["availability"] < 1]
+    unavailable_hashes = [torrent["hash"] for torrent in control if float(torrent["availability"]) < 1]
     assert all(improved_positions[torrent_hash] <= final_positions[torrent_hash] for torrent_hash in unavailable_hashes)
 
 

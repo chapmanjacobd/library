@@ -64,6 +64,10 @@ def rank_dataframe(original_df, column_weights=None):
             "size": {"direction": "asc", "weight": 3}
         }
     ).
+
+    Returns:
+        A copy of the DataFrame sorted by the weighted ranking.
+
     """
     import pandas as pd
 
@@ -83,6 +87,10 @@ def rank_dataframe(original_df, column_weights=None):
         bins = config.get("bins", 14)  # ~7% q
 
         ascending = direction == "asc"
+
+        if not df[col].notna().any():
+            ranks[col] = 0
+            continue
 
         if bins and quantize_method:
             if quantize_method == "cut":
