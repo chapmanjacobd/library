@@ -26,3 +26,61 @@ def test_tail_polls_rowid_and_without_rowid_tables():
     }
     assert updated["keyed"]["value"] == 2
     connection.close()
+
+
+def test_tail_skips_fts_tables():
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+    connection.execute("CREATE TABLE media (value TEXT)")
+    connection.execute("CREATE TABLE media_fts (value TEXT)")
+    connection.execute("CREATE TABLE media_fts_data (id INTEGER, block BLOB)")
+    connection.execute("CREATE TABLE media_fts_idx (segid INTEGER, term TEXT)")
+    connection.execute("CREATE TABLE custom_fts_extra (value TEXT)")
+    connection.commit()
+
+    cursors = tail.get_initial_cursors(connection)
+
+    assert set(cursors) == {"media"}
+    connection.close()
+
+
+def test_tail_default_limit_drains_more_than_100_rows(tmp_path):
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+    connection.execute("CREATE TABLE events (value TEXT)")
+    connection.execute("INSERT INTO events VALUES ('old')")
+    connection.commit()
+    cursors = tail.get_initial_cursors(connection)
+
+    connection.executemany("INSERT INTO events VALUES (?)", [(f"new{i}",) for i in range(150)])
+    connection.commit()
+    updated, events = tail.tail_once(connection, cursors)
+    assert len(events) == 150
+    assert updated["events"]["value"] == 151
+
+    connection.execute("INSERT INTO events VALUES ('later')")
+    connection.commit()
+    _updated, limited_events = tail.tail_once(connection, updated, limit=1)
+    assert len(limited_events) == 1
+    assert limited_events[0]["row"]["value"] == "later"
+
+    assert tail.parse_args([str(tmp_path / "events.db")]).limit is None
+    assert tail.parse_args([str(tmp_path / "events.db"), "--limit", "5"]).limit == 5
+    connection.close()
+
+
+def test_tail_prints_one_table_per_table_per_poll(capsys):
+    events = [
+        {"table": "first", "key": 1, "row": {"id": 1, "value": "alpha"}},
+        {"table": "first", "key": 2, "row": {"id": 2, "value": "beta"}},
+        {"table": "second", "key": 1, "row": {"id": 3, "value": "gamma"}},
+    ]
+
+    tail._print_events(events)  # ruff: ignore[private-member-access]
+
+    output = capsys.readouterr().out
+    assert output.count("first:") == 1
+    assert output.count("second:") == 1
+    assert "alpha" in output
+    assert "beta" in output
+    assert "gamma" in output

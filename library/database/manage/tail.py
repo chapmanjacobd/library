@@ -42,6 +42,7 @@ def get_initial_cursors(connection, selected: str | None = None) -> dict[str, di
             for row in connection.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
             )
+            if "_fts" not in row[0] and not row[0].endswith("_fts")
         ]
     cursors = {}
     for table in table_names:
@@ -62,9 +63,9 @@ def tail_once(
     connection,
     cursors: dict[str, dict[str, Any]],
     *,
-    limit: int = 100,
+    limit: int | None = None,
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    if limit < 1:
+    if limit is not None and limit < 1:
         raise ValueError("limit must be positive")
     updated = {table: dict(cursor) for table, cursor in cursors.items()}
     events = []
@@ -76,9 +77,12 @@ def tail_once(
         params = () if previous is None else (previous,)
         query = (
             f"SELECT {expression} AS __library_tail_key, * FROM {quote_identifier(table)} "  # ruff: ignore[hardcoded-sql-expression] - identifiers come from SQLite metadata
-            f"WHERE {expression} {comparison} ORDER BY {expression} LIMIT ?"
+            f"WHERE {expression} {comparison} ORDER BY {expression}"
         )
-        result = connection.execute(query, (*params, limit))
+        if limit is not None:
+            query += " LIMIT ?"
+            params = (*params, limit)
+        result = connection.execute(query, params)
         rows = result.fetchall()
         if not rows:
             continue
@@ -97,7 +101,7 @@ def poll_once(
     connection,
     cursors: dict[str, dict[str, Any]],
     *,
-    limit: int = 100,
+    limit: int | None = None,
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     return tail_once(connection, cursors, limit=limit)
 
@@ -108,7 +112,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--db", dest="database_override", metavar="DATABASE")
     parser.add_argument("--table")
     parser.add_argument("--interval", type=float, default=1.0)
-    parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--iterations", type=int)
     args = parser.parse_args(argv)
@@ -116,11 +120,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         args.database = args.database_override
     if args.interval < 0:
         parser.error("--interval must not be negative")
-    if args.limit < 1:
+    if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
     if args.iterations is not None and args.iterations < 1:
         parser.error("--iterations must be positive")
     return args
+
+
+def _print_events(events: list[dict[str, Any]]) -> None:
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for event in events:
+        grouped.setdefault(event["table"], []).append(event["row"])
+    for table, rows in grouped.items():
+        print(f"{table}:")
+        printing.table(rows)
 
 
 def tail() -> None:
@@ -131,9 +144,7 @@ def tail() -> None:
         iterations = 0
         while True:
             cursors, events = tail_once(connection, cursors, limit=args.limit)
-            for event in events:
-                print(f"{event['table']}:")
-                printing.table([event["row"]])
+            _print_events(events)
             iterations += 1
             if args.once or args.iterations == iterations:
                 return
