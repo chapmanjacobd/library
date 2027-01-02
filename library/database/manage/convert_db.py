@@ -10,8 +10,6 @@ from library import usage
 from library.utils import argparse_utils, duck_utils, iterables
 from library.utils.log_utils import log
 
-SKIP_TABLES = {"folder_stats", "folder_stats_meta"}
-
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse_utils.ArgumentParser(description=__doc__, usage=usage.convert_db)
@@ -23,26 +21,37 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Output path. Defaults to each source with a .duckdb suffix. Only valid for one source.",
     )
     parser.add_argument("--overwrite", "-f", action="store_true", help="Replace an existing output database")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Use declared SQLite column types and set values which do not match to NULL",
+    )
     args = parser.parse_args(argv)
     if args.output and len(args.databases) != 1:
         parser.error("--output can only be used with one source database")
     return args
 
 
+def _quote_identifier(identifier: str) -> str:
+    return '"' + str(identifier).replace('"', '""') + '"'
+
+
 def _sqlite_tables(connection: sqlite3.Connection) -> list[str]:
     rows = connection.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
     ).fetchall()
-    tables = []
-    for (table,) in rows:
-        if table in SKIP_TABLES or "_fts" in table or table.endswith("_fts"):
-            continue
-        tables.append(table)
-    return tables
+    return [table for (table,) in rows]
+
+
+def _sqlite_views(connection: sqlite3.Connection) -> list[tuple[str, str]]:
+    rows = connection.execute(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'view' AND sql IS NOT NULL ORDER BY rowid"
+    ).fetchall()
+    return [(name, sql) for name, sql in rows]
 
 
 def _table_columns(connection: sqlite3.Connection, table: str) -> list[dict]:
-    quoted_table = '"' + table.replace('"', '""') + '"'
+    quoted_table = _quote_identifier(table)
     rows = connection.execute(f"PRAGMA table_info({quoted_table})").fetchall()
     return [
         {"name": row[1], "type": row[2], "notnull": bool(row[3]), "pk": row[5]}
@@ -58,7 +67,33 @@ def default_output(source: Path) -> Path:
     return source.with_suffix(".duckdb")
 
 
-def convert_database(source: str | Path, output: str | Path | None = None, *, overwrite: bool = False) -> Path:
+def _create_views(duck, source: Path, views: list[tuple[str, str]]) -> None:
+    pending = list(views)
+    while pending:
+        failed = []
+        for name, sql in pending:
+            try:
+                duck.execute(sql)
+            except sqlite3.Error as exc:
+                failed.append((name, sql, exc))
+            else:
+                log.info("Converted view %s.%s", source.name, name)
+        if not failed:
+            return
+        if len(failed) == len(pending):
+            for name, _sql, exc in failed:
+                log.warning("Skipping view %s.%s: %s", source.name, name, exc)
+            return
+        pending = [(name, sql) for name, sql, _exc in failed]
+
+
+def convert_database(  # ruff: ignore[too-many-branches, too-many-statements] - conversion handles tables, views, and schema variants
+    source: str | Path,
+    output: str | Path | None = None,
+    *,
+    overwrite: bool = False,
+    strict: bool = False,
+) -> Path:
     source = Path(source).expanduser().resolve()
     if duck_utils.is_duckdb_path(source):
         message = f"source is already a DuckDB database: {source}"
@@ -83,10 +118,11 @@ def convert_database(source: str | Path, output: str | Path | None = None, *, ov
     try:
         tables = _sqlite_tables(sqlite_connection)
         schema = {table: _table_columns(sqlite_connection, table) for table in tables}
+        views = _sqlite_views(sqlite_connection)
     finally:
         sqlite_connection.close()
 
-    duck = duck_utils.connect(target)
+    duck = duck_utils.connect(target, create=True)
     try:
         try:
             duck.execute("INSTALL sqlite; LOAD sqlite")
@@ -106,7 +142,16 @@ def convert_database(source: str | Path, output: str | Path | None = None, *, ov
             if not columns:
                 continue
             log.info("Converting %s.%s", source.name, table)
-            duck_utils.convert_sqlite_table(duck, table, columns, _primary_key(columns))
+            try:
+                duck_utils.convert_sqlite_table(duck, table, columns, _primary_key(columns), strict=strict)
+            except sqlite3.Error as exc:
+                log.warning("Skipping table %s.%s: %s", source.name, table, exc)
+                try:
+                    duck.execute(f"DROP TABLE IF EXISTS {_quote_identifier(table)}")
+                except sqlite3.Error:
+                    pass
+
+        _create_views(duck, source, views)
 
         duck.execute("ANALYZE")
         duck.vacuum()
@@ -120,7 +165,7 @@ def convert_database(source: str | Path, output: str | Path | None = None, *, ov
 def convert_db(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
     outputs = [
-        convert_database(database, args.output, overwrite=args.overwrite)
+        convert_database(database, args.output, overwrite=args.overwrite, strict=args.strict)
         for database in iterables.conform(args.databases)
     ]
     if len(outputs) > 1:

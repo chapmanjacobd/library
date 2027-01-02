@@ -14,6 +14,7 @@ import importlib.util
 import json
 import re
 import sqlite3
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -479,11 +480,18 @@ class DuckTable:
 class DuckDB:
     is_duckdb = True
 
-    def __init__(self, database=None, *, memory: bool = False, read_only: bool = False, tracer=None):
+    def __init__(self, database=None, *, memory: bool = False, read_only: bool = False, tracer=None, create: bool = False):
         self._duckdb = import_duckdb()
         self.database = database
         self.tracer = tracer
         target = ":memory:" if memory else str(database)
+        if not memory and target != ":memory:" and not create and not Path(target).exists():
+            log.error(
+                "Database file '%s' does not exist. Create one with "
+                "library database add filesystem, library database add video, or library database add tabs.",
+                database,
+            )
+            raise SystemExit(1)
         self._con = self._duckdb.connect(target, read_only=read_only)
         self._con.execute("SET threads = 4")
         self._tx_depth = 0
@@ -599,8 +607,15 @@ class DuckDB:
         return False
 
 
-def connect(database=None, *, memory: bool = False, read_only: bool = False, tracer=None) -> DuckDB:
-    return DuckDB(database, memory=memory, read_only=read_only, tracer=tracer)
+def connect(
+    database=None,
+    *,
+    memory: bool = False,
+    read_only: bool = False,
+    tracer=None,
+    create: bool = False,
+) -> DuckDB:
+    return DuckDB(database, memory=memory, read_only=read_only, tracer=tracer, create=create)
 
 
 def _declared_type(declared_type: str | None) -> str:
@@ -614,23 +629,28 @@ def _declared_type(declared_type: str | None) -> str:
     return "VARCHAR"
 
 
-def convert_sqlite_table(connection: DuckDB, table: str, columns, primary_key) -> None:  # ruff: ignore[too-many-branches]
-    """Copy one SQLite table into DuckDB using explicit casts.
+def convert_sqlite_table(connection: DuckDB, table: str, columns, primary_key, *, strict: bool = False) -> None:  # ruff: ignore[too-many-branches]
+    """Copy one SQLite table into DuckDB.
 
-    SQLite is dynamically typed, so the declared type is used as a hint and
-    ``TRY_CAST`` keeps a stray value from aborting the whole conversion.
+    By default every column is copied as VARCHAR so SQLite dynamic values are
+    preserved. With ``strict=True`` the declared SQLite type is used as a hint
+    and ``TRY_CAST`` keeps a nonconforming value from aborting the conversion,
+    storing NULL instead.
     """
+    def column_type(column) -> str:
+        return _declared_type(column["type"]) if strict else "VARCHAR"
+
     select_columns = []
     for column in columns:
         quoted = _quote_identifier(column["name"])
         duck_type = _declared_type(column["type"])
-        if duck_type in {"BIGINT", "DOUBLE"}:
+        if strict and duck_type in {"BIGINT", "DOUBLE"}:
             select_columns.append(f"TRY_CAST({quoted} AS {duck_type}) AS {quoted}")
         else:
             select_columns.append(quoted)
 
     auto_column = None
-    if len(primary_key) == 1:
+    if strict and len(primary_key) == 1:
         pk_name = primary_key[0]
         pk_column = next((column for column in columns if column["name"] == pk_name), None)
         if pk_column is not None and _declared_type(pk_column["type"]) == "BIGINT":
@@ -646,7 +666,7 @@ def convert_sqlite_table(connection: DuckDB, table: str, columns, primary_key) -
 
     definitions = []
     for column in columns:
-        definition = f"{_quote_identifier(column['name'])} {_declared_type(column['type'])}"
+        definition = f"{_quote_identifier(column['name'])} {column_type(column)}"
         if column["name"] == auto_column:
             definition = f"{definition} PRIMARY KEY DEFAULT nextval('{sequence}')"
         elif column["notnull"]:

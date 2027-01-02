@@ -101,6 +101,7 @@ def _configure_connection(db) -> None:
 def connect(args, conn=None, **kwargs):
     LOG_SQL = args.verbose >= consts.LOG_DEBUG_SQL
     tracer = trace if LOG_SQL else None
+    create = bool(kwargs.pop("create", False))
 
     sqlite3.enable_callback_tracebacks(True)  # ruff: ignore[boolean-positional-value-in-call]
 
@@ -147,6 +148,7 @@ def connect(args, conn=None, **kwargs):
             memory=bool(kwargs.get("memory")),
             read_only=bool(getattr(args, "_duckdb_read_only", False)) and not kwargs.get("memory"),
             tracer=tracer,
+            create=create,
         )
 
     if kwargs.get("memory"):
@@ -155,7 +157,7 @@ def connect(args, conn=None, **kwargs):
 
     if conn is None and database is None:
         return None
-    elif conn is None and not Path(database).exists() and ":memory:" not in database:
+    elif conn is None and database is not None and not Path(database).exists() and ":memory:" not in database:
         log.error(
             f"Database file '{args.database}' does not exist. Create one with "
             "library database add filesystem, library database add video, or library database add tabs."

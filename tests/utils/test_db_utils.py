@@ -318,3 +318,27 @@ def test_use_duckdb_attach_requires_duckdb(tmp_path, monkeypatch):
     monkeypatch.delenv("LIBRARY_DUCKDB_ATTACH", raising=False)
 
     assert not db_utils.use_duckdb_attach(SimpleNamespace(action="stats", database=str(database)))
+
+
+def test_connect_missing_duckdb_errors_without_creating_file(tmp_path, caplog):
+    pytest.importorskip("duckdb")
+    missing = tmp_path / "missing.duckdb"
+
+    with pytest.raises(SystemExit) as excinfo:
+        db_utils.connect(_connect_args(missing))
+
+    assert excinfo.value.code == 1
+    assert not missing.exists()
+    assert "does not exist" in caplog.text
+
+
+def test_connect_create_duckdb_creates_file(tmp_path):
+    pytest.importorskip("duckdb")
+    database = tmp_path / "created.duckdb"
+
+    db = db_utils.connect(_connect_args(database), create=True)
+    try:
+        db.execute("CREATE TABLE media (path VARCHAR)")
+        assert database.exists()
+    finally:
+        db.close()

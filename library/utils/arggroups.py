@@ -123,7 +123,7 @@ def args_post(args, parser, create_db=False, connect_db=True):
             is_duckdb = duck_utils.is_duckdb_path(args.database)
             if not is_duckdb:
                 Path(args.database).touch()
-            args.db = db_utils.connect(args)
+            args.db = db_utils.connect(args, create=True)
             if not is_duckdb:
                 try:
                     with args.db.conn:  # type: ignore
@@ -768,11 +768,12 @@ def _encode_terms(terms):
     return encoded_terms
 
 
-def _encode_search_terms(args):
+def _encode_search_terms(args, *, normalize_paths: bool = True):
     if args.to_json:
         args.print = "p"
     args.include += getattr(args, "search", [])
-    _normalize_include_paths(args)
+    if normalize_paths:
+        _normalize_include_paths(args)
     if not args.no_url_encode_search:
         args.include = _encode_terms(args.include)
         args.exclude = _encode_terms(args.exclude)
@@ -919,8 +920,8 @@ def _append_deleted_sql_filters(args, m_columns, pl_columns, table_prefix):
         args.filter_sql.append(f"AND COALESCE({table_prefix}time_deleted,0) = 0")
 
 
-def sql_fs_post(args, table_prefix="m.") -> None:
-    _encode_search_terms(args)
+def sql_fs_post(args, table_prefix="m.", *, normalize_paths: bool = True) -> None:
+    _encode_search_terms(args, normalize_paths=normalize_paths)
     parse_args_limit(args)
 
     pl_columns = db_utils.columns(args, "playlists")
