@@ -55,3 +55,50 @@ def test_get_tracker_dirname_handles_ipv6_tracker():
     )
 
     assert torrents_promote.get_tracker_dirname(torrent) == "seed/2001:db8::1"
+
+
+def test_get_tracker_dirname_prefers_raw_announce_list_order(tmp_path):
+    import libtorrent as lt
+
+    torrent_file = tmp_path / "sample.torrent"
+    torrent_file.write_bytes(
+        lt.bencode({
+            b"announce": b"https://announce.example/announce",
+            b"announce-list": [
+                [b"https://first.example/announce", b"https://second.example/announce"],
+                [b"https://third.example/announce"],
+            ],
+        })
+    )
+    torrent = SimpleNamespace(
+        trackers=lambda: [
+            SimpleNamespace(url="https://tracker.example/announce", source=0, tier=0),
+        ],
+        source=None,
+    )
+
+    assert torrents_promote.get_tracker_dirname(torrent, torrent_file) == "seed/first.example"
+
+
+def test_get_tracker_dirname_uses_raw_announce_without_announce_list(tmp_path):
+    import libtorrent as lt
+
+    torrent_file = tmp_path / "sample.torrent"
+    torrent_file.write_bytes(lt.bencode({b"announce": b"https://announce.example/announce"}))
+    torrent = SimpleNamespace(trackers=list, source=None)
+
+    assert torrents_promote.get_tracker_dirname(torrent, torrent_file) == "seed/announce.example"
+
+
+def test_get_tracker_dirname_fallback_sorts_same_tier_by_url():
+    def make_torrent(urls):
+        return SimpleNamespace(
+            trackers=lambda: [SimpleNamespace(url=url, source=0, tier=0) for url in urls],
+            source=None,
+        )
+
+    first = make_torrent(["https://zeta.example/announce", "https://alpha.example/announce"])
+    second = make_torrent(["https://alpha.example/announce", "https://zeta.example/announce"])
+
+    assert torrents_promote.get_tracker_dirname(first) == "seed/alpha.example"
+    assert torrents_promote.get_tracker_dirname(second) == "seed/alpha.example"

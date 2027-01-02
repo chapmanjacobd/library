@@ -1,3 +1,4 @@
+import sys
 from types import SimpleNamespace
 
 from library.filesystem.torrents import sort
@@ -38,3 +39,19 @@ def test_check_torrents_moves_complete_partial_and_new(tmp_path, monkeypatch):
     assert sorted(p.name for p in (tmp_path / "complete").glob("*.torrent")) == ["complete.torrent"]
     assert sorted(p.name for p in (tmp_path / "partial").glob("*.torrent")) == ["partial.torrent"]
     assert sorted(p.name for p in (tmp_path / "new").glob("*.torrent")) == ["new.torrent"]
+
+
+def test_parse_args_accepts_global_debug_options(monkeypatch, tmp_path):
+    torrents_dir = tmp_path / "torrents"
+    files_dir = tmp_path / "files"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["library", str(torrents_dir), str(files_dir), "--verbose"],
+    )
+
+    args = sort.parse_args()
+
+    assert args.torrent_folder == str(torrents_dir)
+    assert args.files_folder == str(files_dir)
+    assert args.verbose == 1

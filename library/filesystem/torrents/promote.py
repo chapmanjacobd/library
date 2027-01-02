@@ -13,24 +13,86 @@ from library.utils import arggroups, argparse_utils
 from library.utils.log_utils import log
 
 
-def get_tracker_dirname(torrent) -> str | None:
+def _decode_announce(value) -> str | None:
+    if isinstance(value, bytes):
+        try:
+            return value.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+    if isinstance(value, str):
+        return value
+    return None
+
+
+def _raw_announce_urls(torrent_file: Path) -> list[str]:
+    import libtorrent as lt
+
+    metadata = lt.bdecode(Path(torrent_file).read_bytes())
+    if not isinstance(metadata, dict):
+        return []
+
+    urls = []
+    announce_list = metadata.get(b"announce-list")
+    if isinstance(announce_list, list):
+        for tier in announce_list:
+            values = tier if isinstance(tier, list) else [tier]
+            for value in values:
+                url = _decode_announce(value)
+                if url:
+                    urls.append(url)
+    if urls:
+        return urls
+
+    announce = _decode_announce(metadata.get(b"announce"))
+    return [announce] if announce else []
+
+
+def _tracker_url(tracker) -> str | None:
+    try:
+        tracker_url = tracker.url
+    except UnicodeDecodeError:
+        return None
+    if isinstance(tracker_url, bytes):
+        tracker_url = _decode_announce(tracker_url)
+    return tracker_url or None
+
+
+def _tracker_sort_key(tracker) -> tuple:
+    return (
+        getattr(tracker, "source", 0) or 0,
+        getattr(tracker, "tier", 0) or 0,
+        _tracker_url(tracker) or "",
+    )
+
+
+def _tracker_dirname(tracker_url: str) -> str:
+    url = urlparse(tracker_url)
+    host = url.hostname or ""
+    domain = ".".join(host.rsplit(".", 2)[-2:]).lower()
+    return f"seed/{domain}"
+
+
+def get_tracker_dirname(torrent, torrent_file: Path | None = None) -> str | None:
+    if torrent_file is not None:
+        try:
+            announce_urls = _raw_announce_urls(torrent_file)
+        except Exception:
+            log.debug("Failed reading raw announce URLs from %s", torrent_file, exc_info=True)
+            announce_urls = []
+        if announce_urls:
+            return _tracker_dirname(announce_urls[0])
+
     trackers = list(torrent.trackers())
     if not trackers:
         return torrent.source
 
     log.debug(trackers)
 
-    for tracker in sorted(trackers, key=lambda tracker: (tracker.source, tracker.tier)):
-        try:
-            tracker_url = tracker.url
-        except UnicodeDecodeError:
-            continue
+    for tracker in sorted(trackers, key=_tracker_sort_key):
+        tracker_url = _tracker_url(tracker)
         if not tracker_url:
             continue
-        url = urlparse(tracker_url)
-        host = url.hostname or ""
-        domain = ".".join(host.rsplit(".", 2)[-2:]).lower()
-        return f"seed/{domain}"
+        return _tracker_dirname(tracker_url)
 
     return torrent.source
 
@@ -59,7 +121,7 @@ def _extract_torrent_file(args, torrent_file: Path):
     dir_name = Path(args.out) if args.out else torrent_file.parent / ".." / "start"
 
     if args.tracker_dirnames:
-        tracker = get_tracker_dirname(torrent)
+        tracker = get_tracker_dirname(torrent, torrent_file)
         if tracker:
             dir_name /= tracker
     destination_path = dir_name / torrent_file.name

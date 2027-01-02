@@ -10,6 +10,7 @@ def parse_args():
     parser = argparse_utils.ArgumentParser(usage=usage.torrents_sort)
     parser.add_argument("torrent_folder", help="Folder containing torrent files")
     parser.add_argument("files_folder", help="Folder containing downloaded files")
+    arggroups.debug(parser)
     args = parser.parse_args()
     arggroups.args_post(args, parser)
     return args
