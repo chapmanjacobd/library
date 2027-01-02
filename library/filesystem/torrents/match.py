@@ -26,7 +26,9 @@ class TorrentFile:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse_utils.ArgumentParser(usage=usage.torrent_match)
+    parser = argparse_utils.ArgumentParser(usage=usage.torrent_match, conflict_handler="resolve")
+    arggroups.qBittorrent(parser)
+    arggroups.debug(parser)
     parser.add_argument("--threads", type=int, default=6, help="Number of hashing threads")
     parser.add_argument(
         "--min-pieces",
@@ -46,13 +48,19 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="After matching, explicitly confirm and add matched torrents to qBittorrent",
     )
-    parser.add_argument("--start", action="store_true", help="Start torrents added with --add (default: paused)")
+    parser.add_argument(
+        "--start",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Start torrents added with --add (default: started; use --no-start to pause)",
+    )
     parser.add_argument(
         "--skip-checking",
-        action="store_true",
-        help="Ask qBittorrent to skip its hash check when adding matched torrents",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Ask qBittorrent to skip its hash check when adding matched torrents "
+        "(default: enabled; use --no-skip-checking to hash-check)",
     )
-    arggroups.qBittorrent(parser)
     parser.add_argument("torrent_directory", type=Path, help="Directory containing .torrent files")
     parser.add_argument("search_directories", type=Path, nargs="+", help="Directories or files to scan")
     args = parser.parse_args()
@@ -62,6 +70,7 @@ def parse_args() -> argparse.Namespace:
         parser.error("--min-pieces must be at least 1")
     if args.threshold is not None and not 0 <= args.threshold <= PERCENT:
         parser.error(f"--threshold must be between 0 and {PERCENT}")
+    arggroups.args_post(args, parser)
     return args
 
 
@@ -157,29 +166,82 @@ def match_file(path: Path, file: TorrentFile, min_pieces: int) -> dict | None:
         "percent": matches / len(spans) * 100,
         "matched_bytes": matched_bytes,
         "checked_bytes": checked_bytes,
-        "unchecked_bytes": file.size - checked_bytes,
+        "unchecked_bytes": file.size - matched_bytes,
         "torrent_size": total_size,
         **({"torrent_path": str(file.torrent_path)} if file.torrent_path is not None else {}),
     }
 
 
-def match_torrents(torrent_paths: list[Path], search_paths: list[Path], min_pieces: int, threads: int) -> list[dict]:
+def _torrent_infohash(torrent) -> str | None:
+    for attribute in ("info_hash", "infohash"):
+        value = getattr(torrent, attribute, None)
+        if callable(value):
+            try:
+                value = value()
+            except Exception:
+                value = None
+        if not value:
+            continue
+        if isinstance(value, bytes):
+            return value.hex()
+        return str(value)
+    return None
+
+
+def _load_torrent_records(torrent_paths: list[Path]):
     torrent_files_by_size: dict[int, list[TorrentFile]] = {}
+    torrent_records: dict[str, dict] = {}
+    record_by_file: dict[int, dict] = {}
+
     for torrent_path in torrent_paths:
-        torrent = torrents_add.torrent_decode(torrent_path)
-        for file in torrent_files(torrent, torrent_path=torrent_path):
+        try:
+            torrent = torrents_add.torrent_decode(torrent_path)
+            files = torrent_files(torrent, torrent_path=torrent_path)
+            torrent_name = files[0].torrent_name if files else str(torrent.name())
+            total_size = int(torrent.total_size())
+        except Exception as exc:
+            print(f"[ERROR] Failed to read torrent {torrent_path}: {exc}")
+            continue
+
+        infohash = _torrent_infohash(torrent)
+        torrent_id = infohash or (str(torrent_path) if torrent_path is not None else torrent_name)
+        label = torrent_path.name if torrent_path is not None else torrent_name
+        record = torrent_records.setdefault(
+            torrent_id,
+            {
+                "id": torrent_id,
+                "name": torrent_name,
+                "label": label,
+                "total_size": 0,
+                "files": set(),
+                "matched_files": set(),
+            },
+        )
+        record["total_size"] = max(record["total_size"], total_size)
+        record["files"].update(file.path for file in files)
+        for file in files:
+            record_by_file[id(file)] = record
             torrent_files_by_size.setdefault(file.size, []).append(file)
 
+    return torrent_files_by_size, torrent_records, record_by_file
+
+
+def _build_match_jobs(search_paths: list[Path], torrent_files_by_size: dict[int, list[TorrentFile]]):
     candidates_by_size: dict[int, list[Path]] = {}
     for path in iter_search_files(search_paths):
         candidates_by_size.setdefault(path.stat().st_size, []).append(path)
 
-    jobs = [
+    return [
         (candidate, torrent_file)
         for size, candidates in candidates_by_size.items()
         for candidate in candidates
         for torrent_file in torrent_files_by_size.get(size, [])
     ]
+
+
+def match_torrents(torrent_paths: list[Path], search_paths: list[Path], min_pieces: int, threads: int) -> list[dict]:
+    torrent_files_by_size, torrent_records, record_by_file = _load_torrent_records(torrent_paths)
+    jobs = _build_match_jobs(search_paths, torrent_files_by_size)
     matches = []
     with ThreadPoolExecutor(max_workers=threads) as executor:
         futures = {
@@ -189,12 +251,32 @@ def match_torrents(torrent_paths: list[Path], search_paths: list[Path], min_piec
             candidate, file = futures[future]
             try:
                 match = future.result()
-            except OSError as exc:
-                print(f"Error reading {candidate}: {exc}")
+            except Exception as exc:
+                print(f"[ERROR] Error reading {candidate}: {exc}")
                 continue
             if match:
+                record = record_by_file[id(file)]
+                record["matched_files"].add(file.path)
+                match["torrent_id"] = record["id"]
+                match["torrent_name"] = record["name"]
+                match["torrent_label"] = record["label"]
+                match["torrent_size"] = record["total_size"]
                 matches.append(match)
+
+    for match in matches:
+        record = torrent_records[match["torrent_id"]]
+        match["missing_files"] = tuple(sorted(record["files"] - record["matched_files"]))
+
     return sorted(matches, key=operator.itemgetter("torrent", "torrent_file", "candidate"))
+
+
+def _format_missing_files(missing) -> str:
+    missing = sorted(missing)
+    if not missing:
+        return ""
+    if len(missing) == 1:
+        return missing[0]
+    return f"{len(missing)} files"
 
 
 def print_matches(matches: list[dict]) -> None:
@@ -207,22 +289,54 @@ def print_matches(matches: list[dict]) -> None:
 
     progress = {}
     for match in matches:
-        torrent = progress.setdefault(match["torrent"], {"matched": 0, "total": 0, "files": set()})
-        torrent["matched"] += match["matched_bytes"]
-        torrent["total"] += match["checked_bytes"] + match["unchecked_bytes"]
-        torrent["files"].add(match["torrent_file"])
+        identity = match.get("torrent_id") or match.get("torrent_path") or match.get("torrent") or ""
+        label = match.get("torrent_label")
+        if not label:
+            label = Path(match["torrent_path"]).name if match.get("torrent_path") else match.get("torrent", "")
+        torrent = progress.setdefault(
+            identity,
+            {
+                "name": match.get("torrent") or match.get("torrent_name") or label,
+                "label": label,
+                "matched": 0,
+                "total": 0,
+                "file_bytes": 0,
+                "files": set(),
+                "missing": set(),
+            },
+        )
+        matched_bytes = int(match.get("matched_bytes") or 0)
+        torrent["matched"] += matched_bytes
+        torrent["total"] = max(torrent["total"], int(match.get("torrent_size") or 0))
+        torrent["file_bytes"] += matched_bytes + int(match.get("unchecked_bytes") or 0)
+        if match.get("torrent_file"):
+            torrent["files"].add(match["torrent_file"])
+        missing = match.get("missing_files")
+        if isinstance(missing, str):
+            torrent["missing"].add(missing)
+        elif missing:
+            torrent["missing"].update(missing)
 
     print("\n=== Torrent Progress ===")
     rows = []
-    for name, data in progress.items():
-        percent = data["matched"] / data["total"] * 100 if data["total"] else 0
+    for data in progress.values():
+        total = data["total"] or data["file_bytes"]
+        percent = data["matched"] / total * 100 if total else 0
         rows.append({
-            "torrent": name,
+            "torrent": data["name"],
+            "torrent_file": data["label"],
             "percent": f"{percent:.1f}%",
             "matched": strings.file_size(data["matched"]),
+            "total": strings.file_size(total),
             "files": len(data["files"]),
+            "missing": _format_missing_files(data["missing"]),
         })
-    printing.table(sorted(rows, key=lambda row: (-float(row["percent"].rstrip("%")), row["torrent"])))
+    printing.table(
+        sorted(
+            rows,
+            key=lambda row: (-float(row["percent"].rstrip("%")), row["torrent"], row["torrent_file"]),
+        )
+    )
     print(f"\n{len(progress)} torrents with at least one matching file.")
 
 
@@ -260,7 +374,7 @@ def derive_save_path(candidate: str | Path, torrent_file: str | Path) -> Path:
 
 
 def _addable_matches(matches: list[dict]) -> list[dict]:
-    grouped: dict[str, list[Path]] = {}
+    grouped: dict[str, dict[Path, int]] = {}
     for match in matches:
         torrent_path = match.get("torrent_path")
         if not torrent_path:
@@ -270,15 +384,22 @@ def _addable_matches(matches: list[dict]) -> list[dict]:
         except (KeyError, ValueError) as exc:
             print(f"[WARNING] Skipping {torrent_path}: {exc}")
             continue
-        grouped.setdefault(torrent_path, []).append(save_path)
+        matched_bytes = int(match.get("matched_bytes") or 0)
+        save_path_scores = grouped.setdefault(str(torrent_path), {})
+        save_path_scores[save_path] = save_path_scores.get(save_path, 0) + matched_bytes
 
     additions = []
-    for torrent_path, save_paths in sorted(grouped.items()):
-        unique_save_paths = set(save_paths)
-        if len(unique_save_paths) != 1:
-            print(f"[WARNING] Skipping {torrent_path}: matched files imply multiple save paths")
-            continue
-        additions.append({"torrent_path": Path(torrent_path), "save_path": save_paths[0]})
+    for torrent_path, save_path_scores in sorted(grouped.items()):
+        ranked = sorted(
+            save_path_scores.items(),
+            key=lambda item: (-item[1], len(item[0].parts), str(item[0])),
+        )
+        if len(ranked) > 1:
+            print(f"competing save paths: {torrent_path}")
+            for save_path, matched_bytes in ranked:
+                print(f"  {save_path}: {matched_bytes} matched bytes")
+        best_save_path, _best_matched_bytes = ranked[0]
+        additions.append({"torrent_path": Path(torrent_path), "save_path": best_save_path})
     return additions
 
 
@@ -287,25 +408,34 @@ def add_matches_to_qbittorrent(matches: list[dict], args: argparse.Namespace) ->
     if not additions:
         return
 
+    if getattr(args, "simulate", False):
+        for addition in additions:
+            print(f"[SIMULATE] Add {addition['torrent_path']} with save path {addition['save_path']}")
+        return
+
     from library.utils import devices
 
-    if not devices.confirm(f"Add {len(additions)} matched torrent(s) to qBittorrent?"):
+    if not getattr(args, "no_confirm", False) and not devices.confirm(
+        f"Add {len(additions)} matched torrent(s) to qBittorrent?"
+    ):
         return
 
     from library.torrent import torrents_start
 
     qbt_client = torrents_start.start_qBittorrent(args)
+    start = getattr(args, "start", True)
+    skip_checking = getattr(args, "skip_checking", True)
     for addition in additions:
         add_kwargs = {
             "torrent_files": addition["torrent_path"],
             "download_path": str(addition["save_path"]),
             "save_path": str(addition["save_path"]),
             "use_auto_torrent_management": False,
-            "is_paused": not args.start,
-            "is_stopped": not args.start,
+            "is_paused": not start,
+            "is_stopped": not start,
             "add_to_top_of_queue": False,
         }
-        if args.skip_checking:
+        if skip_checking:
             add_kwargs["is_skip_checking"] = True
         qbt_client.torrents_add(**add_kwargs)
         print(f"[ADDED] {addition['torrent_path']}")
