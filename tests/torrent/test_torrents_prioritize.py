@@ -5,6 +5,69 @@ import pytest
 from library.torrent import torrents_prioritize
 
 
+def _sort_hashes(items):
+    return [
+        torrent["hash"]
+        for torrent in torrents_prioritize.sort_media(SimpleNamespace(), [dict(item) for item in items])
+    ]
+
+
+def _advance_downloads(items, active_hashes, hour):
+    for index, torrent in enumerate(items):
+        if torrent["hash"] in active_hashes:
+            speed = 2_000 + (index % 10) * 100
+            torrent["download_speed"] = speed
+            torrent["remaining"] -= speed * 3_600
+            torrent["progress"] = min(0.99, torrent["progress"] + speed / 10**7)
+            torrent["eta"] = torrent["remaining"] / speed
+        else:
+            torrent["download_speed"] = 0
+            torrent["eta"] = torrents_prioritize.UNKNOWN_ETA_SECONDS
+        torrent["num_complete"] += (hour + index) % 7 == 0
+        torrent["num_leechs"] = max(0, torrent["num_leechs"] + ((hour + index) % 5 == 0) - 1)
+
+
+def _simulate_availability_updates(control, changing_availability):
+    previous_control_order = None
+    previous_changing_order = None
+    control_position_changes = 0
+    changing_position_changes = 0
+    for hour in range(24):
+        control_order = _sort_hashes(control)
+        changing_order = _sort_hashes(changing_availability)
+        assert changing_order == control_order
+
+        if previous_control_order is not None:
+            control_positions = {torrent_hash: index for index, torrent_hash in enumerate(control_order)}
+            previous_positions = {
+                torrent_hash: index for index, torrent_hash in enumerate(previous_control_order)
+            }
+            control_position_changes += sum(
+                previous_positions[torrent_hash] != control_positions[torrent_hash] for torrent_hash in control_positions
+            )
+            changing_positions = {torrent_hash: index for index, torrent_hash in enumerate(changing_order)}
+            previous_changing_positions = {
+                torrent_hash: index for index, torrent_hash in enumerate(previous_changing_order)
+            }
+            changing_position_changes += sum(
+                previous_changing_positions[torrent_hash] != changing_positions[torrent_hash]
+                for torrent_hash in changing_positions
+            )
+        previous_control_order = control_order
+        previous_changing_order = changing_order
+
+        active_hashes = set(control_order[:5])
+        _advance_downloads(control, active_hashes, hour)
+        _advance_downloads(changing_availability, active_hashes, hour)
+        for index, torrent in enumerate(changing_availability):
+            if index % 2 == 0:
+                torrent["availability"] = 0.1 + ((hour * 17 + index * 3) % 80) / 100
+            else:
+                torrent["availability"] = 1.1 + ((hour * 17 + index * 3) % 80) / 100
+
+    return _sort_hashes(control), control_position_changes, changing_position_changes
+
+
 def test_sort_media_uses_downloadability_after_small_remaining_torrents(monkeypatch):
     monkeypatch.setattr(torrents_prioritize.regex_sort, "sort_dicts", lambda _args, media, **_kwargs: media)
     args = SimpleNamespace()
@@ -52,16 +115,11 @@ def test_sort_media_uses_downloadability_after_small_remaining_torrents(monkeypa
 
 
 @pytest.mark.parametrize("torrent_count", [100, 1000])
-def test_sort_media_does_not_rank_downloadable_torrents_by_availability(monkeypatch, torrent_count):
+def test_sort_media_is_stable_when_availability_changes_within_tier(monkeypatch, torrent_count):
     monkeypatch.setattr(torrents_prioritize.regex_sort, "sort_dicts", lambda _args, media, **_kwargs: media)
     common = {
         "progress": 0.0,
-        "remaining": 1024**3,
-        "num_complete": 0,
-        "num_leechs": 0,
-        "num_files": 1,
-        "tracker": "tracker.example",
-        "private": False,
+        "remaining": 10**11,
         "download_speed": 0,
         "eta": 8640000,
     }
@@ -69,15 +127,29 @@ def test_sort_media_does_not_rank_downloadable_torrents_by_availability(monkeypa
         {
             "name": f"Torrent {index}",
             "hash": str(index),
-            "availability": 1 + index / torrent_count,
+            "availability": 0.5 if index % 2 == 0 else 1.5,
+            "num_complete": index % 12,
+            "num_leechs": index % 40,
+            "num_files": 1 + index % 80,
+            "tracker": f"tracker-{index % 4}",
+            "private": index % 10 == 0,
             **common,
         }
         for index in range(torrent_count)
     ]
+    control = [dict(item) for item in media]
+    changing_availability = [dict(item) for item in media]
 
-    assert [torrent["hash"] for torrent in torrents_prioritize.sort_media(SimpleNamespace(), media)] == [
-        str(index) for index in range(torrent_count)
+    final_order, control_changes, changing_changes = _simulate_availability_updates(control, changing_availability)
+    assert changing_changes == control_changes
+    improved_availability = [
+        {**torrent, "availability": max(torrent["availability"], 1)} for torrent in control
     ]
+    improved_order = _sort_hashes(improved_availability)
+    final_positions = {torrent_hash: index for index, torrent_hash in enumerate(final_order)}
+    improved_positions = {torrent_hash: index for index, torrent_hash in enumerate(improved_order)}
+    unavailable_hashes = [torrent["hash"] for torrent in control if torrent["availability"] < 1]
+    assert all(improved_positions[torrent_hash] <= final_positions[torrent_hash] for torrent_hash in unavailable_hashes)
 
 
 def test_collect_media_keeps_only_incomplete_library_torrents(monkeypatch):
