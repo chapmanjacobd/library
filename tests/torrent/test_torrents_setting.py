@@ -27,6 +27,18 @@ def test_setting_parser_accepts_display_only_value(monkeypatch):
 
     assert args.key == "save_path"
     assert args.value is None
+    assert args.value_provided is False
+
+
+@pytest.mark.parametrize("raw_value", ["null", "None"])
+def test_setting_parser_marks_explicit_null_as_provided(monkeypatch, raw_value):
+    monkeypatch.setattr(sys, "argv", ["library", "save_path", raw_value])
+
+    args = torrents_setting.parse_args()
+
+    assert args.key == "save_path"
+    assert args.value is None
+    assert args.value_provided is True
 
 
 def test_setting_parser_accepts_clear(monkeypatch):
@@ -66,6 +78,21 @@ def test_setting_without_value_only_shows_preference(monkeypatch, capsys):
     torrents_setting.torrents_setting()
 
     assert client.updated == {}
+    assert "save_path" in capsys.readouterr().out
+
+
+def test_setting_updates_preference_to_none(monkeypatch, capsys):
+    client = FakeClient({"save_path": "/old"})
+    monkeypatch.setattr(
+        torrents_setting,
+        "parse_args",
+        lambda: SimpleNamespace(key="save_path", value=None, clear=False, verbose=0, value_provided=True),
+    )
+    monkeypatch.setattr(torrents_setting.torrents_start, "start_qBittorrent", lambda _args: client)
+
+    torrents_setting.torrents_setting()
+
+    assert client.updated == {"save_path": None}
     assert "save_path" in capsys.readouterr().out
 
 
