@@ -2370,15 +2370,18 @@ torrent_match = """library filesystem torrents match TORRENT_DIRECTORY SEARCH_DI
 
     Match files on disk against torrent piece hashes. Files are indexed by size
     first, then checked against pieces that are wholly contained in each torrent
-    file. Partial boundary pieces are reported as unchecked.
+    file. Pieces spanning multiple files are also verified at the torrent level,
+    including files smaller than a single piece.
 
         library filesystem torrents match ~/.local/data/qbittorrent/queue/ /mnt/d/library/
 
-    Use --min-pieces to require more than one matching piece.
+    Use --min-pieces to require more than one matching piece across a torrent.
+    Use --require-path-match to require candidate basenames and path suffixes to
+    match the torrent file paths.
     Use --threshold 95 to require at least 95% of each torrent's bytes to match
-    before reporting or adding it. Torrents added with --add are started with
-    qBittorrent hash checking skipped by default; pass --no-start or
-    --no-skip-checking to change that.
+    before reporting or adding it (default: 95 with --add). Torrents added with
+    --add are started with qBittorrent hash checking skipped by default; pass
+    --no-start or --no-skip-checking to change that.
 """
 
 torrent_match_files = """library torrent match-files SEARCH_DIRECTORY [TORRENT_SEARCH ...]

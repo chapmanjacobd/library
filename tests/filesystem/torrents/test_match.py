@@ -457,3 +457,217 @@ def test_add_matches_to_qbittorrent_honors_simulate_and_no_confirm(monkeypatch, 
     )
     assert confirm_calls == []
     assert len(add_calls) == 1
+
+
+class MultiFileStorage:
+    def __init__(self, files):
+        self._files = files
+
+    def file_path(self, index):
+        return self._files[index][0]
+
+    def file_size(self, index):
+        return self._files[index][1]
+
+    def file_offset(self, index):
+        return self._files[index][2]
+
+
+class MultiFileTorrent:
+    def __init__(self, files, data, piece_length):
+        self._files = files
+        self._data = data
+        self._piece_length = piece_length
+        self._storage = MultiFileStorage(files)
+
+    @staticmethod
+    def name():
+        return "multi"
+
+    def files(self):
+        return self._storage
+
+    def num_files(self):
+        return len(self._files)
+
+    def piece_length(self):
+        return self._piece_length
+
+    def total_size(self):
+        return len(self._data)
+
+    def hash_for_piece(self, index):
+        start = index * self._piece_length
+        return hashlib.sha1(self._data[start : start + self._piece_length]).digest()
+
+
+def test_parse_args_defaults_threshold_to_95_with_add(monkeypatch, tmp_path):
+    torrent_directory = tmp_path / "torrents"
+    search_directory = tmp_path / "search"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["library", str(torrent_directory), str(search_directory)],
+    )
+    assert torrent_match.parse_args().threshold is None
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["library", "--add", str(torrent_directory), str(search_directory)],
+    )
+    assert torrent_match.parse_args().threshold == pytest.approx(95.0)
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["library", "--add", "--threshold", "0", str(torrent_directory), str(search_directory)],
+    )
+    assert torrent_match.parse_args().threshold == pytest.approx(0.0)
+
+
+def test_require_path_match_filters_renamed_candidates(tmp_path, monkeypatch):
+    torrent_file = tmp_path / "video.torrent"
+    torrent_file.write_bytes(b"x")
+    search_dir = tmp_path / "search"
+    search_dir.mkdir()
+    data = b"abcdefgh"
+    (search_dir / "renamed.mkv").write_bytes(data)
+    torrent = SimpleNamespace(
+        name=lambda: "video",
+        num_files=lambda: 1,
+        files=lambda: SimpleNamespace(
+            num_files=lambda: 1,
+            file_path=lambda _index: "video.mkv",
+            file_size=lambda _index: len(data),
+            file_offset=lambda _index: 0,
+        ),
+        piece_length=lambda: 4,
+        total_size=lambda: len(data),
+        hash_for_piece=lambda index: hashlib.sha1(data[index * 4 : (index + 1) * 4]).digest(),
+        info_hash=lambda: "video-hash",
+    )
+    monkeypatch.setattr(torrent_match.torrents_add, "torrent_decode", lambda _path: torrent)
+
+    loose_matches = torrent_match.match_torrents([torrent_file], [search_dir], min_pieces=1, threads=1)
+    strict_matches = torrent_match.match_torrents(
+        [torrent_file],
+        [search_dir],
+        min_pieces=1,
+        threads=1,
+        require_path_match=True,
+    )
+
+    assert [match["candidate"] for match in loose_matches] == [str(search_dir / "renamed.mkv")]
+    assert strict_matches == []
+
+
+def test_match_torrents_verifies_pieces_spanning_multiple_files(tmp_path, monkeypatch):
+    torrent_file = tmp_path / "multi.torrent"
+    torrent_file.write_bytes(b"x")
+    search_dir = tmp_path / "search"
+    search_dir.mkdir()
+    data = b"aaaabbbb"
+    (search_dir / "part1.bin").write_bytes(data[:4])
+    (search_dir / "part2.bin").write_bytes(data[4:])
+    files = [("part1.bin", 4, 0), ("part2.bin", 4, 4)]
+    torrent = MultiFileTorrent(files, data, piece_length=8)
+    monkeypatch.setattr(torrent_match.torrents_add, "torrent_decode", lambda _path: torrent)
+
+    matches = torrent_match.match_torrents([torrent_file], [search_dir], min_pieces=1, threads=1)
+    too_many_pieces = torrent_match.match_torrents([torrent_file], [search_dir], min_pieces=2, threads=1)
+
+    assert {(match["torrent_file"], match["matched_bytes"]) for match in matches} == {
+        ("part1.bin", 4),
+        ("part2.bin", 4),
+    }
+    assert {match["missing_files"] for match in matches} == {()}
+    assert too_many_pieces == []
+
+
+def test_match_torrents_counts_min_pieces_across_files(tmp_path, monkeypatch):
+    torrent_file = tmp_path / "multi.torrent"
+    torrent_file.write_bytes(b"x")
+    search_dir = tmp_path / "search"
+    search_dir.mkdir()
+    data = b"aaaa" + b"bbbb"
+    (search_dir / "part1.bin").write_bytes(data[:4])
+    (search_dir / "part2.bin").write_bytes(data[4:])
+    files = [("part1.bin", 4, 0), ("part2.bin", 4, 4)]
+    torrent = MultiFileTorrent(files, data, piece_length=4)
+    monkeypatch.setattr(torrent_match.torrents_add, "torrent_decode", lambda _path: torrent)
+
+    matches = torrent_match.match_torrents([torrent_file], [search_dir], min_pieces=2, threads=1)
+
+    assert {match["torrent_file"] for match in matches} == {"part1.bin", "part2.bin"}
+
+
+def test_iter_search_files_warns_and_continues_for_missing_paths(tmp_path, capsys):
+    search_dir = tmp_path / "search"
+    search_dir.mkdir()
+    present = search_dir / "present.mkv"
+    present.write_bytes(b"data")
+    missing = tmp_path / "missing"
+
+    paths = list(torrent_match.iter_search_files([missing, search_dir]))
+
+    assert paths == [present]
+    assert f"Missing search path: {missing}" in capsys.readouterr().out
+
+
+def test_add_skips_candidates_whose_path_does_not_match_torrent_file(monkeypatch, tmp_path, capsys):
+    torrent_path = tmp_path / "video.torrent"
+    candidate = tmp_path / "library" / "renamed.mkv"
+    matches = [
+        {
+            "torrent_path": str(torrent_path),
+            "candidate": str(candidate),
+            "torrent_file": "video.mkv",
+        }
+    ]
+    calls = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**kwargs):
+            calls.append(kwargs)
+
+    monkeypatch.setattr(torrents_start, "start_qBittorrent", lambda _args: FakeQBit())
+
+    torrent_match.add_matches_to_qbittorrent(
+        matches,
+        SimpleNamespace(start=True, skip_checking=True, no_confirm=True),
+    )
+
+    assert calls == []
+    assert "candidate path does not match torrent file" in capsys.readouterr().out
+
+
+def test_add_prints_selected_torrent_and_save_path_before_confirm(monkeypatch, tmp_path, capsys):
+    torrent_path = tmp_path / "video.torrent"
+    candidate = tmp_path / "library" / "video.mkv"
+    matches = [
+        {
+            "torrent_path": str(torrent_path),
+            "candidate": str(candidate),
+            "torrent_file": "video.mkv",
+        }
+    ]
+    confirm_messages = []
+
+    class FakeQBit:
+        @staticmethod
+        def torrents_add(**_kwargs):
+            return None
+
+    monkeypatch.setattr("library.utils.devices.confirm", lambda message: confirm_messages.append(message) or True)
+    monkeypatch.setattr(torrents_start, "start_qBittorrent", lambda _args: FakeQBit())
+
+    torrent_match.add_matches_to_qbittorrent(
+        matches,
+        SimpleNamespace(start=True, skip_checking=True),
+    )
+
+    output = capsys.readouterr().out
+    assert f"video.torrent ({tmp_path / 'library'})" in output
+    assert len(confirm_messages) == 1
