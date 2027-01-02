@@ -2647,7 +2647,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'filesystem torrents match' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--threads', '--min-pieces', '--threshold', '--add', '--add-to-qbittorrent', '--start', '--skip-checking', '--host', '--port', '--username', '--password'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists', '--threads', '--min-pieces', '--threshold', '--add', '--add-to-qbittorrent', '--start', '--no-start', '--skip-checking', '--no-skip-checking'); return }
             New-FileCompletion
         }
         'filesystem torrents promote' {
@@ -2655,7 +2655,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'filesystem torrents sort' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
             New-FileCompletion
         }
         'filesystem torrents trackers' {
@@ -2862,7 +2862,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'database convert' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--output', '-o', '--overwrite', '-f'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--output', '-o', '--overwrite', '-f', '--strict'); return }
             New-FileCompletion
         }
         'database copy' {
@@ -3331,7 +3331,7 @@ Register-ArgumentCompleter -Native -CommandName lb,library -ScriptBlock {
             New-FileCompletion
         }
         'torrent audit' {
-            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--exclude', '--dirs', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
+            if ($wordToComplete -like '-*') { New-Completion @('-h', '--help', '--host', '--port', '--username', '--password', '--exclude', '-E', '--dirs', '--config', '--no-config', '--verbose', '-v', '--no-pdb', '--timeout', '-T', '--timeout-size', '--sizeout', '--limit-size', '-LS', '-TS', '--threads', '--same-file-threads', '--ext', '--exts', '--extensions', '-e', '--simulate', '--dry-run', '--no-confirm', '--yes', '-y', '--to-json', '--cols', '--columns', '--fields', '--print', '-p', '--list', '--aggregate', '--print-limit', '--preview-limit', '--table-limit', '-pL', '-Lp', '--no-url-decode', '--skip-url-decode', '--exists'); return }
             New-FileCompletion
         }
         'torrent dedupe' {

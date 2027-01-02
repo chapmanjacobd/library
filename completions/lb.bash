@@ -640,7 +640,7 @@ _lb_complete() {
             ;;
         'filesystem torrents match'|'fs torrents match'|'filesystems torrents match'|torrent-match|torrent_match|torrentmatch|'filesystem torrents match '*|'fs torrents match '*|'filesystems torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --threads --min-pieces --threshold --add --add-to-qbittorrent --start --skip-checking --host --port --username --password' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --host --port --username --password --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists --threads --min-pieces --threshold --add --add-to-qbittorrent --start --no-start --skip-checking --no-skip-checking' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
@@ -658,7 +658,7 @@ _lb_complete() {
             ;;
         'filesystem torrents sort'|'fs torrents sort'|'filesystems torrents sort'|torrents-sort|torrents_sort|torrentssort|'filesystem torrents sort '*|'fs torrents sort '*|'filesystems torrents sort '*|'torrents-sort '*|'torrents_sort '*|'torrentssort '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
@@ -1209,7 +1209,7 @@ _lb_complete() {
             ;;
         'database convert'|'db convert'|'databases convert'|convert-db|convert_db|convertdb|db-convert|db_convert|dbconvert|to-duckdb|to_duckdb|toduckdb|'database convert '*|'db convert '*|'databases convert '*|'convert-db '*|'convert_db '*|'convertdb '*|'db-convert '*|'db_convert '*|'dbconvert '*|'to-duckdb '*|'to_duckdb '*|'toduckdb '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --output -o --overwrite -f' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --output -o --overwrite -f --strict' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true
@@ -2303,7 +2303,7 @@ _lb_complete() {
             ;;
         'torrent audit'|'torrents audit'|torrent-audit|torrent_audit|torrentaudit|'torrent audit '*|'torrents audit '*|'torrent-audit '*|'torrent_audit '*|'torrentaudit '*)
             if [[ "$cur" == -* ]]; then
-                COMPREPLY=($(compgen -W '-h --help --host --port --username --password --exclude --dirs --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
+                COMPREPLY=($(compgen -W '-h --help --host --port --username --password --exclude -E --dirs --config --no-config --verbose -v --no-pdb --timeout -T --timeout-size --sizeout --limit-size -LS -TS --threads --same-file-threads --ext --exts --extensions -e --simulate --dry-run --no-confirm --yes -y --to-json --cols --columns --fields --print -p --list --aggregate --print-limit --preview-limit --table-limit -pL -Lp --no-url-decode --skip-url-decode --exists' -- "$cur"))
                 return 0
             fi
             compopt -o default 2>/dev/null || true

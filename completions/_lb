@@ -588,7 +588,7 @@ _lb() {
             ;;
         'filesystem torrents match'|'fs torrents match'|'filesystems torrents match'|'torrent-match'|'torrent_match'|'torrentmatch'|'filesystem torrents match '*|'fs torrents match '*|'filesystems torrents match '*|'torrent-match '*|'torrent_match '*|'torrentmatch '*)
             if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help' '--threads' '--min-pieces' '--threshold' '--add' '--add-to-qbittorrent' '--start' '--skip-checking' '--host' '--port' '--username' '--password'
+                compadd -- '-h' '--help' '--host' '--port' '--username' '--password' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists' '--threads' '--min-pieces' '--threshold' '--add' '--add-to-qbittorrent' '--start' '--no-start' '--skip-checking' '--no-skip-checking'
                 return
             fi
             _files
@@ -604,7 +604,7 @@ _lb() {
             ;;
         'filesystem torrents sort'|'fs torrents sort'|'filesystems torrents sort'|'torrents-sort'|'torrents_sort'|'torrentssort'|'filesystem torrents sort '*|'fs torrents sort '*|'filesystems torrents sort '*|'torrents-sort '*|'torrents_sort '*|'torrentssort '*)
             if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help'
+                compadd -- '-h' '--help' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
                 return
             fi
             _files
@@ -1152,7 +1152,7 @@ _lb() {
             ;;
         'database convert'|'db convert'|'databases convert'|'convert-db'|'convert_db'|'convertdb'|'db-convert'|'db_convert'|'dbconvert'|'to-duckdb'|'to_duckdb'|'toduckdb'|'database convert '*|'db convert '*|'databases convert '*|'convert-db '*|'convert_db '*|'convertdb '*|'db-convert '*|'db_convert '*|'dbconvert '*|'to-duckdb '*|'to_duckdb '*|'toduckdb '*)
             if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help' '--output' '-o' '--overwrite' '-f'
+                compadd -- '-h' '--help' '--output' '-o' '--overwrite' '-f' '--strict'
                 return
             fi
             _files
@@ -2309,7 +2309,7 @@ _lb() {
             ;;
         'torrent audit'|'torrents audit'|'torrent-audit'|'torrent_audit'|'torrentaudit'|'torrent audit '*|'torrents audit '*|'torrent-audit '*|'torrent_audit '*|'torrentaudit '*)
             if [[ $cur == -* ]]; then
-                compadd -- '-h' '--help' '--host' '--port' '--username' '--password' '--exclude' '--dirs' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
+                compadd -- '-h' '--help' '--host' '--port' '--username' '--password' '--exclude' '-E' '--dirs' '--config' '--no-config' '--verbose' '-v' '--no-pdb' '--timeout' '-T' '--timeout-size' '--sizeout' '--limit-size' '-LS' '-TS' '--threads' '--same-file-threads' '--ext' '--exts' '--extensions' '-e' '--simulate' '--dry-run' '--no-confirm' '--yes' '-y' '--to-json' '--cols' '--columns' '--fields' '--print' '-p' '--list' '--aggregate' '--print-limit' '--preview-limit' '--table-limit' '-pL' '-Lp' '--no-url-decode' '--skip-url-decode' '--exists'
                 return
             fi
             _files

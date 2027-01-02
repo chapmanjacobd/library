@@ -1045,9 +1045,13 @@ optimize = """library database optimize DATABASE [--force]
     The force flag is usually unnecessary and it can take much longer
 """
 
-convert_db = """library database convert DATABASE ... [--output DUCKDB] [--overwrite]
+convert_db = """library database convert DATABASE ... [--output DUCKDB] [--overwrite] [--strict]
 
     Convert SQLite databases to DuckDB for read-only analytics
+
+    Tables and views are copied. By default values are preserved as VARCHAR so
+    SQLite's dynamic typing does not turn nonconforming values into NULL. Use
+    --strict to use declared SQLite column types with TRY_CAST.
 
     The sources are left untouched. By default each database is written next
     to its source with a .duckdb suffix:
@@ -2372,7 +2376,9 @@ torrent_match = """library filesystem torrents match TORRENT_DIRECTORY SEARCH_DI
 
     Use --min-pieces to require more than one matching piece.
     Use --threshold 95 to require at least 95% of each torrent's bytes to match
-    before reporting or adding it.
+    before reporting or adding it. Torrents added with --add are started with
+    qBittorrent hash checking skipped by default; pass --no-start or
+    --no-skip-checking to change that.
 """
 
 torrent_match_files = """library torrent match-files SEARCH_DIRECTORY [TORRENT_SEARCH ...]
@@ -2394,10 +2400,11 @@ torrent_audit = """library torrent audit [--exclude PATH ...]
 
     Audit qBittorrent's referenced files against the filesystem. Report files
     referenced by multiple torrents and files under torrent roots that are not
-    referenced by any torrent.
+    referenced by any torrent. Orphan paths are printed to stderr.
 
         library torrent audit
         library torrent audit --exclude /mnt/archive
+        library torrent audit -E /mnt/archive
 """
 
 torrents_xfer = """library torrent xfer

@@ -2594,9 +2594,13 @@ BTW, for some cols like time_deleted you'll need to specify a where clause so th
 <details><summary>Convert SQLite databases to DuckDB</summary>
 
     $ library database convert -h
-    usage: library database convert DATABASE ... [--output DUCKDB] [--overwrite]
+    usage: library database convert DATABASE ... [--output DUCKDB] [--overwrite] [--strict]
 
     Convert SQLite databases to DuckDB for read-only analytics
+
+    Tables and views are copied. By default values are preserved as VARCHAR so
+    SQLite's dynamic typing does not turn nonconforming values into NULL. Use
+    --strict to use declared SQLite column types with TRY_CAST.
 
     The sources are left untouched. By default each database is written next
     to its source with a .duckdb suffix:
@@ -5166,10 +5170,11 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 
     Audit qBittorrent's referenced files against the filesystem. Report files
     referenced by multiple torrents and files under torrent roots that are not
-    referenced by any torrent.
+    referenced by any torrent. Orphan paths are printed to stderr.
 
         library torrent audit
         library torrent audit --exclude /mnt/archive
+        library torrent audit -E /mnt/archive
 
 
 </details>
@@ -5294,9 +5299,9 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
     usage: library torrent prioritize
 
     Rank incomplete qBittorrent torrents tagged 'library' by progress, private
-    status, remaining size, availability, download speed, ETA, seeders, leechers,
-    file count, and tracker count, then move them to the bottom of the queue in
-    the opposite priority order.
+    status, remaining size, availability tier, download speed, ETA, seeders,
+    leechers, file count, and tracker count, then move them to the bottom of the
+    queue in the opposite priority order.
 
         library torrent prioritize
 
@@ -5369,7 +5374,9 @@ Inspired somewhat by https://nikkhokkho.sourceforge.io/?page=FileOptimizer
 
     Use --min-pieces to require more than one matching piece.
     Use --threshold 95 to require at least 95% of each torrent's bytes to match
-    before reporting or adding it.
+    before reporting or adding it. Torrents added with --add are started with
+    qBittorrent hash checking skipped by default; pass --no-start or
+    --no-skip-checking to change that.
 
 
 </details>
