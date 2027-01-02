@@ -6,7 +6,7 @@ using SQLite. The adapter implements only the sqlite-utils surface the
 filesystem commands use.
 """
 
-# ruff: file-ignore[hardcoded-sql-expression]
+# ruff: file-ignore[suspicious-sql-string-construction]
 
 from __future__ import annotations
 
@@ -88,13 +88,17 @@ def import_duckdb():
     module
         The ``duckdb`` module.
 
+    Raises
+    ------
+    SystemExit
+        If DuckDB is not installed.
+
     """
     try:
         import duckdb
     except ModuleNotFoundError as exc:
         raise SystemExit(
-            "DuckDB support requires the optional deluxe dependencies. "
-            "Install them with: pip install 'library[deluxe]'"
+            "DuckDB support requires the optional deluxe dependencies. Install them with: pip install 'library[deluxe]'"
         ) from exc
     return duckdb
 
@@ -102,8 +106,12 @@ def import_duckdb():
 def attach_query(database: str, sql: str, params=None) -> list[dict]:
     """Run one read-only query against a SQLite file through DuckDB.
 
-    Returns rows as dictionaries, like ``Database.query``. The caller falls
-    back to SQLite when this raises, so a missing extension is not fatal.
+    Returns
+    -------
+    list[dict]
+        Rows as dictionaries, like ``Database.query``. The caller falls back to
+        SQLite when this raises, so a missing extension is not fatal.
+
     """
     duckdb = import_duckdb()
     connection = duckdb.connect()
@@ -358,9 +366,7 @@ class DuckTable:
     def transform(**_kwargs) -> None:
         return None
 
-    def create_index(
-        self, columns, *, unique: bool = False, if_not_exists: bool = True, analyze: bool = False
-    ) -> None:
+    def create_index(self, columns, *, unique: bool = False, if_not_exists: bool = True, analyze: bool = False) -> None:
         del analyze
         if isinstance(columns, str):
             columns = [columns]
@@ -389,7 +395,9 @@ class DuckTable:
             primary_key = []
             if pk:
                 primary_key = [pk] if isinstance(pk, str) else list(pk)
-                definitions.append("PRIMARY KEY (" + ", ".join(_quote_identifier(column) for column in primary_key) + ")")
+                definitions.append(
+                    "PRIMARY KEY (" + ", ".join(_quote_identifier(column) for column in primary_key) + ")"
+                )
             self.db.execute(f"CREATE TABLE {_quote_identifier(self.name)} ({', '.join(definitions)})")
             return columns
 
@@ -480,7 +488,9 @@ class DuckTable:
 class DuckDB:
     is_duckdb = True
 
-    def __init__(self, database=None, *, memory: bool = False, read_only: bool = False, tracer=None, create: bool = False):
+    def __init__(
+        self, database=None, *, memory: bool = False, read_only: bool = False, tracer=None, create: bool = False
+    ):
         self._duckdb = import_duckdb()
         self.database = database
         self.tracer = tracer
@@ -637,6 +647,7 @@ def convert_sqlite_table(connection: DuckDB, table: str, columns, primary_key, *
     and ``TRY_CAST`` keeps a nonconforming value from aborting the conversion,
     storing NULL instead.
     """
+
     def column_type(column) -> str:
         return _declared_type(column["type"]) if strict else "VARCHAR"
 
@@ -669,8 +680,11 @@ def convert_sqlite_table(connection: DuckDB, table: str, columns, primary_key, *
         definition = f"{_quote_identifier(column['name'])} {column_type(column)}"
         if column["name"] == auto_column:
             definition = f"{definition} PRIMARY KEY DEFAULT nextval('{sequence}')"
-        elif column["notnull"]:
-            definition = f"{definition} NOT NULL"
+        else:
+            if column.get("default") is not None:
+                definition = f"{definition} DEFAULT {column['default']}"
+            if column["notnull"]:
+                definition = f"{definition} NOT NULL"
         definitions.append(definition)
 
     if primary_key and auto_column is None:
@@ -685,8 +699,7 @@ def convert_sqlite_table(connection: DuckDB, table: str, columns, primary_key, *
     column_names = {column["name"] for column in columns}
     if table == "playlists" and {"path", "extractor_config"}.issubset(column_names):
         connection.execute(
-            "CREATE UNIQUE INDEX IF NOT EXISTS playlists_uniq_path_idx "
-            "ON playlists (path, extractor_config)"
+            "CREATE UNIQUE INDEX IF NOT EXISTS playlists_uniq_path_idx ON playlists (path, extractor_config)"
         )
     elif "path" in column_names:
         unique = "UNIQUE " if table == "media" else ""
@@ -698,8 +711,7 @@ def convert_sqlite_table(connection: DuckDB, table: str, columns, primary_key, *
             )
         except sqlite3.IntegrityError:
             connection.execute(
-                f"CREATE INDEX IF NOT EXISTS {index_name} "
-                f"ON {_quote_identifier(table)} ({_quote_identifier('path')})"
+                f"CREATE INDEX IF NOT EXISTS {index_name} ON {_quote_identifier(table)} ({_quote_identifier('path')})"
             )
     if any(column["name"] == "playlists_id" for column in columns):
         connection.execute(

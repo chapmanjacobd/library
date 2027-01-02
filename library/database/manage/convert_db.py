@@ -2,6 +2,7 @@
 
 import argparse
 import operator
+import re
 import sqlite3
 from pathlib import Path
 from urllib.parse import quote
@@ -50,13 +51,34 @@ def _sqlite_views(connection: sqlite3.Connection) -> list[tuple[str, str]]:
     return [(name, sql) for name, sql in rows]
 
 
+def _sqlite_indexes(connection: sqlite3.Connection) -> list[tuple[str, str]]:
+    rows = connection.execute(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL ORDER BY rowid"
+    ).fetchall()
+    return [(name, sql) for name, sql in rows]
+
+
+def _create_indexes(duck, source: Path, indexes: list[tuple[str, str]]) -> None:
+    for name, sql in indexes:
+        statement = re.sub(
+            r"^(CREATE\s+(?:UNIQUE\s+)?INDEX)\s+(?!IF\s+NOT\s+EXISTS\b)",
+            r"\1 IF NOT EXISTS ",
+            sql,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+        try:
+            duck.execute(statement)
+        except Exception as exc:
+            log.warning("Skipping index %s.%s: %s", source.name, name, exc)
+        else:
+            log.info("Converted index %s.%s", source.name, name)
+
+
 def _table_columns(connection: sqlite3.Connection, table: str) -> list[dict]:
     quoted_table = _quote_identifier(table)
     rows = connection.execute(f"PRAGMA table_info({quoted_table})").fetchall()
-    return [
-        {"name": row[1], "type": row[2], "notnull": bool(row[3]), "pk": row[5]}
-        for row in rows
-    ]
+    return [{"name": row[1], "type": row[2], "notnull": bool(row[3]), "default": row[4], "pk": row[5]} for row in rows]
 
 
 def _primary_key(columns: list[dict]) -> list[str]:
@@ -119,6 +141,7 @@ def convert_database(  # ruff: ignore[too-many-branches, too-many-statements] - 
         tables = _sqlite_tables(sqlite_connection)
         schema = {table: _table_columns(sqlite_connection, table) for table in tables}
         views = _sqlite_views(sqlite_connection)
+        indexes = _sqlite_indexes(sqlite_connection)
     finally:
         sqlite_connection.close()
 
@@ -128,8 +151,7 @@ def convert_database(  # ruff: ignore[too-many-branches, too-many-statements] - 
             duck.execute("INSTALL sqlite; LOAD sqlite")
         except sqlite3.OperationalError as exc:
             message = (
-                "DuckDB's sqlite extension is required for conversion. "
-                "Install it once with: duckdb -c 'INSTALL sqlite'"
+                "DuckDB's sqlite extension is required for conversion. Install it once with: duckdb -c 'INSTALL sqlite'"
             )
             raise SystemExit(message) from exc
 
@@ -151,6 +173,7 @@ def convert_database(  # ruff: ignore[too-many-branches, too-many-statements] - 
                 except sqlite3.Error:
                     pass
 
+        _create_indexes(duck, source, indexes)
         _create_views(duck, source, views)
 
         duck.execute("ANALYZE")

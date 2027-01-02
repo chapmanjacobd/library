@@ -19,7 +19,7 @@ def _table_cursor(connection, table: str) -> dict[str, Any] | None:
     if without_rowid:
         return None
     try:
-        connection.execute(f"SELECT rowid FROM {quote_identifier(table)} LIMIT 0")  # ruff: ignore[hardcoded-sql-expression] - table is metadata
+        connection.execute(f"SELECT rowid FROM {quote_identifier(table)} LIMIT 0")  # ruff: ignore[suspicious-sql-string-construction] - table is metadata
     except sqlite3.OperationalError:
         return None
     return {"column": "rowid", "kind": "rowid", "value": None}
@@ -52,7 +52,7 @@ def get_initial_cursors(connection, selected: str | None = None) -> dict[str, di
         column = cursor["column"]
         expression = "rowid" if column == "rowid" else quote_identifier(column)
         value = connection.execute(
-            f"SELECT MAX({expression}) FROM {quote_identifier(table)}"  # ruff: ignore[hardcoded-sql-expression] - identifiers come from SQLite metadata
+            f"SELECT MAX({expression}) FROM {quote_identifier(table)}"  # ruff: ignore[suspicious-sql-string-construction] - identifiers come from SQLite metadata
         ).fetchone()[0]
         cursor["value"] = value
         cursors[table] = cursor
@@ -76,7 +76,7 @@ def tail_once(
         comparison = "IS NOT NULL" if previous is None else "> ?"
         params = () if previous is None else (previous,)
         query = (
-            f"SELECT {expression} AS __library_tail_key, * FROM {quote_identifier(table)} "  # ruff: ignore[hardcoded-sql-expression] - identifiers come from SQLite metadata
+            f"SELECT {expression} AS __library_tail_key, * FROM {quote_identifier(table)} "  # ruff: ignore[suspicious-sql-string-construction] - identifiers come from SQLite metadata
             f"WHERE {expression} {comparison} ORDER BY {expression}"
         )
         if limit is not None:
@@ -136,21 +136,25 @@ def _print_events(events: list[dict[str, Any]]) -> None:
         printing.table(rows)
 
 
+def _tail_loop(connection, args: argparse.Namespace) -> None:
+    cursors = get_initial_cursors(connection, args.table)
+    iterations = 0
+    while True:
+        cursors, events = tail_once(connection, cursors, limit=args.limit)
+        _print_events(events)
+        iterations += 1
+        if args.once or args.iterations == iterations:
+            return
+        time.sleep(args.interval)
+
+
 def tail() -> None:
     args = parse_args()
     connection = connect_readonly(args.database)
     try:
-        cursors = get_initial_cursors(connection, args.table)
-        iterations = 0
-        while True:
-            cursors, events = tail_once(connection, cursors, limit=args.limit)
-            _print_events(events)
-            iterations += 1
-            if args.once or args.iterations == iterations:
-                return
-            time.sleep(args.interval)
+        _tail_loop(connection, args)
     except KeyboardInterrupt:
-        return
+        print("Exiting...")
     finally:
         connection.close()
 

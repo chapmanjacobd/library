@@ -68,8 +68,7 @@ def test_convert_db_copies_views_and_formerly_skipped_tables(tmp_path):
         views = {
             row[0]
             for row in connection.execute(
-                "SELECT table_name FROM information_schema.tables "
-                "WHERE table_schema = 'main' AND table_type = 'VIEW'"
+                "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main' AND table_type = 'VIEW'"
             ).fetchall()
         }
         view_rows = connection.execute("SELECT path FROM media_view").fetchall()
@@ -157,3 +156,35 @@ def test_convert_db_strict_casts_declared_types_and_nulls_invalid_values(tmp_pat
     assert column_types["id"] == "BIGINT"
     assert column_types["val"] == "BIGINT"
     assert rows == [(1, 42), (2, None)]
+
+
+def test_convert_db_preserves_column_defaults_and_explicit_indexes(tmp_path):
+    import sqlite3
+
+    duckdb = pytest.importorskip("duckdb")
+    source = tmp_path / "source.db"
+    with sqlite3.connect(source) as connection:
+        connection.execute("CREATE TABLE media (id INTEGER PRIMARY KEY, path TEXT, quality TEXT DEFAULT '5')")
+        connection.execute("CREATE INDEX idx_media_quality ON media(quality)")
+        connection.execute("CREATE UNIQUE INDEX idx_media_quality_id ON media(quality, id)")
+        connection.execute("INSERT INTO media(path) VALUES ('/m/a.mkv')")
+        connection.commit()
+
+    lb(["database", "convert", str(source)])
+    target = source.with_suffix(".duckdb")
+    with duckdb.connect(str(target)) as connection:
+        default = connection.execute(
+            "SELECT column_default FROM duckdb_columns() WHERE table_name = 'media' AND column_name = 'quality'"
+        ).fetchone()[0]
+        indexes = {
+            row[0]
+            for row in connection.execute(
+                "SELECT index_name FROM duckdb_indexes() WHERE table_name = 'media'"
+            ).fetchall()
+        }
+        connection.execute("INSERT INTO media(id, path) VALUES (2, '/m/b.mkv')")
+        rows = connection.execute("SELECT path, quality FROM media ORDER BY id").fetchall()
+
+    assert default == "'5'"
+    assert {"idx_media_quality", "idx_media_quality_id"}.issubset(indexes)
+    assert rows == [("/m/a.mkv", "5"), ("/m/b.mkv", "5")]

@@ -130,3 +130,21 @@ def test_check_command_accepts_multiple_databases(tmp_path, capsys):
         "integrity: ok",
         "foreign_keys: ok",
     ]
+
+
+def test_check_command_continues_after_invalid_and_missing_databases(tmp_path, capsys, caplog):
+    first = _make_db(tmp_path / "first.db")
+    second = _make_db(tmp_path / "second.db")
+    corrupt = tmp_path / "corrupt.db"
+    corrupt.write_text("not a sqlite database")
+    missing = tmp_path / "missing.db"
+
+    with pytest.raises(SystemExit) as excinfo:
+        lb(["database", "check", str(first), str(corrupt), str(missing), str(second)])
+    assert excinfo.value.code == 1
+
+    captured = capsys.readouterr()
+    assert f"database: {first}" in captured.out
+    assert f"database: {second}" in captured.out
+    assert f"Error: Database does not exist: {missing.resolve()}" in caplog.text
+    assert "Error: file is not a database" in caplog.text

@@ -1,4 +1,5 @@
 import sqlite3
+from types import SimpleNamespace
 
 from library.database.manage import tail
 
@@ -84,3 +85,29 @@ def test_tail_prints_one_table_per_table_per_poll(capsys):
     assert "alpha" in output
     assert "beta" in output
     assert "gamma" in output
+
+
+def test_tail_prints_exiting_on_keyboard_interrupt(monkeypatch, capsys):
+    class FakeConnection:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(
+        tail,
+        "parse_args",
+        lambda: SimpleNamespace(
+            database="events.db",
+            table=None,
+            interval=1.0,
+            limit=None,
+            once=False,
+            iterations=None,
+        ),
+    )
+    monkeypatch.setattr(tail, "connect_readonly", lambda _database: FakeConnection())
+    monkeypatch.setattr(tail, "get_initial_cursors", lambda _connection, _table: {})
+    monkeypatch.setattr(tail, "tail_once", lambda *_args, **_kwargs: (_ for _ in ()).throw(KeyboardInterrupt()))
+
+    tail.tail()
+
+    assert capsys.readouterr().out == "Exiting...\n"

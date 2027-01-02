@@ -11,6 +11,7 @@ from library.utils.log_utils import log
 
 if TYPE_CHECKING:
     import argparse
+import sqlite3
 
 MAX_FOREIGN_KEY_ROWS = 20
 
@@ -55,12 +56,16 @@ def database_check(argv: list[str] | None = None) -> None:
     failed = False
     for database in args.database:
         print(f"database: {database}")
-
-        result = db_utils.check_database(
-            database,
-            full=args.full,
-            fix_foreign_keys=args.fix_foreign_keys,
-        )
+        try:
+            result = db_utils.check_database(
+                database,
+                full=args.full,
+                fix_foreign_keys=args.fix_foreign_keys,
+            )
+        except (OSError, sqlite3.DatabaseError) as exc:
+            log.error("Error: %s", exc)
+            failed = True
+            continue
         failed = failed or not result["ok"]
 
         integrity_ok = all(item == "ok" for item in result["integrity"])
