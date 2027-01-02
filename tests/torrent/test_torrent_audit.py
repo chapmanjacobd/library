@@ -14,6 +14,14 @@ def test_parse_args_accepts_short_exclude_alias(monkeypatch):
     assert args.dirs is True
 
 
+def test_parse_args_splits_comma_separated_exclude_paths(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["library", "-E", "/first,/second", "-E", "/third"])
+
+    args = torrent_audit.parse_args()
+
+    assert args.exclude == ["/first", "/second", "/third"]
+
+
 def test_audit_torrents_reports_duplicate_and_orphan_files(tmp_path):
     root = tmp_path / "seeding"
     root.mkdir()
@@ -163,3 +171,70 @@ def test_torrent_audit_cli_prints_orphans_to_stderr_without_creating_files(monke
     assert "ORPHAN\t" in captured.err
     assert str(orphan.resolve()) in captured.err
     assert list(workdir.iterdir()) == []
+
+
+def test_audit_torrents_scans_shared_roots_once(tmp_path, monkeypatch):
+    root = tmp_path / "seeding"
+    root.mkdir()
+    (root / "shared.mkv").write_text("shared")
+    torrents = [
+        SimpleNamespace(name="one", save_path=str(root), download_path=None, content_path=None),
+        SimpleNamespace(name="two", save_path=str(root), download_path=None, content_path=None),
+    ]
+    files = {
+        "one": [SimpleNamespace(name="shared.mkv")],
+        "two": [SimpleNamespace(name="shared.mkv")],
+    }
+    calls = []
+    original = torrent_audit.filesystem_files
+
+    def tracked(root_path):
+        calls.append(root_path)
+        return original(root_path)
+
+    monkeypatch.setattr(torrent_audit, "filesystem_files", tracked)
+
+    result = audit_torrents(torrents, file_getter=lambda torrent: files[torrent.name])
+
+    assert calls == [root.resolve()]
+    assert result["orphans"] == []
+
+
+def test_audit_torrents_skips_symlinked_files(tmp_path):
+    root = tmp_path / "seeding"
+    root.mkdir()
+    outside = tmp_path / "outside.mkv"
+    outside.write_text("outside")
+    (root / "shared.mkv").write_text("shared")
+    (root / "link.mkv").symlink_to(outside)
+    torrent = SimpleNamespace(name="one", save_path=str(root), download_path=None, content_path=None)
+
+    result = audit_torrents([torrent], file_getter=lambda _torrent: [SimpleNamespace(name="shared.mkv")])
+
+    assert result["orphans"] == []
+
+
+def test_dirs_only_prints_existing_roots_without_scanning(monkeypatch, tmp_path, capsys):
+    existing = tmp_path / "existing"
+    existing.mkdir()
+    missing = tmp_path / "missing"
+    torrent = SimpleNamespace(name="one", save_path=str(existing), download_path=str(missing), content_path=None)
+    monkeypatch.setattr(
+        torrent_audit,
+        "parse_args",
+        lambda: SimpleNamespace(exclude=[], dirs=True),
+    )
+    monkeypatch.setattr(
+        torrent_audit.torrents_start,
+        "start_qBittorrent",
+        lambda _args: SimpleNamespace(torrents_info=lambda: [torrent]),
+    )
+
+    def fail_scan(_root):
+        raise AssertionError("--dirs should not scan filesystem")
+
+    monkeypatch.setattr(torrent_audit, "filesystem_files", fail_scan)
+
+    torrent_audit.torrent_audit()
+
+    assert capsys.readouterr().out.splitlines() == [str(existing.resolve())]

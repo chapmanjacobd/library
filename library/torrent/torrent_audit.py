@@ -6,14 +6,24 @@ from pathlib import Path
 
 from library import usage
 from library.torrent import torrents_info, torrents_start
-from library.utils import arggroups, argparse_utils
+from library.utils import arggroups, argparse_utils, shell_utils
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse_utils.ArgumentParser(usage=usage.torrent_audit)
     arggroups.qBittorrent(parser)
-    parser.add_argument("--exclude", "-E", action="append", default=[], help="Exclude a torrent root from the audit")
-    parser.add_argument("--dirs", action="store_true", help="Print scanned torrent roots")
+    parser.add_argument(
+        "--exclude",
+        "-E",
+        action=argparse_utils.ArgparseList,
+        default=(),
+        help="Exclude torrent roots from the audit (comma-separated or repeated)",
+    )
+    parser.add_argument(
+        "--dirs",
+        action="store_true",
+        help="Print existing torrent root directories instead of auditing files",
+    )
     arggroups.debug(parser)
     args = parser.parse_args()
     arggroups.args_post(args, parser)
@@ -24,7 +34,8 @@ def filesystem_files(root: Path) -> set[Path]:
     if root.is_file():
         return {root.resolve()}
     if root.is_dir():
-        return {path.resolve() for path in root.rglob("*") if path.is_file()}
+        folder_files, _, _ = shell_utils.rglob(root, quiet=True)
+        return {Path(path).resolve() for path in folder_files}
     return set()
 
 
@@ -76,13 +87,19 @@ def _record_torrent_matches(root, torrent_files, *, torrent_name, torrent_key, k
             matched_by_root[torrent_key][root] += 1
 
 
-def audit_torrents(torrents, excluded=(), file_getter=None):
-    if file_getter is None:
-        file_getter = torrents_info.torrent_files
-    excluded = {Path(os.path.realpath(path)) for path in excluded}
+def _torrent_directories(torrents, excluded):
+    directories = []
+    for torrent in torrents:
+        _torrent_name, _torrent_key, roots, _excluded_entries = _split_torrent_roots(torrent, excluded)
+        directories.extend(root for root in roots if root.exists())
+    return directories
+
+
+def _scan_torrent_files(torrents, file_getter, excluded):
     filesystem_paths = set()
     known_by_path = defaultdict(dict)
     scanned_roots = set()
+    scanned_files_by_root: dict[Path, set[Path]] = {}
     matched_by_root = defaultdict(lambda: defaultdict(int))
     excluded_entries = []
 
@@ -92,7 +109,9 @@ def audit_torrents(torrents, excluded=(), file_getter=None):
         torrent_files = file_getter(torrent)
         for root in roots:
             scanned_roots.add(root)
-            filesystem_paths.update(filesystem_files(root))
+            if root not in scanned_files_by_root:
+                scanned_files_by_root[root] = filesystem_files(root)
+            filesystem_paths.update(scanned_files_by_root[root])
             _record_torrent_matches(
                 root,
                 torrent_files,
@@ -102,6 +121,27 @@ def audit_torrents(torrents, excluded=(), file_getter=None):
                 matched_by_root=matched_by_root,
             )
 
+    return filesystem_paths, known_by_path, scanned_roots, matched_by_root, excluded_entries
+
+
+def audit_torrents(torrents, excluded=(), file_getter=None, *, dirs_only: bool = False):
+    if file_getter is None:
+        file_getter = torrents_info.torrent_files
+    excluded = {Path(os.path.realpath(path)) for path in excluded}
+    if dirs_only:
+        directories = _torrent_directories(torrents, excluded)
+        return {
+            "directories": directories,
+            "scanned_roots": sorted(set(directories)),
+            "duplicates": {},
+            "orphans": [],
+            "multi_root": {},
+            "excluded": [],
+        }
+
+    filesystem_paths, known_by_path, scanned_roots, matched_by_root, excluded_entries = _scan_torrent_files(
+        torrents, file_getter, excluded
+    )
     duplicates = {
         path: set(torrent_names.values()) for path, torrent_names in known_by_path.items() if len(torrent_names) > 1
     }
@@ -121,11 +161,12 @@ def audit_torrents(torrents, excluded=(), file_getter=None):
 def torrent_audit() -> None:
     args = parse_args()
     qbt_client = torrents_start.start_qBittorrent(args)
-    result = audit_torrents(qbt_client.torrents_info(), args.exclude)
+    result = audit_torrents(qbt_client.torrents_info(), args.exclude, dirs_only=args.dirs)
 
     if args.dirs:
-        for path in result["scanned_roots"]:
-            print("DIRECTORY", path, sep="\t")
+        for path in result["directories"]:
+            print(path)
+        return
 
     for entry in result["excluded"]:
         print(
