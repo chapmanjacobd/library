@@ -1,6 +1,7 @@
 import argparse
 import operator
 import re
+import sqlite3
 from collections import defaultdict
 from types import SimpleNamespace
 
@@ -47,10 +48,10 @@ def word_stats(
         where = " WHERE COALESCE(time_deleted, 0) = 0" if "time_deleted" in columns else ""
         groups = defaultdict(list)
         if all_rows:
-            query = f"SELECT path, size FROM {table}{where}"  # ruff: ignore[suspicious-sql-string-construction] - table is validated above
+            query = f"SELECT path, size FROM {table}{where}"  # ruff: ignore[hardcoded-sql-expression] - table is validated above
         else:
             # A path can belong to several playlists; size/word stats are for unique media.
-            query = f"SELECT path, MAX(size) AS size FROM {table}{where} GROUP BY path"  # ruff: ignore[suspicious-sql-string-construction] - table is validated above
+            query = f"SELECT path, MAX(size) AS size FROM {table}{where} GROUP BY path"  # ruff: ignore[hardcoded-sql-expression] - table is validated above
         for path, size in db.execute(query):
             if path and size is not None:
                 sentence = strings.path_to_sentence(path)
@@ -82,6 +83,10 @@ def stats_words() -> None:
     args = parse_args()
     db = db_utils.connect(SimpleNamespace(database=args.database, verbose=0, _duckdb_read_only=True))
     try:
-        printing.table(word_stats(table=args.table, db=db, all_rows=args.all_rows))
+        rows = word_stats(table=args.table, db=db, all_rows=args.all_rows)
+    except (ValueError, sqlite3.OperationalError) as exc:
+        print(f"Error: {exc}")
+        raise SystemExit(1) from None
     finally:
         db.conn.close()
+    printing.table(rows)

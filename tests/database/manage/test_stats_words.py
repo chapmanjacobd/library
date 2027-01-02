@@ -75,3 +75,38 @@ def test_word_stats_reads_duckdb(tmp_path):
         "library": {"name": "library", "total": "400Bytes", "median": "200Bytes", "count": 2},
         "mkv": {"name": "mkv", "total": "400Bytes", "median": "200Bytes", "count": 2},
     }
+
+
+def test_stats_words_missing_table_prints_error_and_exits_nonzero(tmp_path, capsys):
+    from library.__main__ import library as lb
+
+    database = tmp_path / "media.db"
+    connection = sqlite3.connect(database)
+    connection.execute("CREATE TABLE media (path TEXT, size INTEGER)")
+    connection.commit()
+    connection.close()
+
+    with pytest.raises(SystemExit) as excinfo:
+        lb(["database", "stats", "words", str(database), "missing"])
+
+    assert excinfo.value.code == 1
+    output = capsys.readouterr().out
+    assert output.startswith("Error:")
+    assert "missing" in output
+
+
+def test_stats_words_missing_duckdb_table_prints_error_and_exits_nonzero(tmp_path, capsys):
+    from library.__main__ import library as lb
+
+    duckdb = pytest.importorskip("duckdb")
+    database = tmp_path / "media.duckdb"
+    with duckdb.connect(str(database)) as connection:
+        connection.execute("CREATE TABLE media (path VARCHAR, size BIGINT)")
+
+    with pytest.raises(SystemExit) as excinfo:
+        lb(["database", "stats", "words", str(database), "missing"])
+
+    assert excinfo.value.code == 1
+    output = capsys.readouterr().out
+    assert output.startswith("Error:")
+    assert "missing" in output
