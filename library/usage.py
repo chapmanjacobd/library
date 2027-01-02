@@ -2408,6 +2408,7 @@ torrent_audit = """library torrent audit [--exclude PATH ...]
         library torrent audit
         library torrent audit --exclude /mnt/archive
         library torrent audit -E /mnt/archive
+        library torrent audit --dirs
 """
 
 torrents_xfer = """library torrent xfer
